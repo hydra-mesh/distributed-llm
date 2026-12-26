@@ -4,7 +4,10 @@ import { count, name, requireProfile } from './memory.ts'
 export interface AdvisorDevice {
   id: string
   ramBytes: number
+  /** Per runtime, as configured by loadLocal. */
   threads: number
+  /** Optional cap across all local CPU pools including RPC workers. */
+  poolThreads?: number
   /** Needed for local WebGPU or extra CPU RPC workers. */
   jspi?: boolean
   gpu?: { bytes: number; unified: boolean }
@@ -31,6 +34,7 @@ export function checkDevice(d: AdvisorDevice) {
   name(d?.id)
   count(d.ramBytes, 'RAM')
   count(d.threads, 'threads')
+  if (d.poolThreads !== undefined) count(d.poolThreads, 'pool threads')
   requireProfile(d.jspi === undefined || typeof d.jspi === 'boolean', 'JSPI')
   if (d.gpu !== undefined) {
     requireProfile(typeof d.gpu?.unified === 'boolean', 'GPU memory type')
@@ -65,6 +69,9 @@ export function advisorDevice(
     id: grant.id,
     ramBytes: grant.ramBytes,
     jspi: grant.jspi === true,
+    ...(grant.poolThreads !== undefined
+      ? { poolThreads: grant.poolThreads }
+      : {}),
     threads: available ? Math.min(grant.threads, parallel ? logical : 1) : 0,
     ...(gpu ? { gpu: { ...grant.gpu! } } : {}),
   }

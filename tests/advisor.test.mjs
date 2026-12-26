@@ -158,6 +158,26 @@ test('growth forces a cold change, expiry of evidence or insufficient deadline p
   ])
 })
 
+test('local RPC channels and pool width count separately from the per-runtime setting', () => {
+  const cost = inspect(longer).owners[0]
+  assert.equal(cost.poolThreads, 6)
+  assert.equal(cost.rpcBytes, 67108992)
+  assert.equal(cost.ramBytes, cost.bytes + owner.extraRamBytes + cost.rpcBytes)
+  assert.deepEqual(inspect(longer, [{ ...grant, poolThreads: 5 }]).blockers, [
+    'threads',
+  ])
+  assert.deepEqual(
+    inspect(longer, [{ ...grant, poolThreads: 6, ramBytes: cost.ramBytes - 1 }])
+      .blockers,
+    ['ram'],
+  )
+  assert.deepEqual(
+    inspect(longer, [{ ...grant, poolThreads: 6, ramBytes: cost.ramBytes }])
+      .blockers,
+    [],
+  )
+})
+
 test('measured quality, hysteresis, admission margins and deterministic ties', () => {
   const better = { ...offer, id: 'new', sample: { ...sample, quality: 0.78 } }
   const r = {

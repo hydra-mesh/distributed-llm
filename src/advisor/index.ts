@@ -192,8 +192,13 @@ function costs(
         : count(moved + count(gpu.extraBytes, 'GPU margin'), 'GPU')
     const d = devices.get(owner)
     const host = cost.bytes - moved
+    // wllama 4.1.0 uses two 16 MiB rings and a 64-byte header per local RPC worker.
+    const workers = o.route === 'local' ? zero(o.workers) : 0
+    const rpcBytes = workers * (32 * 2 ** 20 + 64)
+    const poolThreads = (workers + 1) * p.threads
     const ramBytes = count(
       host +
+        rpcBytes +
         count(p.extraRamBytes, 'RAM margin') +
         (d?.gpu?.unified ? gpuBytes : 0),
       'RAM',
@@ -202,14 +207,26 @@ function costs(
     else {
       if (o.route === 'local' && (o.workers || gpu) && !d.jspi)
         blocks.add('jspi')
-      if (p.threads > d.threads) blocks.add('threads')
+      if (
+        p.threads > d.threads ||
+        (d.poolThreads !== undefined && poolThreads > d.poolThreads)
+      )
+        blocks.add('threads')
       if (ramBytes > d.ramBytes) blocks.add('ram')
       if (gpuBytes > (d.gpu?.bytes ?? 0)) blocks.add('gpu')
     }
     // Necessary, never sufficient. WASM32 allocations must fit individual heaps too.
-    if (o.route === 'local' && host >= (1 + zero(o.workers)) * 2 ** 32)
+    if (o.route === 'local' && host >= (1 + workers) * 2 ** 32)
       blocks.add('wasm')
-    return { id: owner, ...cost, ramBytes, gpuBytes, threads: p.threads }
+    return {
+      id: owner,
+      ...cost,
+      ramBytes,
+      gpuBytes,
+      rpcBytes,
+      poolThreads,
+      threads: p.threads,
+    }
   })
   requireProfile(start === layers, 'incomplete ownership')
   return { modelId, owners }
