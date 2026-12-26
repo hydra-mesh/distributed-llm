@@ -1,0 +1,46 @@
+name: Synthetic Dutch D&D notes
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: JSON list of pinned model keys
+        type: string
+        required: true
+        default: '["4b","9b","m3","m8","g8"]'
+      workers:
+        description: Local CPU RPC worker override
+        type: choice
+        default: 'auto'
+        options: ['auto','0','1','2','3']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify weights and run the fixed synthetic suite
+        env:
+          MODEL_KEY: ${{ matrix.model }}
+          WORKERS: ${{ inputs.workers }}
+        shell: bash
+        run: |
+          if [ "$WORKERS" = auto ]; then unset WORKERS; fi
+          node lab/dutch/run.mjs "$MODEL_KEY" --download | tee synthetic.jsonl
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; assert.equal(fs.readFileSync('synthetic.jsonl','utf8').trim().split('\n').map(JSON.parse).filter(x=>x.type==='synthetic').length,15)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dutch-${{ matrix.model }}
+          path: synthetic.jsonl
