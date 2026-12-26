@@ -35,11 +35,20 @@ try {
   const time = performance.now()
   await page.evaluate(() => {
     window.notes = []
-    new MutationObserver((records) => {
-      for (const record of records)
-        if (record.addedNodes.length)
-          window.notes.push(document.querySelector('#output').textContent)
-    }).observe(document.querySelector('tbody'), { childList: true })
+    const output = document.querySelector('#output')
+    const body = document.querySelector('tbody')
+    let latest = ''
+    // The following trial may already have reset the live element when the
+    // observer runs. Replay both streams in DOM mutation order.
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.target === output)
+          latest = record.addedNodes[0]?.textContent ?? ''
+        else if (record.addedNodes.length) window.notes.push(latest)
+      }
+    })
+    observer.observe(output, { childList: true })
+    observer.observe(body, { childList: true })
   })
   await page.click('#start')
   let reference
@@ -83,7 +92,11 @@ try {
     tokens: timings.predicted_n,
     decode: timings.predicted_per_second,
   }))
-  await page.waitForTimeout(1000)
+  const terminated = performance.now()
+  while (page.workers().length && performance.now() - terminated < 5000)
+    await page.waitForTimeout(50)
+  const detachMs = performance.now() - terminated
+  assert.equal(page.workers().length, 0, 'Worker targets survived disposal')
   const released = await pss(cdp)
   const workers = page.workers().length
   await page.close()
@@ -97,6 +110,7 @@ try {
       threads: results[0].actualThreads,
       before,
       released,
+      detachMs,
       workers,
       closed,
       series,
