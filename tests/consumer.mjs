@@ -1,0 +1,100 @@
+import { execFileSync } from 'node:child_process'
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { preview } from 'vite'
+import { chromium, firefox, webkit } from 'playwright'
+import assert from 'node:assert/strict'
+const dir = await mkdtemp(join(tmpdir(), 'hydra-consumer-'))
+const npm = (args, cwd = dir) =>
+  execFileSync('npm', args, {
+    cwd,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
+try {
+  await cp('examples/vite', dir, {
+    recursive: true,
+    filter: (f) => !f.includes('node_modules') && !f.includes('/dist'),
+  })
+  let source = process.argv[2]
+  if (!source) {
+    npm(['pack', '--silent', '--pack-destination', dir], process.cwd())
+    source = './hydra-mesh-distributed-llm-0.2.0.tgz'
+  } else if (!/^github:hydra-mesh\/distributed-llm#[a-f0-9]{40}$/.test(source))
+    throw Error('Use a pinned revision')
+  npm(['install', '--no-audit', '--no-fund', source])
+  await writeFile(
+    join(dir, 'check.mjs'),
+    `
+ import {estimateStage} from '@hydra-mesh/distributed-llm/distributed'
+ import {plan} from '@hydra-mesh/distributed-llm/placement'
+ import {createModelStorage} from '@hydra-mesh/distributed-llm/storage'
+ import {loadLocal} from '@hydra-mesh/distributed-llm'
+ if(estimateStage({start:0,end:24},128,true).weightBytes!==485452288||!plan||!loadLocal||!createModelStorage)throw Error('Invalid exports')
+ `,
+  )
+  execFileSync(process.execPath, ['check.mjs'], { cwd: dir })
+  for (const mode of ['nodenext', 'bundler'])
+    npm([
+      'exec',
+      '--',
+      'tsc',
+      '--strict',
+      '--target',
+      'ES2023',
+      '--module',
+      mode === 'bundler' ? 'esnext' : 'nodenext',
+      '--moduleResolution',
+      mode,
+      '--noEmit',
+      'main.ts',
+    ])
+  npm(['run', 'build', '--', '--base', '/demo/'])
+  const server = await preview({
+    root: dir,
+    configFile: false,
+    base: '/demo/',
+    preview: { host: '127.0.0.1' },
+  })
+  try {
+    for (const engine of [chromium, firefox, webkit]) {
+      const b = await engine.launch()
+      try {
+        const page = await b.newPage()
+        const assets = []
+        page.on('response', (r) => {
+          if (r.url().includes('.wasm')) assets.push(r.status())
+        })
+        await page.goto(server.resolvedUrls.local[0])
+        await page.waitForSelector('pre[data-storage]', { state: 'attached' })
+        assert.deepEqual(assets, [])
+        if (process.env.MODEL) {
+          await page.setInputFiles('input', resolve(process.env.MODEL))
+          await page.click('button')
+          await page.waitForFunction(
+            () => !document.querySelector('button').disabled,
+            undefined,
+            { timeout: 120000 },
+          )
+          const out = await page.textContent('pre')
+          assert.equal(await page.getAttribute('pre', 'data-done'), 'true', out)
+          assert.ok(out.length)
+          assert.ok(assets.includes(200))
+        }
+        console.log(
+          engine.name(),
+          b.version(),
+          process.env.MODEL ? 'generated' : 'storage probe',
+          assets,
+        )
+      } finally {
+        await b.close()
+      }
+    }
+  } finally {
+    await server.close()
+  }
+} finally {
+  await rm(dir, { recursive: true, force: true })
+}

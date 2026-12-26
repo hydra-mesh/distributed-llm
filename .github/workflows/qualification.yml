@@ -1,0 +1,35 @@
+name: Qwen library qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MODEL: ../models/q4.gguf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run build
+      - run: SEED=7441 CASES=5000 npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: python3 lab/fetch.py q4
+      - run: python3 lab/manifest.py | diff - src/distributed/manifest.ts
+      - run: mkdir results
+      - run: node tests/qwen.mjs > results/stages.json
+      - run: node tests/storage-consumer.mjs > results/storage.json
+      - run: node tests/local-browser.mjs chromium firefox webkit > results/local.jsonl
+      - run: node tests/bench-room.mjs > results/room.json
+      - run: node tests/bench-suites.mjs > results/bench.json
+      - run: npm run consumer -- github:hydra-mesh/distributed-llm#${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qualification
+          path: results/

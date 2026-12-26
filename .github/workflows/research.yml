@@ -30,6 +30,13 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/browser.mjs
+      - run: node tests/bench.mjs
+      - if: runner.os == 'Linux'
+        run: |
+          npm run consumer
+          node tests/storage-browser.mjs
+          npm run kernel
+          git diff --exit-code src/distributed/kernel.wasm
       - if: runner.os == 'Linux'
         run: node tests/cache.mjs
       - run: node tests/rooms.mjs

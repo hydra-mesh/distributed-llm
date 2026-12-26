@@ -1,1 +1,67 @@
-{"name":"hydra-inference-lab","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test tests/*.test.mjs stage/*.test.mjs rpc/*.test.mjs","lint":"tsc --noEmit"},"dependencies":{"@hydra-mesh/brand":"github:hydra-mesh/brand#c9f92b88b07637e16685dc9c9f943505f96dd1e5","@hydra-mesh/device-profiler":"github:hydra-mesh/device-profiler#98e2b55d3d061a8869cdb7c9d129d14b8ea25dfb","@hydra-mesh/peer-network":"github:hydra-mesh/peer-network#f882dd3231aa9a0e4a4f491e0120bf4062e5c30e","@noble/hashes":"2.5.1","@wllama/wllama":"4.1.0","coi-serviceworker":"0.1.7","playwright":"1.66.1","typescript":"5.9.3","vite":"8.4.6","ws":"8.23.4"}}
+{
+  "name": "@hydra-mesh/distributed-llm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:lib && npm run build:site",
+    "test": "node --test tests/*.test.mjs stage/*.test.mjs rpc/*.test.mjs",
+    "lint": "tsc --noEmit",
+    "build:lib": "tsc -p tsconfig.lib.json && node scripts/assets.mjs",
+    "build:site": "vite build",
+    "prepare": "npm run build:lib",
+    "kernel": "asc scripts/kernel.ts --enable simd -O3 --runtime stub --noAssert -o src/distributed/kernel.wasm",
+    "consumer": "node tests/consumer.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "@wllama/wllama": "4.1.0"
+  },
+  "devDependencies": {
+    "assemblyscript": "^0.28.21",
+    "axe-core": "^4.14.1",
+    "prettier": "^3.10.3",
+    "@hydra-mesh/brand": "github:hydra-mesh/brand#c9f92b88b07637e16685dc9c9f943505f96dd1e5",
+    "@hydra-mesh/device-profiler": "github:hydra-mesh/device-profiler#98e2b55d3d061a8869cdb7c9d129d14b8ea25dfb",
+    "@hydra-mesh/peer-network": "github:hydra-mesh/peer-network#f882dd3231aa9a0e4a4f491e0120bf4062e5c30e",
+    "coi-serviceworker": "0.1.7",
+    "playwright": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "ws": "8.23.4"
+  },
+  "version": "0.2.0",
+  "repository": "github:hydra-mesh/distributed-llm",
+  "files": [
+    "lib",
+    "src/*/README.md",
+    "src/README.md",
+    "public/NOTICES.txt"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./storage": {
+      "types": "./lib/storage/index.d.ts",
+      "import": "./lib/storage/index.js"
+    },
+    "./local": {
+      "types": "./lib/local/index.d.ts",
+      "import": "./lib/local/index.js"
+    },
+    "./placement": {
+      "types": "./lib/placement.d.ts",
+      "import": "./lib/placement.js"
+    },
+    "./distributed": {
+      "types": "./lib/distributed/index.d.ts",
+      "import": "./lib/distributed/index.js"
+    },
+    "./profile": {
+      "types": "./lib/profile.d.ts",
+      "import": "./lib/profile.js"
+    }
+  }
+}

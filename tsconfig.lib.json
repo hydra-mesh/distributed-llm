@@ -1,0 +1,11 @@
+{
+  "extends":"./tsconfig.json",
+  "compilerOptions":{
+    "rootDir":"src",
+    "outDir":"lib",
+    "declaration":true,
+    "rewriteRelativeImportExtensions":true,
+    "noEmitOnError":true
+  },
+  "include":["src/index.ts","src/local/runtime.ts","src/distributed/worker.ts"]
+}
