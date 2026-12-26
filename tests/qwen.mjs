@@ -110,7 +110,9 @@ try {
         window.reads = 0
         window.committed = [...o.replay]
         window.control = new AbortController()
-        return api.generateStages({
+        const states = []
+        const result = await api.generateStages({
+          onState: (state) => states.push(state),
           ...owner,
           ...o,
           transport: window.port,
@@ -119,6 +121,9 @@ try {
             committed.push(id)
           },
         })
+        if (states.join(',') !== 'validated,allocated,running,released')
+          throw Error('Missing execution state')
+        return result
       },
       { ...opts, targets, generation, replay },
     )
@@ -156,13 +161,11 @@ try {
       ),
     )
     for (const size of [2, 3]) {
-      const targets = ids
-        .slice(0, size - 1)
-        .map((peer, i) => ({
-          peer,
-          start: ((i + 1) * 24) / size,
-          end: ((i + 2) * 24) / size,
-        }))
+      const targets = ids.slice(0, size - 1).map((peer, i) => ({
+        peer,
+        start: ((i + 1) * 24) / size,
+        end: ((i + 2) * 24) / size,
+      }))
       if (size === 3) {
         await host.evaluate((target) => {
           const source = document.querySelector('input').files[0]

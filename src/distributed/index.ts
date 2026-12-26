@@ -15,6 +15,7 @@ export { serveStage, newSessionId, type Owner } from './endpoint.ts'
 export { estimateStage, StageError, modelDigest, type Range } from './model.ts'
 export * from './transport.ts'
 
+export type StageState = 'validated' | 'allocated' | 'running' | 'released'
 export interface StageOptions extends Omit<Owner, 'start' | 'end'> {
   session: string
   generation: number
@@ -24,6 +25,8 @@ export interface StageOptions extends Omit<Owner, 'start' | 'end'> {
   maxTokens: number
   signal?: AbortSignal
   onToken?: (id: number) => void
+  /** Synchronous lifecycle observation. Do not retain or publish private prompt data. */
+  onState?: (state: StageState) => void
   /** Optional committed output to replay and verify before resuming the stream. */
   replay?: readonly number[]
 }
@@ -40,6 +43,25 @@ export function validateStages(options: StageOptions) {
     replay = [],
   } = options ?? {}
   identity(session)
+  for (const key of Object.keys(options))
+    if (
+      ![
+        'session',
+        'generation',
+        'targets',
+        'transport',
+        'prompt',
+        'maxTokens',
+        'signal',
+        'onToken',
+        'onState',
+        'replay',
+        'source',
+        'context',
+        'budgetBytes',
+      ].includes(key)
+    )
+      throw new StageError('configuration', 'Unknown stage option ' + key)
   if (
     !Number.isInteger(context) ||
     context < 1 ||
@@ -57,6 +79,7 @@ export function validateStages(options: StageOptions) {
     maxTokens < 1 ||
     prompt.length + maxTokens > context ||
     replay.length > maxTokens ||
+    (options.onState !== undefined && typeof options.onState !== 'function') ||
     (options.onToken !== undefined && typeof options.onToken !== 'function')
   )
     throw new StageError(
@@ -102,7 +125,8 @@ export function validateStages(options: StageOptions) {
 /** Greedy Qwen2.5 0.5B Q4_K_M decoding. Never substitute a different model or plan. */
 export async function generateStages(options: StageOptions) {
   const plans = validateStages(options)
-  const { session, generation, transport, onToken, maxTokens } = options
+  const { session, generation, transport, onToken, onState, maxTokens } =
+    options
   const prompt = [...options.prompt],
     replay = [...(options.replay ?? [])]
   const targets = (options.targets ?? []).map((t) => t.peer)
@@ -112,7 +136,10 @@ export async function generateStages(options: StageOptions) {
     : control.signal
   const now = () => performance.now()
   const start = now()
-  const local = endpoint({ ...options, ...plans[0] }, true, signal)
+  const config = { ...options, ...plans[0] }
+  signal.throwIfAborted()
+  onState?.('validated')
+  const local = endpoint(config, true, signal)
   const metrics = {
     owners: plans.map(({ spans, coordinator, ...rest }) => rest),
     computeMs: plans.map(() => 0),
@@ -179,6 +206,7 @@ export async function generateStages(options: StageOptions) {
       ...targets.map((_, i) => send(i, 0)),
     ])
     metrics.loadMs = now() - start
+    onState?.('allocated')
     for (let pos = 0; tokens.length < maxTokens; pos++) {
       signal.throwIfAborted()
       const before = now()
@@ -188,6 +216,7 @@ export async function generateStages(options: StageOptions) {
       )
       metrics.computeMs[0] += now() - before
       for (let i = 0; i < targets.length; i++) x = (await send(i, pos, x))!
+      if (!metrics.steps) onState?.('running')
       metrics.steps++
       if (pos < prompt.length - 1) continue
       const finish = now()
@@ -217,9 +246,9 @@ export async function generateStages(options: StageOptions) {
       'Stage failed or timed out. Use a fresh generation and replay',
     )
   } finally {
-    off?.()
     control.abort()
     local.dispose()
+    off?.()
     await Promise.allSettled(
       targets.map(async (peer, i) => {
         const timeout = AbortSignal.timeout(1000)
@@ -233,6 +262,7 @@ export async function generateStages(options: StageOptions) {
         )
       }),
     )
+    onState?.('released')
   }
 }
 export * from './ranges.ts'

@@ -199,7 +199,8 @@ export function serveStage(
       check(
         active &&
           gen === generation &&
-          (op === 259 || (pos === next && pos < plan.context)),
+          ((op === 259 && pos === 1) ||
+            (op === 258 && pos === next && pos < plan.context)),
       )
     busy = true
     clearTimeout(timer)

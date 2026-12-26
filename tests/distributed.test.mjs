@@ -99,6 +99,8 @@ test('invalid input, EOS and cancellation before allocation', async () => {
     { generation: 0 },
     { generation: 2 ** 32 },
     { signal: {} },
+    { backend: 'webgpu' },
+    { onState: false },
     { transport: {} },
     { prompt: new Array(2) },
     { prompt: [151936] },
@@ -183,4 +185,87 @@ test('uncooperative request and late completion cannot delay cancellation', asyn
     await bounded(Promise.resolve(43), new AbortController().signal),
     43,
   )
+})
+
+test('helper lease model, admission spike, duplicate frames, stale replies and resource balance', async () => {
+  const net = memoryNetwork(),
+    host = net('host'),
+    peer = net('p')
+  const owner = {
+    session,
+    context: 128,
+    start: 23,
+    end: 24,
+    budgetBytes: 20 * 2 ** 20,
+    coordinator: 'host',
+    transport: peer,
+    source: {
+      async read(offset, n) {
+        return new Uint8Array(n)
+      },
+    },
+  }
+  const pause = Promise.withResolvers()
+  let allocated = 0,
+    released = 0,
+    stalled
+  const original = globalThis.Worker
+  // Simulated worker, never counts as evidence of inference.
+  globalThis.Worker = class {
+    constructor() {
+      allocated++
+    }
+    terminate() {
+      released++
+    }
+    postMessage(msg) {
+      const finish = () => this.onmessage({ data: { result: msg.value } })
+      if (msg.value && stalled) {
+        stalled = finish
+        pause.resolve()
+      } else queueMicrotask(finish)
+    }
+  }
+  const dispose = serveStage(owner)
+  const vec = new Float32Array(896).fill(1)
+  const send = (gen, pos, x, signal = new AbortController().signal) =>
+    host.request('p', packet(session, gen, owner, pos, x), signal)
+  try {
+    await send(1, 0)
+    await assert.rejects(send(1, 0), StageError)
+    await assert.rejects(send(1, 1, vec), StageError)
+    await send(1, 0, vec)
+    await assert.rejects(send(1, 0, vec), StageError)
+    stalled = true
+    const abort = new AbortController()
+    const late = send(1, 1, vec, abort.signal)
+    await pause.promise
+    const burst = await Promise.allSettled(
+      Array.from({ length: 64 }, () => send(1, 1, vec)),
+    )
+    assert.ok(burst.every((r) => r.reason?.code === 'busy'))
+    abort.abort()
+    await assert.rejects(late, { name: 'AbortError' })
+    await send(2, 0)
+    stalled()
+    stalled = false
+    await assert.rejects(send(1, 1, vec), StageError)
+    const result = await send(2, 0, vec)
+    assert.deepEqual(activation(result.subarray(0, -8)), vec)
+    await send(2, 1)
+    assert.equal(allocated, released)
+    for (let gen = 3; gen < 15; gen++) {
+      await send(gen, 0)
+      await send(gen, 0, vec)
+      await send(gen, 1)
+    }
+    await send(15, 0)
+    host.close()
+    assert.equal(allocated, released)
+  } finally {
+    dispose()
+    peer.close()
+    if (original) globalThis.Worker = original
+    else delete globalThis.Worker
+  }
 })
