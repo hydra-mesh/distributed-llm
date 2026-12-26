@@ -1,0 +1,104 @@
+<!doctype html>
+<title>Storage comparison</title>
+<script type="module">
+  import { CacheManager, Wllama } from '@wllama/wllama'
+  import wasm from '@wllama/wllama/esm/wasm/wllama.wasm?url'
+  import { acquire } from '../src/artifact.ts'
+  import models from '../src/models.json'
+  import { createModelStorage, verifyBlob } from '../src/storage/index.ts'
+
+  const model = { ...models[0], url: location.origin + '/fixture.gguf' }
+  const { bytes, sha: sha256, url } = model
+  const storage = createModelStorage()
+  const native = new CacheManager()
+  const now = () => performance.now()
+
+  // Same origin HTTP, no disk cache. Exclude teardown between trials.
+  window.measure = async (backend) => {
+    const cold = now()
+    const legacy = { cold: true, progress() {} }
+    let open, cleanup
+    if (backend === 'native') {
+      await native.download(url)
+      open = async () => native.open(url)
+      cleanup = () => native.delete(url)
+    } else if (backend === 'legacy') {
+      await acquire(model, legacy)
+      open = async () => (await acquire(model, { ...legacy, cold: false })).file
+      cleanup = async () =>
+        (await navigator.storage.getDirectory()).removeEntry('hydra-llm-v1', {
+          recursive: true,
+        })
+    } else {
+      const response = await fetch(url, { cache: 'no-store' })
+      await storage.import(response.body, {
+        bytes,
+        sha256,
+        filename: 'fixture.gguf',
+      })
+      let handle
+      open = async () => {
+        handle = await storage.open(sha256)
+        return handle.blob()
+      }
+      cleanup = async () => {
+        await handle.close()
+        await storage.remove(sha256)
+      }
+    }
+    const warm = now()
+    const blob = await open()
+    if (blob?.size !== bytes) throw Error('Missing fixture')
+    const opened = now()
+    if (backend === 'native') await verifyBlob(blob, { bytes, sha256 })
+    const verified = now()
+    const buffers = []
+    const log = (...args) => {
+      const line = args.join(' ')
+      const size = line.match(
+        /CPU\s+(model|compute|KV|output) buffer size\s*=\s*([0-9.]+) MiB/i,
+      )
+      if (size) buffers.push([size[1], Number(size[2])])
+    }
+    const engine = new Wllama(
+      { default: new URL(wasm, location.href).href },
+      { logger: { log, warn: log, error: log, debug: log } },
+    )
+    engine.setCompat(null)
+    try {
+      await engine.loadModel([blob], {
+        n_ctx: 2048,
+        n_threads: 1,
+        n_gpu_layers: 0,
+        n_batch: 256,
+        n_ubatch: 128,
+        n_parallel: 1,
+        reasoning: false,
+      })
+      const initialized = now()
+      const result = await engine.createChatCompletion({
+        messages: [{ role: 'user', content: 'Count from 1 to 10 in English.' }],
+        max_tokens: 8,
+        temperature: 0,
+        seed: 42,
+        stream: false,
+      })
+      const answer = result.choices[0].message.content
+      if (!answer) throw Error('No synthetic output')
+      return {
+        backend,
+        bytes,
+        sha256,
+        importMs: warm - cold,
+        openMs: opened - warm,
+        verifiedOpenMs: verified - warm,
+        initMs: initialized - verified,
+        buffers,
+        answer,
+      }
+    } finally {
+      await engine.exit()
+      await cleanup()
+    }
+  }
+</script>

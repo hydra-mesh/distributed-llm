@@ -1,0 +1,20 @@
+<!doctype html>
+<title>Storage only</title>
+<script type="module">
+  import { createModelStorage, StorageError } from '../src/storage/index.ts'
+  import workerURL from './storage-worker.ts?worker&url'
+  window.workerURL = workerURL
+  window.storage = createModelStorage()
+  window.check = (condition, message) => {
+    if (!condition) throw Error(message)
+  }
+  window.expectCode = async (promise, code) => {
+    try {
+      await promise
+    } catch (e) {
+      if (e instanceof StorageError && e.code === code) return
+      throw Error('Expected ' + code + ' received ' + e.code + ' ' + e)
+    }
+    throw Error('Expected error ' + code)
+  }
+</script>
