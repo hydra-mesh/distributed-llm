@@ -25,6 +25,8 @@ jobs:
       - run: node tests/scenarios.mjs
       - run: node examples/example.mjs
       - run: node examples/example.ts
+      - run: node rpc/hybrid.mjs
+      - run: node lab/verify.mjs lab/cpu.json lab/large.json lab/admission.json lab/quality.json lab/memory.json lab/contention.json lab/asr.json lab/reserved.json lab/recall.json lab/progress.json lab/precision.json lab/screen.json
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/browser.mjs

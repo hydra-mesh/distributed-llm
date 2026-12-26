@@ -1,0 +1,313 @@
+{
+  "status": "PASS",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "version": "161.0.8219.4",
+  "model": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "threads": 2,
+  "before": 194273,
+  "released": 819848,
+  "workers": 3,
+  "closed": 110706,
+  "series": [
+    {
+      "trial": 1,
+      "elapsedMs": 7481.787392,
+      "pssKiB": 813815,
+      "workers": 4,
+      "totalMs": 3514.9100000000326,
+      "firstMs": 1455.070000000007,
+      "tokens": 40,
+      "decode": 18.424245172847765
+    },
+    {
+      "trial": 2,
+      "elapsedMs": 11229.945716,
+      "pssKiB": 814971,
+      "workers": 4,
+      "totalMs": 3756.515000000014,
+      "firstMs": 1585.4949999999953,
+      "tokens": 40,
+      "decode": 17.494233631453017
+    },
+    {
+      "trial": 3,
+      "elapsedMs": 15110.82784,
+      "pssKiB": 813559,
+      "workers": 4,
+      "totalMs": 3881.054999999993,
+      "firstMs": 1706.4949999999953,
+      "tokens": 40,
+      "decode": 17.44475492132192
+    },
+    {
+      "trial": 4,
+      "elapsedMs": 18658.737434000002,
+      "pssKiB": 815163,
+      "workers": 4,
+      "totalMs": 3560.4249999999884,
+      "firstMs": 1503,
+      "tokens": 40,
+      "decode": 18.481143783772513
+    },
+    {
+      "trial": 5,
+      "elapsedMs": 22075.588913,
+      "pssKiB": 817415,
+      "workers": 4,
+      "totalMs": 3410.6750000000466,
+      "firstMs": 1356.0650000000023,
+      "tokens": 40,
+      "decode": 18.49120316569398
+    },
+    {
+      "trial": 6,
+      "elapsedMs": 25494.065963,
+      "pssKiB": 826939,
+      "workers": 4,
+      "totalMs": 3409.710000000021,
+      "firstMs": 1356.6900000000023,
+      "tokens": 40,
+      "decode": 18.51371866553116
+    },
+    {
+      "trial": 7,
+      "elapsedMs": 28941.016158000002,
+      "pssKiB": 822343,
+      "workers": 4,
+      "totalMs": 3455.070000000007,
+      "firstMs": 1408.820000000007,
+      "tokens": 40,
+      "decode": 18.576107981486764
+    },
+    {
+      "trial": 8,
+      "elapsedMs": 32344.16056,
+      "pssKiB": 821747,
+      "workers": 4,
+      "totalMs": 3404.3950000000186,
+      "firstMs": 1355.5650000000023,
+      "tokens": 40,
+      "decode": 18.547925699863175
+    },
+    {
+      "trial": 9,
+      "elapsedMs": 35756.264493999995,
+      "pssKiB": 823355,
+      "workers": 4,
+      "totalMs": 3409.899999999965,
+      "firstMs": 1353.1599999999744,
+      "tokens": 40,
+      "decode": 18.4842007478992
+    },
+    {
+      "trial": 10,
+      "elapsedMs": 39156.397988,
+      "pssKiB": 825095,
+      "workers": 4,
+      "totalMs": 3406.195000000007,
+      "firstMs": 1350.1350000000093,
+      "tokens": 40,
+      "decode": 18.483885369578182
+    },
+    {
+      "trial": 11,
+      "elapsedMs": 42555.382136,
+      "pssKiB": 826731,
+      "workers": 4,
+      "totalMs": 3398.2050000000163,
+      "firstMs": 1350.0250000000233,
+      "tokens": 40,
+      "decode": 18.550175370504082
+    },
+    {
+      "trial": 12,
+      "elapsedMs": 45955.249598999995,
+      "pssKiB": 828943,
+      "workers": 4,
+      "totalMs": 3396.8300000000163,
+      "firstMs": 1350.0899999999674,
+      "tokens": 40,
+      "decode": 18.57440047550465
+    },
+    {
+      "trial": 13,
+      "elapsedMs": 49356.266437,
+      "pssKiB": 830515,
+      "workers": 4,
+      "totalMs": 3405.9949999999953,
+      "firstMs": 1344.8499999999767,
+      "tokens": 40,
+      "decode": 18.452454176405464
+    },
+    {
+      "trial": 14,
+      "elapsedMs": 52773.314494,
+      "pssKiB": 832395,
+      "workers": 4,
+      "totalMs": 3402.2700000000186,
+      "firstMs": 1358.335000000021,
+      "tokens": 40,
+      "decode": 18.59915903187085
+    },
+    {
+      "trial": 15,
+      "elapsedMs": 56156.986963999996,
+      "pssKiB": 834315,
+      "workers": 4,
+      "totalMs": 3388.8699999999953,
+      "firstMs": 1351.945000000007,
+      "tokens": 40,
+      "decode": 18.660510293185325
+    },
+    {
+      "trial": 16,
+      "elapsedMs": 59538.038670999995,
+      "pssKiB": 835851,
+      "workers": 4,
+      "totalMs": 3384.2449999999953,
+      "firstMs": 1347.414999999979,
+      "tokens": 40,
+      "decode": 18.665994052727125
+    },
+    {
+      "trial": 17,
+      "elapsedMs": 62938.86806,
+      "pssKiB": 832676,
+      "workers": 4,
+      "totalMs": 3396.1199999999953,
+      "firstMs": 1352.2050000000163,
+      "tokens": 40,
+      "decode": 18.59569152131829
+    },
+    {
+      "trial": 18,
+      "elapsedMs": 66406.752121,
+      "pssKiB": 833598,
+      "workers": 4,
+      "totalMs": 3469.640000000014,
+      "firstMs": 1366.695000000007,
+      "tokens": 40,
+      "decode": 18.09001032522128
+    },
+    {
+      "trial": 19,
+      "elapsedMs": 69838.983232,
+      "pssKiB": 834802,
+      "workers": 4,
+      "totalMs": 3435.429999999993,
+      "firstMs": 1362.9700000000303,
+      "tokens": 40,
+      "decode": 18.34737220937645
+    },
+    {
+      "trial": 20,
+      "elapsedMs": 73255.075097,
+      "pssKiB": 836238,
+      "workers": 4,
+      "totalMs": 3421.594999999972,
+      "firstMs": 1347.8199999999488,
+      "tokens": 40,
+      "decode": 18.33917600671496
+    },
+    {
+      "trial": 21,
+      "elapsedMs": 76776.904138,
+      "pssKiB": 839210,
+      "workers": 4,
+      "totalMs": 3514.6849999999977,
+      "firstMs": 1358.9249999999884,
+      "tokens": 40,
+      "decode": 17.65959633785253
+    },
+    {
+      "trial": 22,
+      "elapsedMs": 80187.08304,
+      "pssKiB": 840410,
+      "workers": 4,
+      "totalMs": 3412.3250000000116,
+      "firstMs": 1364.8549999999814,
+      "tokens": 40,
+      "decode": 18.56281895920654
+    },
+    {
+      "trial": 23,
+      "elapsedMs": 83639.796818,
+      "pssKiB": 814258,
+      "workers": 4,
+      "totalMs": 3447.280000000028,
+      "firstMs": 1366.100000000035,
+      "tokens": 40,
+      "decode": 18.269323557215305
+    },
+    {
+      "trial": 24,
+      "elapsedMs": 87103.895873,
+      "pssKiB": 815190,
+      "workers": 4,
+      "totalMs": 3474.445000000007,
+      "firstMs": 1348.859999999986,
+      "tokens": 40,
+      "decode": 17.90571127912892
+    },
+    {
+      "trial": 25,
+      "elapsedMs": 90521.804227,
+      "pssKiB": 816554,
+      "workers": 4,
+      "totalMs": 3406.5599999999977,
+      "firstMs": 1360.2000000000116,
+      "tokens": 40,
+      "decode": 18.574701256888115
+    },
+    {
+      "trial": 26,
+      "elapsedMs": 93988.041491,
+      "pssKiB": 818066,
+      "workers": 4,
+      "totalMs": 3476.4349999999977,
+      "firstMs": 1355.9899999999907,
+      "tokens": 40,
+      "decode": 17.939076137578915
+    },
+    {
+      "trial": 27,
+      "elapsedMs": 97438.535901,
+      "pssKiB": 820326,
+      "workers": 4,
+      "totalMs": 3445.054999999993,
+      "firstMs": 1362.609999999986,
+      "tokens": 40,
+      "decode": 18.229921377621135
+    },
+    {
+      "trial": 28,
+      "elapsedMs": 100856.32506599999,
+      "pssKiB": 819266,
+      "workers": 4,
+      "totalMs": 3407.1049999999814,
+      "firstMs": 1351.1849999999977,
+      "tokens": 40,
+      "decode": 18.493500482964876
+    },
+    {
+      "trial": 29,
+      "elapsedMs": 104318.983284,
+      "pssKiB": 820458,
+      "workers": 4,
+      "totalMs": 3468.695000000007,
+      "firstMs": 1350.4049999999697,
+      "tokens": 40,
+      "decode": 17.956454217257445
+    },
+    {
+      "trial": 30,
+      "elapsedMs": 107837.66705799999,
+      "pssKiB": 819387,
+      "workers": 3,
+      "totalMs": 3527.420000000042,
+      "firstMs": 1382.7600000000093,
+      "tokens": 40,
+      "decode": 17.74215194105966
+    }
+  ]
+}

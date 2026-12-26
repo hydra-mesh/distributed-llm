@@ -1,1 +1,14 @@
-{"compilerOptions":{"module":"ESNext","moduleResolution":"bundler","target":"ES2023","strict":true,"skipLibCheck":true,"allowImportingTsExtensions":true,"noUnusedLocals":true,"noUnusedParameters":true,"types":["vite/client"]},"include":["src","stage/*.ts"]}
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2023",
+    "strict": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["vite/client"]
+  },
+  "include": ["src", "examples/*.ts", "stage/*.ts"]
+}
