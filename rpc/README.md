@@ -62,3 +62,15 @@ See [technology comparison and source walk](TECHNOLOGY.md). [experiment.mjs](exp
 **PARTIAL for failure handling.** Requests time out in 30 s. Stopping sets FAILED and wakes waiters. An idle disconnected peer may only be detected by the next operation or outer watchdog. A server blocked in accept needs worker termination. No automatic replay, safe graph validation, arbitrary peer support, seamless failover, heterogeneous devices, GPU execution, cross-host throughput or sustained stability is established here. An application should replace the whole session under a new lease and replay confirmed in-memory input. See the separate stage experiment for recovery trials.
 
 [Short external deadlines](results/deadlines.json) also interrupted two smoke checks before output. In particular a 29-second limit was insufficient on one additional split launch after adding trio mode. The reported measurements used the harness deadlines. A single observed load time is a poor timeout budget.
+
+## Worker loss and local rebuild
+
+[Observed recovery](results/recovery.json) • **PASS** for one synthetic crash, Chromium 161 on the Linux lab host. Reproduce with the Q4 file from the commands above.
+
+```sh
+RECOVER=1 node rpc/measure.mjs /tmp/hydra-measure/q4.gguf split 1
+```
+
+[Recovery supervisor](recovery.mjs) closes the remote browser after four nonempty output pieces. It pauses the cursor, waits for generation to settle or a two-second watchdog to expire, and discards the client page. A replacement page in the surviving browser fetches the same local model, loads a solo engine and replays the fixed public prompt from the beginning. It checks all four committed pieces before accepting further output, verifies the entire result against the solo fixture and rejects an old lease. The coordinator must have the memory and weights to run alone.
+
+The browser closed in 34 ms. The two-second watchdog fired at 2009 ms. The first valid new piece arrived 6850 ms after injection and the entire response at 7254 ms. Model initialization accounted for 2826 ms. These are one-time wall measurements. Zero late pieces observed. This is a deliberately injected failure known to a Playwright supervisor. Production would need its own independent progress deadline, retained inputs, state authority and bounded recovery policy. Replay cost grows with populated history. No private session or KV was written and no live migration was tested.

@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "browser": "161.0.8219.4",
+  "scope": "same host, independent Chromium processes, split to local",
+  "closedMs": 34.01883699999962,
+  "detect": "watchdog",
+  "detectMs": 2009.2628189999996,
+  "committed": 4,
+  "replayed": 4,
+  "stale": 0,
+  "nextMs": 6850.089985000002,
+  "completeMs": 7253.783444000001,
+  "loadMs": 2826.1149999999907,
+  "pieces": [
+    "Here",
+    " are",
+    " the",
+    " numbers",
+    " from",
+    " ",
+    "1",
+    " to",
+    " ",
+    "1",
+    "0",
+    ":\n\n",
+    "1",
+    "\n",
+    "2",
+    "\n"
+  ]
+}
