@@ -1,0 +1,35 @@
+{
+  "q4": {
+    "digest": "4c08a13a1b297100ac0ee72b5d1b7186ffa9923d6e5f80f97b083280b6f96677",
+    "key": {
+      "hits": "01",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Kopieert de herroepen bewering, noemt Miro maar koppelt de juiste sleutel niet zelfstandig aan Vaël."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true,
+      "reason": "Beide feiten aanwezig ondanks herhaling van de haven."
+    },
+    "cost": {
+      "hits": "10",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Afgebroken dialoog in plaats van een notitie. Het aanbod staat er, de aanvaarding ontbreekt."
+    },
+    "mixed": {
+      "hits": "000",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Verzint een tijdstip en paniek in de stad."
+    },
+    "choice": {
+      "hits": "000",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Repetitief en onbegrijpelijk. Suggereert een activiteit op het bergpad."
+    }
+  }
+}
