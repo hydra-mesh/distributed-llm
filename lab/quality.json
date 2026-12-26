@@ -1,0 +1,206 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "linux": "6.18.64",
+  "browser": "156.0.8078.79",
+  "rows": [
+    {
+      "status": "PASS",
+      "q": "q4",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "params": {
+        "n_threads": 4,
+        "n_ctx": 2048,
+        "n_gpu_layers": 0,
+        "n_parallel": 1,
+        "seed": 42
+      },
+      "requests": [
+        {
+          "id": "key-gate",
+          "text": "NEE",
+          "firstMs": 2554.219999999972,
+          "totalMs": 2585.5100000000093,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 103,
+            "prompt_ms": 2502.606,
+            "prompt_per_token_ms": 24.297145631067963,
+            "prompt_per_second": 41.15709784121032,
+            "predicted_n": 3,
+            "predicted_ms": 69.055,
+            "predicted_per_token_ms": 34.5275,
+            "predicted_per_second": 28.9624212584172
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "key-note",
+          "text": "De nieuwe gebeurtenissen in de spelwereld zijn: de poort is dicht, de elf Vaël geeft de gouden, euh nee, de zilveren sleutel aan Thror.",
+          "firstMs": 1865.734999999986,
+          "totalMs": 3452.6999999999534,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 114,
+            "prompt_ms": 1824.466,
+            "prompt_per_token_ms": 16.004087719298244,
+            "prompt_per_second": 62.48403642490461,
+            "predicted_n": 48,
+            "predicted_ms": 1617.525,
+            "predicted_per_token_ms": 34.4154255319149,
+            "predicted_per_second": 29.05673791749741
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "combat-gate",
+          "text": "NEE",
+          "firstMs": 1658.5250000000233,
+          "totalMs": 1696.2249999999767,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 94,
+            "prompt_ms": 1592.891,
+            "prompt_per_token_ms": 16.945648936170212,
+            "prompt_per_second": 59.01219857479262,
+            "predicted_n": 3,
+            "predicted_ms": 97.53,
+            "predicted_per_token_ms": 48.765,
+            "predicted_per_second": 20.506510817184456
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "combat-note",
+          "text": "In het bos slaat Xara de trol knock-out. Hij leeft nog, hé. Cut to de stad: Orm besluit de brug te bewaken.",
+          "firstMs": 2219.875,
+          "totalMs": 3660.930000000051,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 105,
+            "prompt_ms": 2168.024,
+            "prompt_per_token_ms": 20.647847619047617,
+            "prompt_per_second": 48.43119817861795,
+            "predicted_n": 38,
+            "predicted_ms": 1481.955,
+            "predicted_per_token_ms": 40.052837837837835,
+            "predicted_per_second": 24.967019916259268
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "snack-gate",
+          "text": "NEE",
+          "firstMs": 1329.9949999999953,
+          "totalMs": 1367.265000000014,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 85,
+            "prompt_ms": 1282.041,
+            "prompt_per_token_ms": 15.082835294117647,
+            "prompt_per_second": 66.30053173026448,
+            "predicted_n": 3,
+            "predicted_ms": 78.469,
+            "predicted_per_token_ms": 39.2345,
+            "predicted_per_second": 25.487772241267255
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "choice-gate",
+          "text": "NEE",
+          "firstMs": 2235.8950000000186,
+          "totalMs": 2311.805000000051,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 111,
+            "prompt_ms": 2155.131,
+            "prompt_per_token_ms": 19.415594594594594,
+            "prompt_per_second": 51.50498971988246,
+            "predicted_n": 3,
+            "predicted_ms": 115.23,
+            "predicted_per_token_ms": 57.615,
+            "predicted_per_second": 17.356591165495097
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "choice-note",
+          "text": "Lies: \"Mijn personage Brin wou den hertog aanvallen.\" DM: \"Dat was het plan. En nu?\" Lies: \"Ik betaal de hertog toch drie goudstukken voor vrije doortocht",
+          "firstMs": 3557.829999999958,
+          "totalMs": 7385.295000000042,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 122,
+            "prompt_ms": 3421.491,
+            "prompt_per_token_ms": 28.045008196721312,
+            "prompt_per_second": 35.656969432332275,
+            "predicted_n": 56,
+            "predicted_ms": 3955.81,
+            "predicted_per_token_ms": 71.92381818181818,
+            "predicted_per_second": 13.90360002123459
+          },
+          "reason": "length"
+        },
+        {
+          "id": "rules-gate",
+          "text": "NEE",
+          "firstMs": 2094.3549999999814,
+          "totalMs": 2138.140000000014,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 84,
+            "prompt_ms": 2022.406,
+            "prompt_per_token_ms": 24.076261904761903,
+            "prompt_per_second": 41.534686902629836,
+            "predicted_n": 3,
+            "predicted_ms": 109.12,
+            "predicted_per_token_ms": 54.56,
+            "predicted_per_second": 18.328445747800586
+          },
+          "reason": "stop"
+        },
+        {
+          "id": "old-gate",
+          "text": "NEE",
+          "firstMs": 2542.079999999958,
+          "totalMs": 2638.515000000014,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 95,
+            "prompt_ms": 2451.855,
+            "prompt_per_token_ms": 25.809,
+            "prompt_per_second": 38.74617381533574,
+            "predicted_n": 3,
+            "predicted_ms": 183.315,
+            "predicted_per_token_ms": 91.6575,
+            "predicted_per_second": 10.910181927283638
+          },
+          "reason": "stop"
+        }
+      ],
+      "initialKiB": 249240,
+      "sampledPeakKiB": 1192792,
+      "loadMs": 6059.704999999958,
+      "templateChars": 2509,
+      "threads": 4,
+      "mt": true,
+      "llama": "b13358-08c00f2",
+      "isolated": true,
+      "jspi": true,
+      "logs": [
+        "ggml_webgpu: Failed to get an adapter: WebGPU not available on this browser (requestAdapter returned null)",
+        "load_tensors: offloaded 0/25 layers to GPU",
+        "load_tensors:          CPU model buffer size =   462.96 MiB",
+        "llama_context: n_ctx                 = 2048",
+        "llama_context:        CPU  output buffer size =     0.58 MiB",
+        "llama_kv_cache:        CPU KV buffer size =    24.00 MiB",
+        "sched_reserve:        CPU compute buffer size =    39.28 MiB"
+      ],
+      "loadedKiB": 954277,
+      "workers": 5,
+      "endKiB": 876298,
+      "unloadedKiB": 875167,
+      "closedKiB": 166656
+    }
+  ]
+}

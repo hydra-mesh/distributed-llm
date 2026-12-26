@@ -1,0 +1,16 @@
+[
+  {
+    "status": "BLOCKED",
+    "experiment": "LLMlet initial smoke",
+    "externalLimitSeconds": 38,
+    "observation": "Remote model buffer allocated, shell deadline interrupted before answer. Retry with full script deadline succeeded.",
+    "retry": "llmlet.json"
+  },
+  {
+    "status": "BLOCKED",
+    "experiment": "split one-trial smoke after adding trio mode",
+    "externalLimitSeconds": 29,
+    "observation": "Shell deadline ended smoke during active RPC before final JSON. Last server counters below. Separate 3-trial measurements used full deadlines.",
+    "serverLastSample": {"bytes": 20257, "received": 138259588, "receivedFrames": 1244, "dataFrames": 164, "error": null}
+  }
+]

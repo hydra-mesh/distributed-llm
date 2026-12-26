@@ -1,0 +1,57 @@
+# Inference engine comparison
+
+**Decision for the next experiment.** Use stock wllama locally. Keep a version-pinned RPC bridge as a control. Pursue a restricted contiguous-stage protocol for deployment, with host-side sampling and projection, static shard ownership, bounded activation shapes and explicit reset. Evaluate Pooled’s GPU pipeline against that contract before writing another GPU kernel. A browser CPU path remains essential.
+
+## Candidate matrix
+
+Dates are the checked commit months, a maintenance signal only. Licenses here apply to the engine sources. Check weights, dependencies and asset licensing separately.
+
+| Candidate and pinned source | Runtime and memory | Distribution | Evidence and integration cost |
+|---|---|---|---|
+| [wllama 4.1.0](https://github.com/ngxson/wllama/tree/334dd6b449006215d73f6597d35143a486aac088), MIT, Dec 2026 | WASM32 CPU SIMD, pthreads, optional local WebGPU. Separate heaps up to 4 GiB each. Remote workers CPU only | Local ggml RPC over shared rings | **PASS** CPU with stock package and remote adaptation in [measurements](README.md). Low local cost, fragile private JS seam for remote use. No newer release at inspection |
+| [llama.cpp and ggml](https://github.com/ggml-org/llama.cpp/tree/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/ggml/src/ggml-rpc), MIT, Dec 2026 | GGUF, CPU and multiple native GPU backends, layer placement and graph scheduling | Backend RPC sends weights, tensors and graphs. Memory follows assigned buffers | **PASS** through wllama CPU. Standalone native runs **UNTESTED** here. Custom stage entry points would require ongoing graph and model support work |
+| [LLMlet](https://github.com/ktock/llmlet/tree/91a96978577295da086178e9e461922ed5af2ddd), MIT, Dec 2026 | Browser pthreads + JSPI, CPU or WebGPU. README mentions 2 GB. Makefile sets MEMORY64=2 and maximum 4GB | Patched llama.cpp RPC over PeerJS. Single server client. IndexedDB tensor chunks | **PARTIAL** separate [older binary demo](results/llmlet.json) successfully ran. Porting the current transport requires replacing PeerJS, patch rebases and wire alignment. High maintenance |
+| [Pooled](https://github.com/Nehanth/pooled/tree/328dc6244188adc75d15022154c79cdffa1b339c), MIT, Dec 2026 | Custom WebGPU kernels, local GGUF layer reads, optional SSD experts. Upstream claims ~22.5 GB aggregate for Qwen3.6 35B Q4_0 and ~23.5 GB at 128K | Contiguous ranges, direct worker chain, host embedding/head and speculative decode, f16 residuals | **PARTIAL** scheduler and wire tests pass. GPU inference **UNTESTED** here. Medium cost for planner and protocol ideas, high for new models or CPU. Disable disk checkpoints of private state |
+| [WebLLM](https://github.com/mlc-ai/web-llm/blob/1cb0d599d09b13b9af53cb2c5b30b26f83405773/src/engine.ts), Apache-2.0, Dec 2026 | Browser TVM WebGPU pipelines and compiled model assets. Engine throws without GPU. Local memory must accommodate weights, caches and workspace | No multi-device execution in inspected engine | **UNTESTED** performance. Viable local GPU comparator. Adding remote sharding and separate model conversions is high effort |
+| [exo](https://github.com/exo-explore/exo/blob/a60b95698ca81737d367443674dd5563cbc9559b/src/exo/worker/engines/mlx/auto_parallel.py), Apache-2.0, Nov 2026 | Native MLX worker path. Model-specific sharding across machines | Pipeline and tensor sharding, per-rank layer memory | **UNTESTED**. Useful scheduling reference. Native dependency and communication stack outside browser scope |
+| [Petals](https://github.com/bigscience-workshop/petals/blob/22afba627a7eb4fcfe9418c49472c6a51334b8ac/src/petals/client/inference_session.py), MIT, Aug 2024 | Native PyTorch block servers, client retains hidden-state history per span | Routes blocks and replays inputs when a server fails | **UNTESTED**. Useful failure model, expensive browser port. Storing 128K × 896 × 2 bytes costs 224 MiB per span even in f16 |
+
+## Execution path
+
+1. [Wllama.loadModel](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/src/wllama.ts) resolves files and selects workers. RPC requires multithreading, asynchronous file reads (JSPI or compat) and up to 16 servers. The default probe starts with artifacts at least 2.5 GiB. If CPU allocations exceed 3,584 MiB, the fit estimates workers allowing ~3 GiB each. An explicit count bypasses the estimate.
+2. [ProxyToWorker](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/src/worker.ts) extracts glue from the packed WASM, creates Blob workers and propagates rings to pthreads. Each RPC server gets an empty file list, its own heap and a CPU device. The client gets the model and WLLAMA_RPC_SERVERS. JSPI reads model ranges from Blobs. The [file and memory wrappers](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/cpp/wllama-patch.cpp) implement staging and KiB-based fit accounting. There is no remote artifact loader here.
+3. [action_load and fit_rpc_workers](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/cpp/wllama-context.h) register RPC devices, put WebGPU last if present, measure a requested WebGPU share and call common_fit_params. The fitting path honors a margin and can retain excess on CPU. When default placement already fits, proportional placement can stand. The equally sized CPU servers in these runs held near-equal numbers of layers, not equal bytes. The local main instance retained token embeddings. moe_cpu is ignored with RPC and moe_disk is rejected.
+4. [ggml RPC](https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/ggml/src/ggml-rpc/ggml-rpc.cpp) allocates target buffers and issues SET_TENSOR calls during load. The server stores its own KV. During decoding the dispatcher queues asynchronous sets, gets and graph execution and reuses graphs with GRAPH_RECOMPUTE. Handshake, memory and allocation replies, operation support checks and materializing result tensors require completion. One ggml command does not imply one RTT. In split, 3 GRAPH_COMPUTE messages carried 574,623 bytes in total, while 47 GRAPH_RECOMPUTE messages carried only 987 bytes. Those include initialization work.
+5. [Transport replacement](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/cpp/wllama-rpc-transport.cpp) maps sockets to JS functions and repairs WASM32 sizes and graph node IDs. The [ring code](https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/src/workers-code/rpc-transport.js) synchronously waits on Atomics. SharedArrayBuffer cannot cross machines. Our bridge preserves those waits locally on each side and transports the byte stream asynchronously. Server and client must match protocol and ABI.
+
+## LLMlet comparison
+
+The [fork transport](https://github.com/ktock/llama.cpp/blob/2c2e927a267329fe50a047de4d8c8db5b4262464/ggml/src/ggml-rpc/transport-peer.cpp) uses [Emscripten imports](https://github.com/ktock/llmlet/blob/91a96978577295da086178e9e461922ed5af2ddd/libllmlet.js) which proxy calls to a JS PeerManager. Receives wait on shared memory with a 1,000,000-byte read-ahead buffer. [llmlet.js](https://github.com/ktock/llmlet/blob/91a96978577295da086178e9e461922ed5af2ddd/llmlet.js) slices into 64 KiB sends in a loop and implements 100,000,000-byte file ranges. Each participant needs the runtime. Only the client opens the original model. The patched server can cache SET_TENSOR data in chunks up to 100 MiB. A filename or URL cache key cannot guarantee content identity. Restart after failure can require redistributing weights and rebuilding context.
+
+**FAIL for plug compatibility.** The current fork negotiates RPC 8.0.1 and GGML_OP_COUNT 102. wllama uses RPC 12.0.0 and GGML_OP_COUNT 101. [source-check.mjs](source-check.mjs) verifies both HELLO version predicates and the major mismatch directly against the source trees. It does not attempt to reinterpret incompatible tensor layouts. Retaining matched wllama ends avoids this problem.
+
+**PASS for the older demo only.** [LLMlet demo](https://github.com/ktock/llmlet-demo/tree/597f1e9a6893fec50e49558098e0dfb67990a155) has a prebuilt RPC 3.0.0 server, WASM SHA-256 `31b1f84d3a533206c2a33453779d1f82c379966d15d1d27b006bc355351ef805`. We replaced public signaling with loopback PeerServer, served PeerJS locally, omitted Bootstrap and provided real isolation headers. A 38-second external deadline interrupted the first launch after allocation. Retrying under the script's 120-second limit yielded “Paris” after ~51 s including model transfer, with 373.71 MiB remote weights and 48 MiB KV. Timing is coarse, concurrent load possible. Different prompt, context and runtime make a speed comparison invalid. The 2026 source build and GPU path remain unqualified.
+
+From repository root, after the [model setup](README.md), reproduce upstream tests in a scratch directory. The script runs Pooled’s synchronous tests using Node with a minimal Deno.test registration shim.
+
+```sh
+d=$(mktemp -d)
+git clone https://github.com/ktock/llmlet-demo "$d/llmlet-demo"
+git -C "$d/llmlet-demo" checkout 597f1e9a6893fec50e49558098e0dfb67990a155
+npm install --prefix "$d" peer@1.0.2 peerjs@1.5.5
+node rpc/llmlet.mjs "$d" /tmp/hydra-measure/q4.gguf
+git clone --filter=blob:none https://github.com/ngxson/wllama "$d/wllama"
+git -C "$d/wllama" checkout 334dd6b449006215d73f6597d35143a486aac088
+git clone --filter=blob:none https://github.com/ktock/llmlet "$d/llmlet"
+git -C "$d/llmlet" checkout 91a96978577295da086178e9e461922ed5af2ddd
+for name in llmlet wllama; do git -C "$d/$name" submodule update --init --depth 1 llama.cpp; done
+git clone --filter=blob:none https://github.com/Nehanth/pooled "$d/pooled"
+git -C "$d/pooled" checkout 328dc6244188adc75d15022154c79cdffa1b339c
+node rpc/source-check.mjs "$d"
+```
+
+## Next experiments grounded in source
+
+- [Pooled pipeline](https://github.com/Nehanth/pooled/blob/328dc6244188adc75d15022154c79cdffa1b339c/room/pipeline.js) accepts caller-owned transport. Its [wire helpers](https://github.com/Nehanth/pooled/blob/328dc6244188adc75d15022154c79cdffa1b339c/room/wire.js) check f16 overflow and non-finite values. [17 upstream tests](results/source.json) passed, including 6,000 seeded placement scenarios. Evaluate parity for f16 boundaries against f32 on Dutch cases before using compression. Keep volatile state in RAM and scope peer authorization per generation.
+- [Petals](https://arxiv.org/abs/2312.08361) motivates rerouting and replay. [Pipedream](https://arxiv.org/abs/1806.03377) concerns training pipelines. Independent microbatches can fill stages, but consecutive greedy decode tokens depend on the sampled result. Test staged prefill and verified speculative batches separately. Tensor parallelism needs repeated collectives per layer and is a poor first bet on Wi-Fi. [Speculative decoding](https://arxiv.org/abs/2211.17192) is valuable only if draft memory, accepted tokens and verifier latency justify the extra work.
+- Open upstream reports on [RPC graph-cache growth](https://github.com/ggml-org/llama.cpp/issues/34917), [mixed-position tensor parallel slowdown](https://github.com/ggml-org/llama.cpp/issues/35157), [split-model loading](https://github.com/ngxson/wllama/issues/185) and [mobile GPU readback](https://github.com/Nehanth/pooled/issues/229) suggest stress tests. These are upstream reports, not locally reproduced failures.
