@@ -24,7 +24,7 @@ FAILOVER=1 node tests/local-browser.mjs chromium firefox webkit
 THREADS=1 BACKEND=auto node tests/local-browser.mjs
 WORKERS=2 RECALL='[1,2]' node tests/local-browser.mjs
 KV=q8_0 node tests/local-browser.mjs
-KV=q4_0 node tests/local-browser.mjs
+KV=q4_0 REPEAT=3 node tests/local-browser.mjs
 THREADS=4 CTX=9216 RECALL='[73,293]' node tests/local-browser.mjs
 ```
 
@@ -102,3 +102,47 @@ Dutch completions, verifies token accounting and checks disposal. It records
 replay equality and recipient mentions as diagnostics. Recurrent models can report
 zero reused tokens. No raw text is exported. This mode skips the dense-model
 overflow, long recall and failover suites.
+
+**PASS on [Actions run 52013172275](https://github.com/hydra-mesh/distributed-llm/actions/runs/52013172275)**
+at `3a0793d`. The [artifact](https://github.com/hydra-mesh/distributed-llm/actions/runs/52013172275/artifacts/17936754519)
+is also recorded as `large-smoke` in the local results. This is a separate Ubuntu runner.
+Four CPU threads in Chromium used 2603.5 MiB model, 64 MiB KV and 50.25 MiB recurrent
+buffers. Initialization took 8.52 s. Two 47-token requests produced the same 30 tokens
+with **zero cached positions**, first text after 9.94 and 8.09 s, 4.45 and 4.56
+decode tokens/s. The answer mentioned the corrected recipient and omitted the former
+one. One name check cannot establish factual accuracy.
+
+## Worker loss
+
+**PASS for injected failure and replay.** Terminate the dedicated worker during
+a new request and explicitly invoke the error handler. Discard provisional text,
+load a fresh session and compare all output against the first greedy answer.
+The first valid replacement chunk arrived after 4.90 s in Chromium, 3.06 s in
+Firefox and 5.26 s in WebKit. All three matched. This measures a response to a
+known failure. Actual silent worker loss can take until the watchdog expires.
+
+The initial injection dispatched an event after termination. Chromium and Firefox
+delivered it. WebKit failed to deliver it and hit a 20 s diagnostic watchdog.
+Capturing the handler before termination and invoking it directly fixed the
+injection. The WebKit recovery measurement used that 20 s diagnostic timer.
+All engines rejected an explicit WebGPU request with `BACKEND` when no adapter
+was available.
+
+## KV precision
+
+Chromium with two CPU threads, 2048 context and a fixed Q4_K_M **weight**
+quantization. The measured attention KV buffers were 24 MiB for FP16, 12.75 MiB
+for q8_0 and 6.75 MiB for q4_0. FP16 and q8_0 replayed the same text after
+cancellation within their own configurations.
+
+**FAIL for exact replay with q4_0 KV.** The cold request produced 16 tokens.
+A cached repeat already diverged before cancellation. All three post-cancel
+replays reused 71 of 72 positions, generated 8 tokens and matched the warm
+answer. A fresh request with `cache: false` reproduced the cold text exactly.
+The repeat was a functional test alongside other browser work, so its speed
+is excluded from comparisons. This isolates an interaction with cache reuse
+on this fixture. It does not identify a specific arithmetic cause.
+
+The q4_0 command above deliberately exits nonzero on this mismatch after writing
+the JSON report. Check `matchedBeforeCancel`, `matchedCold`, `matchedWarm` and
+`matchedReset`. Keep FP16 as the reference for quality comparisons.

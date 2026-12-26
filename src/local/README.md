@@ -40,7 +40,8 @@ Use localhost or HTTPS. For threaded builds set those headers on the deployed
 origin too. The browser must permit module workers, blob workers and WebAssembly.
 Use matching local assets from **wllama 4.1.0** (llama.cpp `b13358-08c00f2`).
 No external compat fallback. The package uses Vite URL imports in this adapter.
-Plain browsers without a bundler cannot resolve those imports directly.
+For a plain browser module, serve the prebuilt `lib/browser/` directory intact.
+See [browser.html](../../examples/browser.html), copied to `lib/browser.html` by the build.
 
 ## Configuration
 
@@ -62,6 +63,11 @@ sizes, GPU layer count, model architecture, training context and buffer logs.
 | `maxModelBytes` | max safe integer | Admission limit on input file sizes only. Reserve additional RAM for state, workspace, heaps and browser overhead. |
 | `timeoutMs` | 300000 | Worker startup and each generation have separate timers. Includes worker module resolution. Storage verification and external I/O have separate lifetimes. |
 | `signal` | absent | Aborts this load. Supply a separate signal to each generation or reuse a still-live one. |
+
+**Experimental q4_0 KV.** A cached repeat in Chromium diverged from the uncached
+greedy answer even before cancellation. Use FP16 as the quality reference.
+Set `cache: false` on every generation when comparing uncached requests.
+See [the reproduction](../../tests/local.md#kv-precision).
 
 ## Streaming, context and recovery
 

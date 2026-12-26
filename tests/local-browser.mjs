@@ -156,6 +156,7 @@ try {
                 mentionsFormerRecipient: /\bNoor\b/i.test(reference),
               }
             }
+            const beforeCancel = kv === 'f16' ? undefined : await read(args)
             const t = performance.now()
             const cancel = new AbortController()
             const stream = s.generate({ ...args, signal: cancel.signal })
@@ -167,17 +168,24 @@ try {
             const cancelMs = performance.now() - firstCancel
             const trials = []
             for (let i = 0; i < repeat; i++) {
-              if ((await read(args)) !== reference)
-                throw Error('Replay mismatch')
-              trials.push(s.metrics)
+              const output = await read(args)
+              if (!output) throw Error('Missing replay')
+              trials.push({
+                ...s.metrics,
+                matchedCold: output === reference,
+                matchedWarm:
+                  beforeCancel === undefined
+                    ? undefined
+                    : output === beforeCancel,
+              })
             }
             const replayMs = performance.now() - t
             await expect(
               read({ ...args, prompt: ' test'.repeat(contextSize + 128) }),
               'CONTEXT',
             )
-            if ((await read({ ...args, cache: false })) !== reference)
-              throw Error('Context recovery mismatch')
+            const matchedReset =
+              (await read({ ...args, cache: false })) === reference
             const reset = s.metrics
             if (
               reset.cachedTokens !== 0 ||
@@ -224,8 +232,9 @@ try {
             if (failover) {
               const pending = s.generate(args).next()
               const failedAt = performance.now()
+              const notify = worker.onerror.bind(worker)
               worker.terminate()
-              worker.dispatchEvent(new Event('error'))
+              notify(new ErrorEvent('error'))
               await expect(pending, 'RUNTIME')
               const detectionMs = performance.now() - failedAt
               const release = performance.now()
@@ -264,6 +273,15 @@ try {
               cold,
               cancelMs,
               replayMs,
+              exactReplay:
+                matchedReset &&
+                trials.every((row) => row.matchedCold) &&
+                (beforeCancel === undefined || beforeCancel === reference),
+              matchedBeforeCancel:
+                beforeCancel === undefined
+                  ? undefined
+                  : beforeCancel === reference,
+              matchedReset,
               trials,
               reset,
               releaseMs,
@@ -298,6 +316,7 @@ try {
           ...report,
         }),
       )
+      if (report.exactReplay === false) process.exitCode = 1
     } finally {
       await browser.close()
     }
