@@ -346,5 +346,56 @@
       375,
       1280
     ]
+  },
+  "pages-download": {
+    "status": "PASS",
+    "site": "https://hydra-mesh.github.io/distributed-llm/",
+    "chromium": "161.0.8219.4",
+    "isolated": true,
+    "workers": [
+      "/distributed-llm/assets/runtime-Bi7y2Jjk.js"
+    ],
+    "wasm": [
+      "/distributed-llm/assets/wllama-PiaDxA9P.wasm"
+    ],
+    "downloads": 1,
+    "results": [
+      {
+        "suite": "cache",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "network",
+        "readMs": 237646.11,
+        "initMs": 5242.76,
+        "firstMs": 1652.265,
+        "totalMs": 3449.745,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 20.919,
+        "prompt_per_second": 45.846,
+        "cache_n": 0
+      },
+      {
+        "suite": "cache",
+        "pass": 2,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2422.875,
+        "initMs": 2200.045,
+        "firstMs": 1706.055,
+        "totalMs": 3051.685,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 27.065,
+        "prompt_per_second": 45.047,
+        "cache_n": 0
+      }
+    ]
   }
 }

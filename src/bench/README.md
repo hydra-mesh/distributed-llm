@@ -71,6 +71,7 @@ Set `URL` to an existing site root with a trailing slash. The last two tests acc
 | Context growth | More than 500 populated input tokens with 2,048 capacity | PASS with 1,510 input tokens and 12 generated |
 | Background contention | At least one concurrent synthetic audio frame | PASS with 113 frames. Longest gap was 31.7 ms at a 20 ms target, so timing remained imperfect |
 | Hosted workers and OPFS | Isolated page with hosted worker and WASM, two verified generations from imported model, then eviction | PASS. Second read and verification took 2.28 seconds. Decode reached 28.36 tokens/s |
+| Hosted cold cache | One explicit Q4 download and no second download | PASS. Download, OPFS write and verification took 237.65 seconds. Cached reopen and verification took 2.42 seconds. Both trials generated 40 tokens |
 | Hosted Qwen split | Exact 16 IDs, compute on both owners, visible 24 layers, bounded traffic | PASS in two separate Chromium processes with loopback signalling. 34 successful round trips carried 246,432 bytes. First token after 10.10 seconds including load |
 | Physical WebGPU and independent laptops | Confirm adapter activity and remote device observations | UNTESTED here |
 
