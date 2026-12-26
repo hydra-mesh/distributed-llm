@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir, cpus } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
+import { appendFileSync, createReadStream } from 'node:fs'
 import { build, preview } from 'vite'
 import { chromium, firefox, webkit } from 'playwright'
 
@@ -47,7 +47,14 @@ try {
     try {
       const page = await browser.newPage()
       page.on('console', (m) => {
-        if (process.env.DEBUG_LOCAL) console.error(m.text().slice(0, 200))
+        if (process.env.DEBUG_LOCAL) {
+          const message = m.text()
+          if (message.startsWith('{"blocks":')) {
+            console.error(message)
+            if (process.env.RECALL_PROGRESS)
+              appendFileSync(process.env.RECALL_PROGRESS, message + '\n')
+          }
+        }
       })
       page.on('pageerror', (e) => console.error(e.message))
       await page.goto(origin + '/local/api.js')
@@ -62,6 +69,7 @@ try {
           repeat,
           backend,
           recall,
+          recallTimeoutMs,
           failover,
           large,
         }) => {
@@ -74,7 +82,7 @@ try {
             contextSize,
             kv,
             backend,
-            timeoutMs: recall.length ? 900000 : 300000,
+            timeoutMs: recall.length ? recallTimeoutMs : 300000,
           }
           const expect = async (promise, code) => {
             try {
@@ -300,6 +308,7 @@ try {
           failover: process.env.FAILOVER === '1',
           large: key === '4b',
           backend: process.env.BACKEND ?? 'cpu',
+          recallTimeoutMs: Number(process.env.RECALL_TIMEOUT_MS ?? 900000),
           recall: JSON.parse(process.env.RECALL ?? '[]'),
           kv: process.env.KV ?? 'f16',
           repeat: +(process.env.REPEAT ?? 1),
