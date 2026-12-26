@@ -1,49 +1,47 @@
-# Experimental boundary
+# Workload scheduler integration
 
-**Working exports** are source imports for a Vite consumer, with Node 24 type stripping for the pure modules. No registry package or stable ABI. The public benchmark runs a new [engine worker](engine.ts) for each batch. The worker opens a GGUF, initializes wllama, emits incremental text and returns measurements. The UI releases it on completion, failure or cancel. The [stage implementation](../stage/pipeline.ts) has its own generation, serving and replay API. The [RPC bridge](../rpc/) is only for a trusted test harness.
+Import the [public API](index.ts). Hydra owns consent, peer selection, membership, scheduling across applications, transcript retention and fallback policy. The library owns inference workers, validated layer execution, in-memory KV and inference traffic. No scheduler is required to run it.
 
-## Minimal consumers
+## Budget and placement
 
-Run from the root with Node 24. Save the JavaScript as example.mjs. This example uses synthetic budgets. End indexes are exclusive.
-
-```js
-import {plan} from './src/placement.ts'
-const a = {id:'a', budget:1024, reserve:128, msPerLayer:1, boundaryMs:2}
-console.log(plan([a, {...a,id:'b'}], [512,512]).stages)
-```
-
-For TypeScript save as example.ts and run with Node 24. This uses the Q4 file spans and one 8K f16 sequence.
+[Device](placement.ts) contains a unique id, **budget** and **reserve** in bytes, positive measured **msPerLayer**, and nonnegative **boundaryMs**. Supply the available budget after other workloads and the user's limits. Reserve extra room for staging, JS, browser overhead, GPU copies and safety margin. Do not count unified memory twice. Charge discrete host RAM and VRAM separately before entering the scalar planner.
 
 ```ts
-import {plan, Cursor, type Device} from './src/placement.ts'
-import {footprint} from './src/profile.ts'
-import files from './lab/layers.json' with {type:'json'}
-const estimate = footprint(files.q4,8192)
-const cpu: Device = {
-  id:'owner', budget:2**31, reserve:estimate.shared + 900*2**20,
-  msPerLayer:2, boundaryMs:0
+import { planStages, validateStages, generateStages, newSessionId,
+         peerNetwork, type Device } from '@hydra-mesh/distributed-llm'
+
+// Synthetic timings. Use the actual authenticated room peer ID for the helper.
+const devices: Device[] = [
+  { id: 'local', budget: 450e6, reserve: 80e6, msPerLayer: 12, boundaryMs: 0 },
+  { id: helperId, budget: 230e6, reserve: 80e6, msPerLayer: 16, boundaryMs: 6 },
+]
+const context = 128
+const candidate = planStages(devices, context)
+const options = {
+  source: file, context, budgetBytes: devices[0].budget - devices[0].reserve,
+  targets: candidate.targets, session: newSessionId(), generation: 1,
+  transport: peerNetwork(room), prompt: promptIds, maxTokens: 16,
 }
-const c = new Cursor()
-console.log(plan([cpu],estimate.layers),c.accept(c.replace(),0))
+const owners = validateStages(options)
+// Communicate the exact session, context and ranges to consenting helpers.
+// On each, install serveStage with its own source and budget minus reserve.
+const result = await generateStages({ ...options, onState: state => console.log(state) })
 ```
 
-In a Vite browser consumer, run an actual fixed synthetic prompt with `const {generate}=await import('./stage/pipeline.ts')`, then `await generate({workers:2,count:64,signal:new AbortController().signal})`. Serve over localhost or HTTPS. See [the working room consumer](../stage/app.ts) for joining and disposing. The tiny model and this numerical implementation are diagnostics only.
+* **Theoretical.** [planStages](distributed/planner.ts) requires the coordinator first. It assigns at least one layer to the coordinator and may skip helpers. The minimum serial estimate over the ordered candidates adds per-layer time and one incoming cost per helper. Exclude coordinator projection from layer times and add it separately for each generated token. Include transport round trip and framing in boundary estimates. Neither startup nor replay is in the objective.
+* **Validated.** [validateStages](distributed/index.ts) checks ranges, context allowance, replay and local admission. Check remote budgets separately. [estimateStage](distributed/model.ts) returns exact file spans, weight bytes, 64 KiB rounded WASM heap with scratch, and FP32 KV for one sequence. Per-stage tracked bytes exclude temporary messages, hashing, tokenizer and worker overhead. Reserve at least the largest read plus copies and measure browser PSS. Validate actual availability through [storage](storage/) or range providers.
+* **Allocated.** The `allocated` callback occurs after local and remote workers have loaded and verified all groups. The protocol is a trust contract with the peer, not proof against malicious participants.
+* **Running.** The first full activation traversal triggers `running`. Metrics include observed owner ranges, setup ms, per-owner call times, activation bytes, request count, synchronization time and replay cost. Wait includes remote compute. Never add it to remote compute again. Application callbacks must be synchronous and nonthrowing. `released` follows local termination and best-effort remote release. A disconnected browser can retain resources until expiry or teardown.
+* **Reconfigure.** Keep a random session and monotone generation counter. Use [Cursor](placement.ts) to admit only consecutive results from the current attempt. Abort, await settlement, dispose helpers and update the plan. Replay the original prompt and confirmed IDs as shown in the [protocol guide](distributed/). Budget for old and new heaps overlapping during GC. A pause is a publication boundary, not a distributed KV checkpoint.
 
-## Contract for workload-scheduler
+For a new device compare expected remaining savings with measured model setup, transfer and re-evaluation of all confirmed positions. Reassess after device loss, sleep, a new generation of a peer, model eviction, speech backlog or a budget change. Use per-peer trial data. PSS and soft browser estimates do not guarantee future allocation.
 
-* Call [device-profiler](https://github.com/hydra-mesh/device-profiler/tree/98e2b55d3d061a8869cdb7c9d129d14b8ea25dfb) detectDevice before admission. Its reported hardwareConcurrency, deviceMemory and storage estimates cannot prove capacity. Add actual model allocation success, measured layer speed, prefill/decode distributions, power/thermal trends, network estimates and confidence. Require opt-in. Exclude software adapters from physical GPU totals.
-* Supply available budget in bytes **after** ASR, audio deadlines and user limits, then reserve space for shared tensors, copies, staging, heaps, runtime and safety margin. Use one physical cap for unified memory. For discrete VRAM enforce both host and adapter caps before calling plan. A device in this scalar planner represents a single independently feasible profile. Never represent the same RAM pool twice.
-* [footprint](profile.ts) applies only to the pinned layouts in [layers.json](../lab/layers.json), one live sequence, f16 KV, f32 recurrent state, no checkpoints. It excludes padding and runtime overhead. Charge tied tensors at both ends if replicated. [plan](placement.ts) uses dynamic programming over prefix lengths and the supplied device order, minimizing serial compute plus incoming boundary cost. O(devices × layers²) transitions. Cost calibration and order selection are caller responsibilities. A direct A→B chain and a coordinator round trip need different boundary costs. A host-specific head, asymmetric links or per-layer compute variation require richer constraints. Plan is a proposal, never a successful allocation. The fixed diagnostic splits and ggml's fit logic do not consume these arbitrary ranges.
-* Invalid profile, placement or lifecycle operations throw PlacementError. Infeasible placement also throws. Stage validation errors reject promises. Cursor.replace advances the generation without forgetting committed offsets. Pause at a committed boundary and drain work before resume. Cancel closes permanently. A stale, duplicate or out-of-order result returns false. Use a fresh cursor for a new session. Cursor alone cannot fence a device across page reloads. Bind it to a random session nonce, validated model digest, room generation and owner. Keep input replicated in RAM and acknowledge replicated offsets before evicting old chunks.
-* Re-evaluate on joins, sleep, adapter loss, changing budgets or link tails. Abort an invalid lease immediately. A worker returning from sleep needs a fresh grant. Prefer the fastest eligible individual unless capacity or measured service deadlines require splitting. Switch healthy plans only if projected savings exceed initialization, transfer and replay at the expected remaining token count. Protect real-time audio first. Defer bulk distribution and rate-limit new note requests before exceeding backlog. Ask the application before truncating content or changing quality tiers.
-* [Scenario trace](../tests/results/simulation.json) regenerated with `node tests/scenarios.mjs` uses real tensor spans and **simulated** costs and budgets. It covers growth, joining, insufficient budgets, departure, return, pause and stale callbacks. At 128K the three synthetic owners fit, two fail. There is no live KV migration API. Rebuild and replay is measured only in the tiny pipeline. Native GPU loss, moving recurrent state and standby promotion are untested.
+## Other runtimes
 
-## Requirements for model-cache
+[footprint](profile.ts) accepts [known GGUF profiles](../lab/layers.json). This estimates f16 KV (512 bytes per Qwen2 layer per position) or hybrid attention and recurrent state for the pinned 4B family. Add shared tensors once per residency and charge replicated tied tensors to each owner. This estimate excludes runtime workspace. [plan](placement.ts) accepts arbitrary additive per-layer costs and may skip the first device. The lower-level `solve` accepts a monotonic range byte estimator and requires the first owner when supplied. Neither function changes wllama's internal allocation. [Simulation](../tests/scenarios.mjs) demonstrates joins and budget changes with synthetic costs.
 
-The experimental [ArtifactProvider](artifact.ts) accepts a pinned manifest entry and returns a File with provenance. The local-file path persists nothing. Otherwise the worker streams a CORS fetch through incremental SHA-256 into a transactional OPFS writer keyed by digest. A truncated, oversized or wrong file rejects before commit. Every cache hit is rehashed. Force fresh replaces that artifact after verification. Clearing removes the dedicated directory for this origin. There is no global storage lock. Stop other runs before clearing. A browser without OPFS can use the local file picker. An OPFS file is browser-managed storage with no guarantee of SSD, mmap, retention or instant reclamation.
+[loadLocal](local/) exposes startup, actual backend, worker counts, buffer diagnostics and generation timing. Its maxModelBytes limits input size only. The thread count and CPU worker option do not assign external ranges. Never present arbitrary 4B assignments as running. [device-profiler](https://github.com/hydra-mesh/device-profiler/tree/98e2b55d3d061a8869cdb7c9d129d14b8ea25dfb) can supply observations. Measure the selected model itself before scheduling.
 
-A shared replacement should provide cancellable open/readRange/close, immutable manifests with byte lengths, licenses, digests and template identities, coalesced requests, per-range verification for partial loads, quota reservation for atomic replacement, resume and eviction with active leases. Keep the same File-compatible range access for wllama. Handle servers ignoring Range. The Q4 URL returned HTTP 206 and a 64-byte GGUF prefix for bytes 0–63 during inspection. Never cache activations, prompt fragments, KV, token logs or private filenames. Shared origin storage is accessible to other applications on the same origin. Isolate real sessions on a dedicated origin, audit crash reporting and OS swap separately.
+## Historical implementation
 
-## Proposed next adapter
-
-Expose discover, estimate, reserve, load, prefill, stream, pauseAtBoundary, replace, cancel and dispose. Pass AbortSignal to blocking operations and return a typed failure (unsupported operator, budget, allocation, timeout, lost owner, stale epoch or integrity). Require a versioned operator and tensor manifest before accepting a placement. Report actual layer ranges and measured memory after loading. Accept only bounded activation frames and a verified request cursor. Use a single runtime for all supported models. These interfaces are proposals pending the owner's decision.
+[engine.ts](engine.ts) and [artifact.ts](artifact.ts) remain comparison fixtures. The [bench](bench/) uses the public entry points. The separate [Stories decoder](../stage/) has a fixed five-layer contract. [Unrestricted RPC](../rpc/) is for isolated loopback research only.

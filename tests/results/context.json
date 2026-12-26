@@ -1,0 +1,172 @@
+{
+    "name": "chromium",
+    "platform": "linux",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "version": "161.0.8219.4",
+    "key": "q4",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "bytes": 491400032,
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "isolated": true,
+    "jspi": true,
+    "config": {
+        "backend": "cpu",
+        "threads": 2,
+        "workers": 0,
+        "gpuLayers": 0,
+        "contextSize": 32768,
+        "batchSize": 256,
+        "microBatchSize": 128,
+        "kv": "f16",
+        "maxModelBytes": 9007199254740991,
+        "timeoutMs": 3600000,
+        "requestedBackend": "cpu",
+        "buffers": [
+            "CPU model buffer size =   462.96 MiB",
+            "CPU  output buffer size =     0.58 MiB",
+            "CPU KV buffer size =   384.00 MiB",
+            "CPU compute buffer size =    17.44 MiB"
+        ],
+        "modelBytes": 491400032,
+        "architecture": "qwen2",
+        "layers": 24,
+        "trainingContext": 32768,
+        "runtime": "b13358-08c00f2",
+        "initMs": 2652.7700000000186
+    },
+    "cancelLoadMs": 51.26500000001397,
+    "cold": {
+        "firstMs": 2076.085000000079,
+        "totalMs": 2646.140000000014,
+        "promptTokens": 72,
+        "cachedTokens": 0,
+        "generatedTokens": 16,
+        "prefillPerSecond": 36.419258503896856,
+        "decodePerSecond": 23.014253494330823
+    },
+    "cancelMs": 47.25,
+    "replayMs": 852.1599999999162,
+    "exactReplay": true,
+    "matchedReset": true,
+    "trials": [
+        {
+            "firstMs": 125.5899999999674,
+            "totalMs": 677.9699999999721,
+            "promptTokens": 72,
+            "cachedTokens": 71,
+            "generatedTokens": 16,
+            "prefillPerSecond": 22.90426019239579,
+            "decodePerSecond": 23.760306032741703,
+            "matchedCold": true
+        }
+    ],
+    "reset": {
+        "firstMs": 1969.0800000000745,
+        "totalMs": 2485.850000000093,
+        "promptTokens": 72,
+        "cachedTokens": 0,
+        "generatedTokens": 16,
+        "prefillPerSecond": 38.16106087749239,
+        "decodePerSecond": 25.201189496144217
+    },
+    "releaseMs": 0.18999999994412065,
+    "long": [
+        {
+            "blocks": 73,
+            "firstMs": 63275.20999999996,
+            "totalMs": 65218.04500000016,
+            "promptTokens": 2094,
+            "cachedTokens": 24,
+            "generatedTokens": 24,
+            "prefillPerSecond": 32.81129038087092,
+            "decodePerSecond": 10.817369874095222,
+            "containsCode": false,
+            "exact": false
+        },
+        {
+            "blocks": 73,
+            "firstMs": 1215.25,
+            "totalMs": 1589.8600000001024,
+            "promptTokens": 2096,
+            "cachedTokens": 2081,
+            "generatedTokens": 7,
+            "prefillPerSecond": 14.556125508736587,
+            "decodePerSecond": 10.832769126607989,
+            "containsCode": true,
+            "exact": true
+        },
+        {
+            "blocks": 293,
+            "firstMs": 264584.97,
+            "totalMs": 269765.45999999996,
+            "promptTokens": 8254,
+            "cachedTokens": 2081,
+            "generatedTokens": 24,
+            "prefillPerSecond": 23.375305152245183,
+            "decodePerSecond": 4.05494914476715,
+            "containsCode": false,
+            "exact": false
+        },
+        {
+            "blocks": 293,
+            "firstMs": 3342.090000000084,
+            "totalMs": 6034.899999999907,
+            "promptTokens": 8256,
+            "cachedTokens": 8241,
+            "generatedTokens": 14,
+            "prefillPerSecond": 5.273334505185446,
+            "decodePerSecond": 4.084928812259814,
+            "containsCode": true,
+            "exact": false
+        },
+        {
+            "blocks": 585,
+            "firstMs": 542175.05,
+            "totalMs": 551695.6599999999,
+            "promptTokens": 16430,
+            "cachedTokens": 8241,
+            "generatedTokens": 24,
+            "prefillPerSecond": 15.129664793066427,
+            "decodePerSecond": 2.205644935853612,
+            "containsCode": false,
+            "exact": false
+        },
+        {
+            "blocks": 585,
+            "firstMs": 6195.014999999898,
+            "totalMs": 11160.779999999795,
+            "promptTokens": 16432,
+            "cachedTokens": 16417,
+            "generatedTokens": 14,
+            "prefillPerSecond": 2.840344787560199,
+            "decodePerSecond": 2.2159471145470793,
+            "containsCode": true,
+            "exact": false
+        },
+        {
+            "blocks": 1165,
+            "firstMs": 1783871.5749999995,
+            "totalMs": 1802372.6099999996,
+            "promptTokens": 32670,
+            "cachedTokens": 16417,
+            "generatedTokens": 24,
+            "prefillPerSecond": 9.12166713432071,
+            "decodePerSecond": 1.1193987174124176,
+            "containsCode": false,
+            "exact": false
+        },
+        {
+            "blocks": 1165,
+            "firstMs": 12088.240000000224,
+            "totalMs": 22569.47000000067,
+            "promptTokens": 32672,
+            "cachedTokens": 32657,
+            "generatedTokens": 15,
+            "prefillPerSecond": 1.4564824879828058,
+            "decodePerSecond": 1.1431110534837983,
+            "containsCode": true,
+            "exact": false
+        }
+    ],
+    "rejectedGPU": true
+}

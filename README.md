@@ -1,30 +1,56 @@
 # Hydra Mesh · Distributed LLM
 
-**Experimental.** [Open the browser bench](https://hydra-mesh.github.io/distributed-llm/) · [Results and recommendation](REPORT.md) · [Research log](JOURNAL.md)
+Browser-first ESM and TypeScript for **local GGUF inference**, **independent model storage** and **experimental distributed inference**. No mandatory Hydra runtime packages. [Try the benchmark](https://hydra-mesh.github.io/distributed-llm/) · [Open a room](https://hydra-mesh.github.io/distributed-llm/stage/) · [Qualification](PHASE2.md)
 
-Test a Dutch note locally using wllama 4.1.0 or [split Stories260K across browsers](https://hydra-mesh.github.io/distributed-llm/stage/). The local Qwen test requires an explicit download or an exact local GGUF. The room demo uses synthetic text and independent CPU layer owners. Neither accepts private transcripts. WebGPU is experimental.
+Start locally. Only the pinned Qwen2.5 0.5B Q4_K_M currently supports the public distributed API. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
 
-**Start on a laptop.** Select CPU, Q4_K_M, 2048 tokens and three trials. Compare one and two threads. Save JSON before leaving. For the room test create an invitation, share it privately with your own devices, join on each, and run All room participants on one coordinator. Public signalling can expose connection metadata. [Instructions and limitations](tests/README.md)
+## Install from GitHub
 
-**Run from source** with Node 24 and Git.
+Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
+
+```sh
+npm install github:hydra-mesh/distributed-llm#917c2de47bfb8225d17c56d78118f112c9786df6
+```
+
+For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)
+
+```js
+import { loadLocal } from '@hydra-mesh/distributed-llm'
+
+// Pass a trusted GGUF File selected by the user.
+export async function summarize(file, output) {
+  const session = await loadLocal({ model: file, backend: 'cpu', threads: 1 })
+  try {
+    for await (const text of session.generate({
+      prompt: 'Tel van één tot drie.', maxTokens: 12,
+    })) output.append(document.createTextNode(text))
+  } finally {
+    await session.dispose()
+  }
+}
+```
+
+## Public entry points
+
+All named exports are also available at the package root.
+
+| Subpath | Use |
+|---|---|
+| [local](src/local/) | Load files or stored shards, stream text, inspect effective settings and cancel |
+| [storage](src/storage/) | Import, enumerate, lease, read and remove artifacts without loading inference |
+| [distributed](src/distributed/) | Plan, serve and execute pinned Qwen stages, connect a transport, verify replay |
+| [placement and profile](src/README.md) | Estimate state, evaluate ordered ranges and fence callbacks |
+
+## Develop
 
 ```sh
 npm ci
 npm run lint
 npm test
 npm run build
+npx playwright install --with-deps chromium firefox webkit
+npm run consumer
 npm run dev
 ```
 
-Open the loopback address printed by Vite. Never expose the development server to the network. The production Pages bundle excludes raw backend RPC.
-
-| Experiment | Find it here |
-|---|---|
-| Qwen CPU, memory, precision, Dutch fixtures, ASR | [Local lab](lab/README.md) |
-| Qwen over peer-network, two and three browser processes | [Trusted loopback lab](rpc/README.md) |
-| Layer ownership, capacity, disconnect replay and file traffic | [Stage lab](stage/README.md) |
-| Candidate matrix and wllama internals | [Technology](rpc/TECHNOLOGY.md) |
-| Scheduler, artifact boundary and JS/TS examples | [Contracts](src/README.md) |
-| Previous native trials | [History](HISTORY.md) |
-
-Use the pinned dependencies for this Hydra experiment. Some Hydra libraries have no general redistribution grant. Confirm licensing before packaging them elsewhere. [Notices](public/NOTICES.txt) · [Isolation worker license](public/coi-LICENSE.txt). Model terms are linked in the labs. The production architecture is pending a decision.
+See [browser tests](tests/README.md), [benchmark controls](src/bench/), [phase-one results](REPORT.md), [lab](lab/), [private RPC experiments](rpc/) and [history](HISTORY.md). Keep the raw RPC harness off public servers. Review [notices](public/NOTICES.txt), model terms and separate library licenses before redistributing.
