@@ -27,6 +27,9 @@ try {
   await writeFile(
     join(dir, 'check.mjs'),
     `
+ import {adviseProfiles,estimateProfile} from '@hydra-mesh/distributed-llm/advisor'
+ import models from '@hydra-mesh/distributed-llm/models.json' with {type:'json'}
+ if(!adviseProfiles||!estimateProfile||!models.some(m=>m.id==='Qwen3.6-35B-A3B-UD-Q4_K_M'))throw Error('Missing profile exports')
  import {estimateStage} from '@hydra-mesh/distributed-llm/distributed'
  import {plan} from '@hydra-mesh/distributed-llm/placement'
  import {createModelStorage} from '@hydra-mesh/distributed-llm/storage'

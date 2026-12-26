@@ -36,7 +36,8 @@
     "lib",
     "src/*/README.md",
     "src/README.md",
-    "public/NOTICES.txt"
+    "public/NOTICES.txt",
+    "lab/catalog/models.json"
   ],
   "exports": {
     ".": {
@@ -62,6 +63,11 @@
     "./profile": {
       "types": "./lib/profile.d.ts",
       "import": "./lib/profile.js"
-    }
+    },
+    "./advisor": {
+      "types": "./lib/advisor/index.d.ts",
+      "import": "./lib/advisor/index.js"
+    },
+    "./models.json": "./lab/catalog/models.json"
   }
 }

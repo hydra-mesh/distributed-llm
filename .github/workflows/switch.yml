@@ -1,0 +1,34 @@
+name: Model change and long allocation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Replay on 4B after a 9B session
+        run: node lab/switch/run.mjs --download | tee switch.jsonl
+        shell: bash
+      - name: Allocate 131072 positions on 4B and check a short continuation
+        if: success() || failure()
+        run: |
+          export MODEL="../models/$(node -p "require('./lab/models.json')['4b'].sha256").gguf"
+          CTX=131072 THREADS=2 WORKERS=3 LOCAL_MODEL=4b node tests/local-browser.mjs | tee allocation.jsonl
+          node -e "require('node:assert').equal(JSON.parse(require('fs').readFileSync('allocation.jsonl')).config.contextSize,131072)"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: switch
+          path: |
+            switch.jsonl
+            allocation.jsonl
