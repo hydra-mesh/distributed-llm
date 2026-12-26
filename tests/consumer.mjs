@@ -51,6 +51,11 @@ try {
       'main.ts',
     ])
   npm(['run', 'build', '--', '--base', '/demo/'])
+  const installed = join(dir, 'node_modules/@hydra-mesh/distributed-llm/lib')
+  await cp(join(installed, 'browser'), join(dir, 'dist/browser'), {
+    recursive: true,
+  })
+  await cp(join(installed, 'browser.html'), join(dir, 'dist/browser.html'))
   const server = await preview({
     root: dir,
     configFile: false,
@@ -61,33 +66,49 @@ try {
     for (const engine of [chromium, firefox, webkit]) {
       const b = await engine.launch()
       try {
-        const page = await b.newPage()
-        const assets = []
-        page.on('response', (r) => {
-          if (r.url().includes('.wasm')) assets.push(r.status())
-        })
-        await page.goto(server.resolvedUrls.local[0])
-        await page.waitForSelector('pre[data-storage]', { state: 'attached' })
-        assert.deepEqual(assets, [])
-        if (process.env.MODEL) {
-          await page.setInputFiles('input', resolve(process.env.MODEL))
-          await page.click('button')
-          await page.waitForFunction(
-            () => !document.querySelector('button').disabled,
-            undefined,
-            { timeout: 120000 },
+        for (const entry of ['', 'browser.html']) {
+          const page = await b.newPage()
+          const assets = []
+          page.on('response', (r) => {
+            if (r.url().includes('.wasm')) assets.push(r.status())
+          })
+          await page.goto(server.resolvedUrls.local[0] + entry)
+          if (entry)
+            await page.waitForFunction(
+              () =>
+                typeof document.querySelector('button').onclick === 'function',
+            )
+          else
+            await page.waitForSelector('pre[data-storage]', {
+              state: 'attached',
+            })
+          assert.deepEqual(assets, [])
+          if (process.env.MODEL) {
+            await page.setInputFiles('input', resolve(process.env.MODEL))
+            await page.click('button')
+            await page.waitForFunction(
+              () => !document.querySelector('button').disabled,
+              undefined,
+              { timeout: 120000 },
+            )
+            const out = await page.textContent('pre')
+            assert.equal(
+              await page.getAttribute('pre', 'data-done'),
+              'true',
+              out,
+            )
+            assert.ok(out.length)
+            assert.ok(assets.includes(200))
+          }
+          console.log(
+            entry || 'vite',
+            engine.name(),
+            b.version(),
+            process.env.MODEL ? 'generated' : 'storage probe',
+            assets,
           )
-          const out = await page.textContent('pre')
-          assert.equal(await page.getAttribute('pre', 'data-done'), 'true', out)
-          assert.ok(out.length)
-          assert.ok(assets.includes(200))
+          await page.close()
         }
-        console.log(
-          engine.name(),
-          b.version(),
-          process.env.MODEL ? 'generated' : 'storage probe',
-          assets,
-        )
       } finally {
         await b.close()
       }

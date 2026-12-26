@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Local inference without a bundler</title>
+  <label>Trusted GGUF <input type="file" accept=".gguf" /></label>
+  <button disabled>Generate</button>
+  <pre aria-live="polite"></pre>
+  <script type="module">
+    import { loadLocal } from './browser/index.js'
+
+    const picker = document.querySelector('input')
+    const button = document.querySelector('button')
+    const output = document.querySelector('pre')
+    picker.onchange = () => {
+      button.disabled = !picker.files.length
+    }
+    button.onclick = async () => {
+      button.disabled = true
+      output.textContent = ''
+      let session
+      try {
+        session = await loadLocal({ model: picker.files[0] })
+        for await (const chunk of session.generate({
+          prompt: 'Tel van één tot drie.',
+          maxTokens: 12,
+        })) {
+          output.textContent += chunk
+        }
+        output.dataset.done = 'true'
+      } catch (e) {
+        output.textContent = String(e)
+      } finally {
+        await session?.dispose()
+        button.disabled = false
+      }
+    }
+  </script>
+</html>
