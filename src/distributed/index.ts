@@ -23,6 +23,8 @@ export interface StageOptions extends Omit<Owner, 'start' | 'end'> {
   transport?: InferenceTransport
   prompt: readonly number[]
   maxTokens: number
+  /** Per-stage activation deadline in milliseconds. Defaults to 10000. */
+  stepTimeoutMs?: number
   signal?: AbortSignal
   onToken?: (id: number) => void
   /** Synchronous lifecycle observation. Do not retain or publish private prompt data. */
@@ -52,6 +54,7 @@ export function validateStages(options: StageOptions) {
         'transport',
         'prompt',
         'maxTokens',
+        'stepTimeoutMs',
         'signal',
         'onToken',
         'onState',
@@ -85,6 +88,16 @@ export function validateStages(options: StageOptions) {
     throw new StageError(
       'configuration',
       'Invalid generation, transport or context window',
+    )
+  if (
+    options.stepTimeoutMs !== undefined &&
+    (!Number.isInteger(options.stepTimeoutMs) ||
+      options.stepTimeoutMs < 1 ||
+      options.stepTimeoutMs > 60000)
+  )
+    throw new StageError(
+      'configuration',
+      'Invalid stepTimeoutMs, expected 1–60000',
     )
   if (options.transport !== undefined) checkTransport(options.transport)
   if (options.signal !== undefined && !(options.signal instanceof AbortSignal))
@@ -127,6 +140,7 @@ export async function generateStages(options: StageOptions) {
   const plans = validateStages(options)
   const { session, generation, transport, onToken, onState, maxTokens } =
     options
+  const stepTimeoutMs = options.stepTimeoutMs ?? 10000
   const prompt = [...options.prompt],
     replay = [...(options.replay ?? [])]
   const targets = (options.targets ?? []).map((t) => t.peer)
@@ -151,6 +165,8 @@ export async function generateStages(options: StageOptions) {
     bytes: 0,
     steps: 0,
     replayMs: 0,
+    firstNewMs: null as number | null,
+    stepTimeoutMs,
     serializationMs: 0,
   }
   const tokens: number[] = []
@@ -161,7 +177,7 @@ export async function generateStages(options: StageOptions) {
     const data = packet(session, generation, plans[i + 1], pos, x)
     const deadline = AbortSignal.any([
       signal,
-      AbortSignal.timeout(x ? 10000 : 60000),
+      AbortSignal.timeout(x ? stepTimeoutMs : 60000),
     ])
     const sent = now()
     const reply = await bounded(
@@ -212,7 +228,7 @@ export async function generateStages(options: StageOptions) {
       const before = now()
       let x = await bounded(
         local.apply(prompt[pos] ?? tokens.at(-1)!, pos),
-        AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        AbortSignal.any([signal, AbortSignal.timeout(stepTimeoutMs)]),
       )
       metrics.computeMs[0] += now() - before
       for (let i = 0; i < targets.length; i++) x = (await send(i, pos, x))!
@@ -222,7 +238,7 @@ export async function generateStages(options: StageOptions) {
       const finish = now()
       const id = await bounded(
         local.finish(x),
-        AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        AbortSignal.any([signal, AbortSignal.timeout(stepTimeoutMs)]),
       )
       metrics.computeMs[0] += now() - finish
       signal.throwIfAborted()
@@ -231,7 +247,10 @@ export async function generateStages(options: StageOptions) {
         if (replay[tokens.length] !== id)
           throw new StageError('diverged', 'Replay token mismatch')
         metrics.replayMs = now() - start - metrics.loadMs
-      } else onToken?.(id)
+      } else {
+        metrics.firstNewMs ??= now() - start
+        onToken?.(id)
+      }
       tokens.push(id)
       signal.throwIfAborted()
       if (id === 151645 || id === 151643) break

@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "task": "llm-decoding",
+  "modelDigest": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "backend": "WASM SIMD + JS, FP32 KV",
+  "environment": "same-host Linux",
+  "runs": [
+    {
+      "tokens": [
+        8420,
+        525,
+        279,
+        5109,
+        504,
+        220,
+        16,
+        311,
+        220,
+        16,
+        15,
+        1447,
+        16,
+        198,
+        17,
+        198
+      ],
+      "metrics": {
+        "owners": [
+          {
+            "start": 0,
+            "end": 24,
+            "context": 128,
+            "weightBytes": 485452288,
+            "kvBytes": 3145728,
+            "wasmBytes": 486146048,
+            "bytes": 489291776
+          }
+        ],
+        "computeMs": [
+          5168.899999999907
+        ],
+        "loadMs": 3909.945000000065,
+        "ttftMs": 6447.494999999879,
+        "elapsedMs": 9079.705000000075,
+        "waitMs": 0,
+        "requests": 0,
+        "bytes": 0,
+        "steps": 34,
+        "replayMs": 0,
+        "firstNewMs": 6447.514999999898,
+        "stepTimeoutMs": 2500,
+        "serializationMs": 0
+      },
+      "pss": [
+        {
+          "samples": 18,
+          "peakKiB": 756653,
+          "lastKiB": 688261
+        }
+      ]
+    },
+    {
+      "tokens": [
+        8420,
+        525,
+        279,
+        5109,
+        504,
+        220,
+        16,
+        311,
+        220,
+        16,
+        15,
+        1447,
+        16,
+        198,
+        17,
+        198
+      ],
+      "metrics": {
+        "owners": [
+          {
+            "start": 0,
+            "end": 12,
+            "context": 128,
+            "weightBytes": 364178944,
+            "kvBytes": 1572864,
+            "wasmBytes": 364838912,
+            "bytes": 366411776
+          },
+          {
+            "start": 12,
+            "end": 24,
+            "context": 128,
+            "weightBytes": 121273344,
+            "kvBytes": 1572864,
+            "wasmBytes": 121962496,
+            "bytes": 123535360
+          }
+        ],
+        "computeMs": [
+          2454.6599999994505,
+          2173.7100000004284
+        ],
+        "loadMs": 3542.220000000205,
+        "ttftMs": 6067.495000000112,
+        "elapsedMs": 8283.63500000001,
+        "waitMs": 2279.640000000363,
+        "requests": 34,
+        "bytes": 246432,
+        "steps": 34,
+        "replayMs": 0,
+        "firstNewMs": 6067.510000000009,
+        "stepTimeoutMs": 2500,
+        "serializationMs": 6.28499999945052
+      },
+      "pss": [
+        {
+          "samples": 16,
+          "peakKiB": 598405,
+          "lastKiB": 504269
+        },
+        {
+          "samples": 16,
+          "peakKiB": 299279,
+          "lastKiB": 290695
+        }
+      ]
+    },
+    {
+      "tokens": [
+        8420,
+        525,
+        279,
+        5109,
+        504,
+        220,
+        16,
+        311,
+        220,
+        16,
+        15,
+        1447,
+        16,
+        198,
+        17,
+        198
+      ],
+      "metrics": {
+        "owners": [
+          {
+            "start": 0,
+            "end": 8,
+            "context": 128,
+            "weightBytes": 321810176,
+            "kvBytes": 1048576,
+            "wasmBytes": 322502656,
+            "bytes": 323551232
+          },
+          {
+            "start": 8,
+            "end": 16,
+            "context": 128,
+            "weightBytes": 82404352,
+            "kvBytes": 1048576,
+            "wasmBytes": 83099648,
+            "bytes": 84148224
+          },
+          {
+            "start": 16,
+            "end": 24,
+            "context": 128,
+            "weightBytes": 81237760,
+            "kvBytes": 1048576,
+            "wasmBytes": 81920000,
+            "bytes": 82968576
+          }
+        ],
+        "computeMs": [
+          1870.824999999255,
+          1525.8900000001304,
+          1531.4199999996927
+        ],
+        "loadMs": 4860.23499999987,
+        "ttftMs": 7621.719999999972,
+        "elapsedMs": 10052.915000000037,
+        "waitMs": 3312.559999999823,
+        "requests": 68,
+        "bytes": 492864,
+        "steps": 34,
+        "replayMs": 0,
+        "firstNewMs": 7621.719999999972,
+        "stepTimeoutMs": 2500,
+        "serializationMs": 8.385000001173466
+      },
+      "pss": [
+        {
+          "samples": 20,
+          "peakKiB": 547877,
+          "lastKiB": 475540
+        },
+        {
+          "samples": 20,
+          "peakKiB": 257833,
+          "lastKiB": 257833
+        },
+        {
+          "samples": 20,
+          "peakKiB": 261862,
+          "lastKiB": 245648
+        }
+      ],
+      "weightTransferBytes": 81237760
+    }
+  ],
+  "browser": "161.0.8219.4",
+  "recovery": {
+    "detectionMs": 3612.3948359999995,
+    "replayed": 2,
+    "tokens": [
+      8420,
+      525,
+      279,
+      5109,
+      504,
+      220,
+      16,
+      311,
+      220,
+      16,
+      15,
+      1447,
+      16,
+      198,
+      17,
+      198
+    ],
+    "metrics": {
+      "owners": [
+        {
+          "start": 0,
+          "end": 24,
+          "context": 128,
+          "weightBytes": 485452288,
+          "kvBytes": 3145728,
+          "wasmBytes": 486146048,
+          "bytes": 489291776
+        }
+      ],
+      "computeMs": [
+        4778.634999999311
+      ],
+      "loadMs": 3367.5200000000186,
+      "ttftMs": 5795.975000000093,
+      "elapsedMs": 8147.280000000028,
+      "waitMs": 0,
+      "requests": 0,
+      "bytes": 0,
+      "steps": 34,
+      "replayMs": 2611.875,
+      "firstNewMs": 6108.040000000037,
+      "stepTimeoutMs": 2500,
+      "serializationMs": 0
+    }
+  },
+  "cancelMs": 5.382111999999324
+}

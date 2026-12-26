@@ -38,7 +38,7 @@ console.log(result.metrics)
 
 The first ID should be 8420. Omit transport and targets for a single worker with a larger budget. [Two workers](../../tests/qwen-workers.mjs) use `memoryNetwork()` in one page. No browser signalling library is needed for either case. Treat token IDs and activations as private. Keep them in memory. Any admitted participant can falsify activations or timing.
 
-**Recovery.** Use an AbortController for cancellation. On `StageError` inspect `code`. Correct `configuration`, `budget` or `integrity` first. For `busy`, `protocol` or `unavailable`, stop the old service, re-evaluate capacity, install the replacement and rerun the same input with a higher generation and `replay: committed.slice()`. Keep the original maxTokens. Verify ownership and session on every callback in application state. Each replayed decision must match before the next ID is published. A mismatch fails with `diverged`. No silent fallback or distributed KV migration. A lost acknowledgement can mean the peer already advanced. Never resend a step on that generation.
+**Recovery.** Use an AbortController for cancellation. On `StageError` inspect `code`. Correct `configuration`, `budget` or `integrity` first. For `busy`, `protocol` or `unavailable`, stop the old service, re-evaluate capacity, install the replacement and rerun the same input with a higher generation and `replay: committed.slice()`. Keep the original maxTokens. Verify ownership and session on every callback in application state. Each replayed decision must match before the next ID is published. The `firstNewMs` metric includes initialization and replay through the first new decision. It stays null for a fully replayed sequence. A mismatch fails with `diverged`. No silent fallback or distributed KV migration. A lost acknowledgement can mean the peer already advanced. Never resend a step on that generation.
 
 ## Loading only selected weights
 
@@ -61,7 +61,7 @@ On little-endian browser hosts `hydra-qwen-v1` has a 36-byte header with nine ui
 | 7 | 256 × start + exclusive end, bound to the approved helper |
 | 8 | Context capacity, 1–32768 |
 
-Control messages echo the header. Each step adds 896 finite FP32 values of absolute magnitude below 10⁷ in each direction and a little-endian float64 elapsed ms on return. **7,248 bytes** per step per helper, excluding transport overhead. The helper declines concurrent calls, expired generations, invalid positions and mismatched plans. Load timeout 60 s, step timeout 10 s at coordinator, idle expiry 90 s at helper, best-effort release 1 s. Browser suspension may delay timers. Close the service on app teardown even after a timeout.
+Control messages echo the header. Each step adds 896 finite FP32 values of absolute magnitude below 10⁷ in each direction and a little-endian float64 elapsed ms on return. **7,248 bytes** per step per helper, excluding transport overhead. The helper declines concurrent calls, expired generations, invalid positions and mismatched plans. Load timeout 60 s, step timeout 10 s at coordinator (override with `stepTimeoutMs` from 1 to 60000), idle expiry 90 s at helper, best-effort release 1 s. Browser suspension may delay timers. Close the service on app teardown even after a timeout.
 
 ## Why a separate adapter
 

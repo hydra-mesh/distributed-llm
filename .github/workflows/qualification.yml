@@ -23,6 +23,7 @@ jobs:
       - run: python3 lab/manifest.py | diff - src/distributed/manifest.ts
       - run: mkdir results
       - run: node tests/qwen.mjs > results/stages.json
+      - run: node tests/qwen-workers.mjs > results/workers.jsonl
       - run: node tests/storage-consumer.mjs > results/storage.json
       - run: node tests/local-browser.mjs chromium firefox webkit > results/local.jsonl
       - run: node tests/bench-room.mjs > results/room.json

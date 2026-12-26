@@ -99,6 +99,8 @@ test('invalid input, EOS and cancellation before allocation', async () => {
     { generation: 0 },
     { generation: 2 ** 32 },
     { signal: {} },
+    { stepTimeoutMs: 0 },
+    { stepTimeoutMs: 60001 },
     { backend: 'webgpu' },
     { onState: false },
     { transport: {} },

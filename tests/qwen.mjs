@@ -103,6 +103,7 @@ try {
       151645, 198, 151644, 77091, 198,
     ],
     maxTokens: 16,
+    stepTimeoutMs: 2500,
   }
   const run = async (targets = [], generation = 1, replay = []) =>
     host.evaluate(
