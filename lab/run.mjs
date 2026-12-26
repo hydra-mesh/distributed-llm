@@ -9,7 +9,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const suite=process.argv[2]||'cpu'
-if(!['cpu','quality','memory','precision','large','contention','recall','asr','admission','marathon'].includes(suite)) throw Error('Unknown suite')
+if(!['cpu','quality','memory','precision','large','contention','recall','asr','admission','marathon','revised','screen'].includes(suite)) throw Error('Unknown suite')
 const base=process.env.MODELS || '../../models'
 const esm='../node_modules/@wllama/wllama/esm'
 const manifest=JSON.parse(readFileSync('models.json'))
@@ -72,6 +72,11 @@ async function run(q, params, cases, extra){
     if(extra.observe) row.heapBytes=await page.workers()[0].evaluate(()=>globalThis.capacity())
     if(extra.mix) await page.evaluate(asr=>lab.compete(asr),extra.asr)
     if(extra.recall) cases=await page.evaluate(sizes=>lab.recallCases(sizes),extra.recall)
+    if(extra.screen) {
+      row.progress=[]
+      await page.exposeFunction('recordProgress',p=>{row.progress.push(p);save();console.log(p)})
+      cases=[{...cases[1],screen:true}]
+    }
     for(const c of cases) {
       const result=await page.evaluate(c=>lab.chat(c),c)
       row.requests.push({id:c.id,...result})
@@ -83,7 +88,7 @@ async function run(q, params, cases, extra){
     await page.evaluate(()=>lab.unload())
     await page.waitForTimeout(500)
     row.unloadedKiB=await pss()
-    row.status='PASS'
+    row.status=row.requests.some(r=>r.stopReason)?'PARTIAL':'PASS'
   }catch(e){row.status='FAIL';row.error=e.message;console.error(e)}
   finally{clearTimeout(watchdog);await page.close();row.closedKiB=await pss()}
 }
@@ -113,9 +118,10 @@ try{
     await test({n_threads:4},repeat,'q4',{mix:true})
     await test({n_threads:4},repeat,'q4',{mix:true,asr:true})
   }
-  if(suite==='admission'||suite==='marathon'){
+  if(['admission','marathon','screen'].includes(suite)){
     const config={n_threads:2,n_ctx:131072,n_batch:256,n_ubatch:128,reasoning:false,n_ctx_checkpoints:0,rpc_workers:3}
-    if(suite==='marathon') await test(config,[],'4b',{recall:[120000]})
+    if(suite==='screen') await test(config,[],'4b',{recall:[120000],screen:true})
+    else if(suite==='marathon') await test(config,[],'4b',{recall:[120000]})
     else await test(config,[
       {id:'probe',prompt:'De code is VELD-73. Wat is de code?',cache:true,limit:12},
       {id:'continuation',prompt:'De code is VELD-73. Wat is de code? Geef enkel de code.',cache:true,limit:12}

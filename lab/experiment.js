@@ -15,17 +15,33 @@ export async function load(params) {
     return { loadMs: now()-t, templateChars:llm.getChatTemplate()?.length, threads: llm.getNumThreads(), mt:llm.isMultithread(), llama: Wllama.getLibllamaVersion(), isolated:crossOriginIsolated, jspi:!!WebAssembly.Suspending, logs }
   } catch(e) { throw Error(e+' '+logs.slice(-8).join(' ')) }
 }
-export async function chat({prompt, limit=16, cancel=false, cache=false}) {
+export async function chat({prompt, limit=16, cancel=false, cache=false, screen=false}) {
   const ctrl = new AbortController()
+  let stopReason
+  const stop=reason=>{
+    if(ctrl.signal.aborted) return
+    stopReason=reason
+    abortAt=now()
+    ctrl.abort()
+  }
+  const cap=screen?setTimeout(()=>stop('180s prefill screen budget exhausted'),180000):undefined
   let text='', firstMs, timings, reason, abortAt
   const t=now()
   try {
     await llm.createChatCompletion({
       messages:[{role:'user', content:prompt}],
       ...(llm.getChatTemplate()?.includes('enable_thinking') ? {chat_template_kwargs:{enable_thinking:false}} : {}),
+      ...(screen?{return_progress:true}:{}),
       stream:true, max_tokens:limit, temperature:0, cache_prompt:cache, abortSignal:ctrl.signal,
       onData(chunk) {
-        const c = chunk.choices[0]
+        const progress=chunk.prompt_progress
+        if(screen && progress){
+          const elapsedMs=now()-t
+          const tps=1000*progress.processed/elapsedMs
+          window.recordProgress({...progress,elapsedMs,tps})
+          if(progress.processed>=512 && tps<120000/(5*3600)) stop('Below five-hour throughput target')
+        }
+        const c = chunk.choices?.[0]
         if (c?.delta?.content) {
           firstMs ??= now()-t
           text += c.delta.content
@@ -39,7 +55,8 @@ export async function chat({prompt, limit=16, cancel=false, cache=false}) {
     if(!ctrl.signal.aborted) throw e
     reason=String(e)
   }
-  return {text,firstMs, totalMs:now()-t, timings, reason, cancelMs:abortAt ? now()-abortAt : undefined}
+  clearTimeout(cap)
+  return {text,stopReason,firstMs, totalMs:now()-t, timings, reason, cancelMs:abortAt ? now()-abortAt : undefined}
 }
 export const unload = () => llm.exit()
 
