@@ -1,0 +1,21 @@
+name: Bounded CPU endurance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: python3 lab/fetch.py q4
+      - run: MODEL=../models/q4.gguf TRIALS=30 node tests/soak.mjs
+      - run: REPEAT=30 node tests/rooms.mjs
