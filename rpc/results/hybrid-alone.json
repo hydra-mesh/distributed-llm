@@ -1,0 +1,148 @@
+{
+  "mode": "alone",
+  "bytes": 2740937888,
+  "browser": "161.0.8219.4",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "buffers": [
+    [
+      "client",
+      "load_tensors: offloaded 0/33 layers to GPU"
+    ],
+    [
+      "client",
+      "load_tensors:          CPU model buffer size =  2603.50 MiB"
+    ],
+    [
+      "client",
+      "llama_context:        CPU  output buffer size =     0.95 MiB"
+    ],
+    [
+      "client",
+      "llama_kv_cache:        CPU KV buffer size =    16.00 MiB"
+    ],
+    [
+      "client",
+      "llama_memory_recurrent:        CPU RS buffer size =    50.25 MiB"
+    ],
+    [
+      "client",
+      "sched_reserve:        CPU compute buffer size =    19.88 MiB"
+    ]
+  ],
+  "final": {},
+  "config": {
+    "n_ctx": 512,
+    "n_threads": 2,
+    "n_gpu_layers": 0,
+    "rpc_workers": 0,
+    "seed": 42,
+    "n_parallel": 1,
+    "n_batch": 256,
+    "n_ubatch": 128,
+    "reasoning": false
+  },
+  "loadMs": 14915.074999999953,
+  "loaded": {},
+  "prompt": "Noor heeft de koperen sleutel. Correctie: Daan heeft hem. Wie heeft de sleutel? Antwoord met een korte Nederlandse zin.",
+  "outputs": [
+    [
+      {
+        "ms": 11016.139999999898,
+        "piece": ""
+      },
+      {
+        "ms": 11016.23999999999,
+        "piece": "Da"
+      },
+      {
+        "ms": 11421.779999999795,
+        "piece": "an"
+      },
+      {
+        "ms": 11800.47499999986,
+        "piece": " heeft"
+      },
+      {
+        "ms": 12422.589999999851,
+        "piece": " de"
+      },
+      {
+        "ms": 12753.564999999944,
+        "piece": " sle"
+      },
+      {
+        "ms": 13022.824999999953,
+        "piece": "utel"
+      },
+      {
+        "ms": 13337.020000000019,
+        "piece": "."
+      },
+      {
+        "ms": 13616.88500000001,
+        "piece": "",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 43,
+          "prompt_ms": 10997.18,
+          "prompt_per_token_ms": 255.74837209302325,
+          "prompt_per_second": 3.9100933148316206,
+          "predicted_n": 8,
+          "predicted_ms": 2603.905,
+          "predicted_per_token_ms": 371.9864285714286,
+          "predicted_per_second": 2.6882701173813945
+        }
+      }
+    ],
+    [
+      {
+        "ms": 10662.160000000149,
+        "piece": ""
+      },
+      {
+        "ms": 10662.185000000056,
+        "piece": "Da"
+      },
+      {
+        "ms": 11014.15000000014,
+        "piece": "an"
+      },
+      {
+        "ms": 11409.465000000084,
+        "piece": " heeft"
+      },
+      {
+        "ms": 11861.865000000224,
+        "piece": " de"
+      },
+      {
+        "ms": 12186.100000000093,
+        "piece": " sle"
+      },
+      {
+        "ms": 12456.285000000149,
+        "piece": "utel"
+      },
+      {
+        "ms": 12936.655000000028,
+        "piece": "."
+      },
+      {
+        "ms": 13240.565000000177,
+        "piece": "",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 43,
+          "prompt_ms": 10650.045,
+          "prompt_per_token_ms": 247.67546511627907,
+          "prompt_per_second": 4.037541625410973,
+          "predicted_n": 8,
+          "predicted_ms": 2586.925,
+          "predicted_per_token_ms": 369.5607142857143,
+          "predicted_per_second": 2.7059153241783194
+        }
+      }
+    ]
+  ],
+  "runtime": "b13358-08c00f2"
+}
