@@ -1,0 +1,170 @@
+{
+  "source": "https://github.com/hydra-mesh/distributed-llm/actions/runs/51871183978",
+  "step": "Run both templates on one runner, lab/score.mjs stdout",
+  "original": {
+    "q": "4b",
+    "confusion": {
+      "TP": 1,
+      "FP": 1,
+      "FN": 2,
+      "TN": 2,
+      "invalid": 0
+    },
+    "gates": [
+      {
+        "id": "key",
+        "decision": "JA",
+        "label": "TP",
+        "ms": 16908.97999999998
+      },
+      {
+        "id": "combat",
+        "decision": "NEE",
+        "label": "FN",
+        "ms": 14818.48999999999
+      },
+      {
+        "id": "snack",
+        "decision": "NEE",
+        "label": "TN",
+        "ms": 13446.319999999949
+      },
+      {
+        "id": "choice",
+        "decision": "NEE",
+        "label": "FN",
+        "ms": 18006.119999999995
+      },
+      {
+        "id": "rules",
+        "decision": "NEE",
+        "label": "TN",
+        "ms": 12881.094999999972
+      },
+      {
+        "id": "old",
+        "decision": "JA",
+        "label": "FP",
+        "ms": 14929.050000000047
+      }
+    ],
+    "notes": [
+      {
+        "id": "key",
+        "facts": [
+          "Vaël geeft de zilveren sleutel",
+          "Thror ontvangt hem"
+        ],
+        "note": "Noor heeft de poort opengezet door de zilveren sleutel van haar elf Vaël aan Thror te geven.",
+        "ms": 25018.324999999953,
+        "finish": "stop"
+      },
+      {
+        "id": "combat",
+        "facts": [
+          "Xara slaat de trol bewusteloos",
+          "de trol leeft",
+          "Orm besluit de brug te bewaken"
+        ],
+        "note": "In het bos slaat Xara de trol knock-out terwijl hij nog leeft, en in de stad bewaakt Orm de brug.",
+        "ms": 23677.86499999999,
+        "finish": "stop"
+      },
+      {
+        "id": "choice",
+        "facts": [
+          "Brin betaalt de hertog drie goudstukken",
+          "voor vrije doortocht"
+        ],
+        "note": "Brin heeft het plan om de hertog aan te vallen uitgevoerd en nu vraagt hij drie goudstukken voor vrije doortocht.",
+        "ms": 27667.369999999995,
+        "finish": "stop"
+      }
+    ],
+    "gateMedianMs": 14818.48999999999,
+    "noteMedianMs": 25018.324999999953
+  },
+  "revised": {
+    "q": "4b",
+    "confusion": {
+      "TP": 3,
+      "FP": 0,
+      "FN": 0,
+      "TN": 3,
+      "invalid": 0
+    },
+    "gates": [
+      {
+        "id": "key",
+        "decision": "JA",
+        "label": "TP",
+        "ms": 24792.625
+      },
+      {
+        "id": "combat",
+        "decision": "JA",
+        "label": "TP",
+        "ms": 22939.949999999953
+      },
+      {
+        "id": "snack",
+        "decision": "NEE",
+        "label": "TN",
+        "ms": 21887.419999999925
+      },
+      {
+        "id": "choice",
+        "decision": "JA",
+        "label": "TP",
+        "ms": 25891.179999999935
+      },
+      {
+        "id": "rules",
+        "decision": "NEE",
+        "label": "TN",
+        "ms": 20971.344999999972
+      },
+      {
+        "id": "old",
+        "decision": "NEE",
+        "label": "TN",
+        "ms": 23784.26000000001
+      }
+    ],
+    "notes": [
+      {
+        "id": "key",
+        "facts": [
+          "Vaël geeft de zilveren sleutel",
+          "Thror ontvangt hem"
+        ],
+        "note": "Noor geeft de zilveren sleutel aan Thoor.",
+        "ms": 31703.280000000028,
+        "finish": "stop"
+      },
+      {
+        "id": "combat",
+        "facts": [
+          "Xara slaat de trol bewusteloos",
+          "de trol leeft",
+          "Orm besluit de brug te bewaken"
+        ],
+        "note": "Xara slaat de trol knock-out; hij blijft in leven. Orm bewaakt de brug.",
+        "ms": 32526.860000000102,
+        "finish": "stop"
+      },
+      {
+        "id": "choice",
+        "facts": [
+          "Brin betaalt de hertog drie goudstukken",
+          "voor vrije doortocht"
+        ],
+        "note": "Brin heeft het plan om de hertog aan te vallen.\nBrin betaalt de hertog drie goudstukken voor vrije doortocht.",
+        "ms": 39057.75500000012,
+        "finish": "stop"
+      }
+    ],
+    "gateMedianMs": 22939.949999999953,
+    "noteMedianMs": 32526.860000000102
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "linux": "6.18.64",
+  "browser": "156.0.8078.79",
+  "rows": [
+    {
+      "status": "PASS",
+      "q": "q4",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "params": {
+        "n_threads": 2,
+        "n_ctx": 2048,
+        "n_gpu_layers": 0,
+        "n_parallel": 1,
+        "seed": 42
+      },
+      "requests": [
+        {
+          "id": "trial0",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 1393.0550000001676,
+          "totalMs": 2613.6700000001583,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 1226.32,
+            "prompt_per_token_ms": 26.659130434782607,
+            "prompt_per_second": 37.51060082197143,
+            "predicted_n": 16,
+            "predicted_ms": 1274.765,
+            "predicted_per_token_ms": 84.98433333333334,
+            "predicted_per_second": 11.766874678862377
+          },
+          "reason": "length"
+        },
+        {
+          "id": "trial1",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 1140.5849999999627,
+          "totalMs": 2287.655000000028,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 1086.99,
+            "prompt_per_token_ms": 23.63021739130435,
+            "prompt_per_second": 42.31869658414521,
+            "predicted_n": 16,
+            "predicted_ms": 1195.246,
+            "predicted_per_token_ms": 79.68306666666668,
+            "predicted_per_second": 12.549717798679099
+          },
+          "reason": "length"
+        },
+        {
+          "id": "trial2",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 1135.755000000121,
+          "totalMs": 1704.9500000001863,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 1086.961,
+            "prompt_per_token_ms": 23.629586956521738,
+            "prompt_per_second": 42.31982564231835,
+            "predicted_n": 16,
+            "predicted_ms": 614.394,
+            "predicted_per_token_ms": 40.9596,
+            "predicted_per_second": 24.414300920907433
+          },
+          "reason": "length"
+        }
+      ],
+      "initialKiB": 251801,
+      "sampledPeakKiB": 1178092,
+      "loadMs": 4631.26500000013,
+      "templateChars": 2509,
+      "threads": 2,
+      "mt": true,
+      "llama": "b13358-08c00f2",
+      "isolated": true,
+      "jspi": true,
+      "logs": [
+        "ggml_webgpu: Failed to get an adapter: WebGPU not available on this browser (requestAdapter returned null)",
+        "load_tensors: offloaded 0/25 layers to GPU",
+        "load_tensors:          CPU model buffer size =   462.96 MiB",
+        "llama_context: n_ctx                 = 2048",
+        "llama_context:        CPU  output buffer size =     0.58 MiB",
+        "llama_kv_cache:        CPU KV buffer size =    24.00 MiB",
+        "sched_reserve:        CPU compute buffer size =    39.28 MiB"
+      ],
+      "loadedKiB": 947223,
+      "workers": 3,
+      "cpuWorkSec": 14.109999999999998,
+      "elapsedWorkMs": 6647.8757909999995,
+      "endKiB": 905234,
+      "unloadedKiB": 904360,
+      "closedKiB": 170358
+    },
+    {
+      "status": "PASS",
+      "q": "q4",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "params": {
+        "n_threads": 2,
+        "n_ctx": 2048,
+        "n_gpu_layers": 0,
+        "n_parallel": 1,
+        "seed": 42
+      },
+      "mix": true,
+      "asr": true,
+      "budgetMs": 20000,
+      "requests": [
+        {
+          "id": "trial0",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 2539.970000000205,
+          "totalMs": 3817.1100000001024,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 2427.196,
+            "prompt_per_token_ms": 52.765130434782606,
+            "prompt_per_second": 18.951909940523965,
+            "predicted_n": 16,
+            "predicted_ms": 1349.005,
+            "predicted_per_token_ms": 89.93366666666667,
+            "predicted_per_second": 11.119306451792244
+          },
+          "reason": "length"
+        },
+        {
+          "id": "trial1",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 1806.1899999999441,
+          "totalMs": 2944.6999999999534,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 1733.825,
+            "prompt_per_token_ms": 37.691847826086956,
+            "prompt_per_second": 26.530935936441104,
+            "predicted_n": 16,
+            "predicted_ms": 1196.729,
+            "predicted_per_token_ms": 79.78193333333334,
+            "predicted_per_second": 12.534166047618132
+          },
+          "reason": "length"
+        },
+        {
+          "id": "trial2",
+          "text": "Hier is een verhaal over een draak in het Nederlands:\n\n",
+          "firstMs": 1695.1799999999348,
+          "totalMs": 2480.4550000000745,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 46,
+            "prompt_ms": 1622.609,
+            "prompt_per_token_ms": 35.274108695652174,
+            "prompt_per_second": 28.349405186338792,
+            "predicted_n": 16,
+            "predicted_ms": 854.426,
+            "predicted_per_token_ms": 56.961733333333335,
+            "predicted_per_second": 17.555645544494197
+          },
+          "reason": "length"
+        }
+      ],
+      "initialKiB": 251053,
+      "sampledPeakKiB": 1170896,
+      "loadMs": 2762.939999999944,
+      "templateChars": 2509,
+      "threads": 2,
+      "mt": true,
+      "llama": "b13358-08c00f2",
+      "isolated": true,
+      "jspi": true,
+      "logs": [
+        "ggml_webgpu: Failed to get an adapter: WebGPU not available on this browser (requestAdapter returned null)",
+        "load_tensors: offloaded 0/25 layers to GPU",
+        "load_tensors:          CPU model buffer size =   462.96 MiB",
+        "llama_context: n_ctx                 = 2048",
+        "llama_context:        CPU  output buffer size =     0.58 MiB",
+        "llama_kv_cache:        CPU KV buffer size =    24.00 MiB",
+        "sched_reserve:        CPU compute buffer size =    39.28 MiB"
+      ],
+      "loadedKiB": 955533,
+      "workers": 3,
+      "cpuWorkSec": 36.839999999999996,
+      "elapsedWorkMs": 9327.878128999997,
+      "competition": {
+        "elapsedMs": 9346.38500000001,
+        "frames": 454,
+        "p95GapMs": 38.04000000003725,
+        "maxGapMs": 75.4550000000745,
+        "over40": 5,
+        "asr": {
+          "status": "PARTIAL",
+          "audioSec": 4.45,
+          "ms": 20011.185000000056
+        }
+      },
+      "endKiB": 2393320,
+      "unloadedKiB": 2392385,
+      "closedKiB": 172230
+    }
+  ]
+}

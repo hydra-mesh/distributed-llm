@@ -1,0 +1,136 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "linux": "6.18.64",
+  "browser": "156.0.8078.79",
+  "rows": [
+    {
+      "status": "PASS",
+      "q": "q4",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "params": {
+        "n_threads": 4,
+        "n_ctx": 2048,
+        "n_gpu_layers": 0,
+        "n_parallel": 1,
+        "seed": 42,
+        "n_batch": 128,
+        "n_ubatch": 128
+      },
+      "recall": [
+        512
+      ],
+      "screen": true,
+      "requests": [
+        {
+          "id": "recall-512-1",
+          "text": "VELD-73",
+          "firstMs": 9737.190000000177,
+          "totalMs": 9890.380000000121,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 564,
+            "prompt_ms": 9646.489,
+            "prompt_per_token_ms": 17.10370390070922,
+            "prompt_per_second": 58.466868100922525,
+            "predicted_n": 7,
+            "predicted_ms": 230.71,
+            "predicted_per_token_ms": 38.45166666666667,
+            "predicted_per_second": 26.006675046595294
+          },
+          "reason": "stop"
+        }
+      ],
+      "initialKiB": 244574,
+      "sampledPeakKiB": 1231249,
+      "loadMs": 3588.0200000000186,
+      "templateChars": 2509,
+      "threads": 4,
+      "mt": true,
+      "llama": "b13358-08c00f2",
+      "isolated": true,
+      "jspi": true,
+      "logs": [
+        "ggml_webgpu: Failed to get an adapter: WebGPU not available on this browser (requestAdapter returned null)",
+        "load_tensors: offloaded 0/25 layers to GPU",
+        "load_tensors:          CPU model buffer size =   462.96 MiB",
+        "llama_context: n_ctx                 = 2048",
+        "llama_context:        CPU  output buffer size =     0.58 MiB",
+        "llama_kv_cache:        CPU KV buffer size =    24.00 MiB",
+        "sched_reserve:        CPU compute buffer size =     9.82 MiB"
+      ],
+      "loadedKiB": 1207926,
+      "workers": 5,
+      "corpus": [
+        {
+          "episode": "C2E012",
+          "sha": "5ca519cfa24240b7766e280cbf89c4265a325ce67ffe3ffff93b76ad862f6fc6",
+          "words": 39716,
+          "turns": 3234,
+          "tokens": 52783
+        },
+        {
+          "episode": "C1E114",
+          "sha": "5d32deae3df6b932df2fa5be17620d60abee6991a2e1ffb647b614b8feebed98",
+          "words": 40388,
+          "turns": 3689,
+          "tokens": 56586
+        }
+      ],
+      "progress": [
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 0,
+          "time_ms": 0,
+          "elapsedMs": 2626.4850000001024,
+          "tps": 0
+        },
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 128,
+          "time_ms": 2598,
+          "elapsedMs": 4621.425000000047,
+          "tps": 27.69708477363556
+        },
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 256,
+          "time_ms": 4601,
+          "elapsedMs": 6572.460000000196,
+          "tps": 38.950408218534974
+        },
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 384,
+          "time_ms": 6541,
+          "elapsedMs": 8610.965000000084,
+          "tps": 44.59430505175625
+        },
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 512,
+          "time_ms": 8582,
+          "elapsedMs": 9657.315000000177,
+          "tps": 53.01680643118617
+        },
+        {
+          "total": 564,
+          "cache": 0,
+          "processed": 564,
+          "time_ms": 9642,
+          "elapsedMs": 9698.065000000177,
+          "tps": 58.15593110584325
+        }
+      ],
+      "cpuWorkSec": 39.82,
+      "elapsedWorkMs": 10167.09851,
+      "endKiB": 924152,
+      "unloadedKiB": 922409,
+      "closedKiB": 173528
+    }
+  ]
+}
