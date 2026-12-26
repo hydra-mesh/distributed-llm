@@ -56,3 +56,31 @@ node tests/bench-room.mjs
 ```
 
 Set `URL` to an existing site root with a trailing slash. The last two tests accept `MODEL` for the pinned local Q4 file. The room test uses two independent same-host Chromium launches, a loopback relay and host-only ICE. HTTPS sites can restrict insecure signalling. Use a trusted secure relay for physical testing. See [laptop protocol](../../tests/README.md) for cross-browser and endurance methods.
+
+## Browser evidence
+
+[Phase 2 results](../../tests/results/bench-v2.json) summarize one Linux cloud environment. The [deployment](https://github.com/hydra-mesh/distributed-llm/actions/runs/52012932050) used revision `9f0b7d4`. Single measurements include host variability. These are checks of execution and resource ownership, unsuitable for ranking hardware.
+
+| Risk | Criterion | Observation |
+| --- | --- | --- |
+| Unsupported input | Two wrong files fail and controls recover | PASS in Chromium 161, Firefox 162 and Playwright WebKit 27.2 |
+| Keyboard and reflow | Keyboard activates probe and start, focus outline visible, no page overflow at 320–1,280 CSS pixels or doubled body text | PASS in Chromium, including hosted pages |
+| Inaccessible tables | axe-core with local and room reports loaded | PASS. An inconclusive empty-table check resolved after import. No violations in either view. Manual screen reader checks UNTESTED |
+| Leaked worker targets | Zero observed within five seconds after each suite | PASS. Playwright listed three immediately after termination, zero after 1.63–2.04 seconds. Keep memory headroom during replacement |
+| Cancel and rebuild | First new text after disposing and reloading | PASS in 4.19 seconds for a short Dutch prompt |
+| Context growth | More than 500 populated input tokens with 2,048 capacity | PASS with 1,510 input tokens and 12 generated |
+| Background contention | At least one concurrent synthetic audio frame | PASS with 113 frames. Longest gap was 31.7 ms at a 20 ms target, so timing remained imperfect |
+| Hosted workers and OPFS | Isolated page with hosted worker and WASM, two verified generations from imported model, then eviction | PASS. Second read and verification took 2.28 seconds. Decode reached 28.36 tokens/s |
+| Hosted Qwen split | Exact 16 IDs, compute on both owners, visible 24 layers, bounded traffic | PASS in two separate Chromium processes with loopback signalling. 34 successful round trips carried 246,432 bytes. First token after 10.10 seconds including load |
+| Physical WebGPU and independent laptops | Confirm adapter activity and remote device observations | UNTESTED here |
+
+The original immediate worker-count assertion also failed in [qualification](https://github.com/hydra-mesh/distributed-llm/actions/runs/52012949474). The revised harness records initial and final counts and keeps the zero-survivor requirement. Playwright target detach does not prove complete OS memory reclamation.
+
+To retest the current public deployment, download the pinned Q4 model locally first and run the following. The hosted check uses a fresh browser context.
+
+```sh
+node tests/bench-hosted.mjs
+URL=https://hydra-mesh.github.io/distributed-llm/ node tests/bench-room.mjs
+```
+
+Set `DOWNLOAD=1` on the first command for an explicit Hugging Face download instead of local import. The optional `REVISION` query differentiates cache entries only. Pages always serves the deployed version.

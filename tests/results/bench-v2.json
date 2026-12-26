@@ -1,0 +1,350 @@
+{
+  "revision": "9f0b7d47b61425e2445b7cbc4853234ff5446562",
+  "host": "Linux cloud, same host, mixed background tasks, headless Chromium 161.0.8219.4",
+  "model": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "quant": "Q4_K_M"
+  },
+  "scans": {
+    "axe": "PASS",
+    "keyboard": "PASS",
+    "layoutWidths": [
+      320,
+      375,
+      1280
+    ],
+    "textPixels": 32,
+    "integrity": [
+      "Chromium 161.0.8219.4",
+      "Firefox 162.0.1",
+      "Playwright WebKit 27.2"
+    ]
+  },
+  "temporary": {
+    "source": "Phase 2 working checkout, before release packaging",
+    "intentionalRejections": [
+      "integrity",
+      "integrity"
+    ],
+    "result": {
+      "suite": "local",
+      "backend": "cpu",
+      "actualThreads": 2,
+      "ctx": 2048,
+      "source": "local",
+      "readMs": 2479.655,
+      "initMs": 3161.045,
+      "firstMs": 1623.76,
+      "totalMs": 2996.75,
+      "status": "PASS",
+      "prompt_n": 72,
+      "predicted_n": 40,
+      "predicted_per_second": 26.507,
+      "prompt_per_second": 47.768,
+      "cache_n": 0
+    }
+  },
+  "room": {
+    "status": "PASS",
+    "chromium": "161.0.8219.4",
+    "topology": "Same host \u00b7 two processes, local relay, host-only ICE",
+    "report": {
+      "owners": [
+        {
+          "start": 0,
+          "end": 12,
+          "context": 128,
+          "weightBytes": 364178944,
+          "kvBytes": 1572864,
+          "wasmBytes": 364838912,
+          "bytes": 366411776
+        },
+        {
+          "start": 12,
+          "end": 24,
+          "context": 128,
+          "weightBytes": 121273344,
+          "kvBytes": 1572864,
+          "wasmBytes": 121962496,
+          "bytes": 123535360
+        }
+      ],
+      "computeMs": [
+        10275.93,
+        8615.765
+      ],
+      "loadMs": 8490.41,
+      "ttftMs": 16731.835,
+      "elapsedMs": 27758.355,
+      "waitMs": 8976.73,
+      "requests": 34,
+      "bytes": 246432,
+      "steps": 34,
+      "replayMs": 0,
+      "serializationMs": 8.215,
+      "budgetBytes": 671088640,
+      "context": 128,
+      "promptTokens": 19,
+      "generatedTokens": 16,
+      "model": "Qwen2.5-0.5B-Instruct",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "quant": "Q4_K_M",
+      "backend": "CPU \u00b7 WASM + JS",
+      "remoteCount": 1,
+      "schema": "hydra.stages/1"
+    }
+  },
+  "opfs": {
+    "releases": [
+      {
+        "suite": "cache",
+        "observed": 3,
+        "remaining": 0,
+        "observedAfterMs": 1625.042
+      },
+      {
+        "suite": "recovery",
+        "observed": 3,
+        "remaining": 0,
+        "observedAfterMs": 1896.849
+      },
+      {
+        "suite": "context",
+        "observed": 3,
+        "remaining": 0,
+        "observedAfterMs": 1877.89
+      },
+      {
+        "suite": "concurrent",
+        "observed": 3,
+        "remaining": 0,
+        "observedAfterMs": 2038.318
+      }
+    ],
+    "runs": [
+      {
+        "suite": "cache",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2240.415,
+        "initMs": 2096.765,
+        "firstMs": 1318.67,
+        "totalMs": 2520.7,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 30.573,
+        "prompt_per_second": 58.508,
+        "cache_n": 0
+      },
+      {
+        "suite": "cache",
+        "pass": 2,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 1880.36,
+        "initMs": 1571.45,
+        "firstMs": 1333.11,
+        "totalMs": 2416.07,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 30.047,
+        "prompt_per_second": 65.537,
+        "cache_n": 0
+      },
+      {
+        "suite": "recovery",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2068.035,
+        "initMs": 2693.665,
+        "firstMs": 1450.75,
+        "totalMs": 2663.03,
+        "replayFirstMs": 4187.305,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 30.761,
+        "prompt_per_second": 51.873,
+        "cache_n": 0
+      },
+      {
+        "suite": "context",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2166.205,
+        "initMs": 1745.535,
+        "firstMs": 29258.765,
+        "totalMs": 29873.655,
+        "status": "PASS",
+        "prompt_n": 1510,
+        "predicted_n": 12,
+        "predicted_per_second": 14.9,
+        "prompt_per_second": 51.872,
+        "cache_n": 0
+      },
+      {
+        "suite": "concurrent",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2011.835,
+        "initMs": 1376.485,
+        "firstMs": 1038.65,
+        "totalMs": 2277.37,
+        "audio": {
+          "frames": 113,
+          "worstGapMs": 31.685
+        },
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 30.205,
+        "prompt_per_second": 73.922,
+        "cache_n": 0
+      }
+    ]
+  },
+  "suiteHarness": "45f18dc",
+  "deployment": "https://github.com/hydra-mesh/distributed-llm/actions/runs/52012932050",
+  "hostedAxe": {
+    "emptyTable": "th-has-data-cells inconclusive until first trial",
+    "tablesWithLocalAndRoomMeasurements": {
+      "passes": 42,
+      "violations": 0,
+      "incomplete": 0
+    },
+    "qwenRoom": {
+      "passes": 30,
+      "violations": 0,
+      "incomplete": 0
+    }
+  },
+  "pages": {
+    "status": "PASS",
+    "site": "https://hydra-mesh.github.io/distributed-llm/",
+    "chromium": "161.0.8219.4",
+    "isolated": true,
+    "workers": [
+      "/distributed-llm/assets/runtime-Bi7y2Jjk.js"
+    ],
+    "wasm": [
+      "/distributed-llm/assets/wllama-PiaDxA9P.wasm"
+    ],
+    "downloads": 0,
+    "results": [
+      {
+        "suite": "cache",
+        "pass": 1,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2165.105,
+        "initMs": 4089.535,
+        "firstMs": 1311.4,
+        "totalMs": 2915.02,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 23.382,
+        "prompt_per_second": 58.474,
+        "cache_n": 0
+      },
+      {
+        "suite": "cache",
+        "pass": 2,
+        "backend": "cpu",
+        "actualThreads": 2,
+        "ctx": 2048,
+        "source": "OPFS",
+        "readMs": 2277.29,
+        "initMs": 1934.49,
+        "firstMs": 1357.275,
+        "totalMs": 2677.01,
+        "status": "PASS",
+        "prompt_n": 72,
+        "predicted_n": 40,
+        "predicted_per_second": 28.355,
+        "prompt_per_second": 56.08,
+        "cache_n": 0
+      }
+    ]
+  },
+  "pages-room": {
+    "status": "PASS",
+    "chromium": "161.0.8219.4",
+    "topology": "Same host \u00b7 two processes, local relay, host-only ICE",
+    "report": {
+      "owners": [
+        {
+          "start": 0,
+          "end": 12,
+          "context": 128,
+          "weightBytes": 364178944,
+          "kvBytes": 1572864,
+          "wasmBytes": 364838912,
+          "bytes": 366411776
+        },
+        {
+          "start": 12,
+          "end": 24,
+          "context": 128,
+          "weightBytes": 121273344,
+          "kvBytes": 1572864,
+          "wasmBytes": 121962496,
+          "bytes": 123535360
+        }
+      ],
+      "computeMs": [
+        6470.7,
+        5591.8
+      ],
+      "loadMs": 3415.7,
+      "ttftMs": 10098.8,
+      "elapsedMs": 15635.1,
+      "waitMs": 5736.3,
+      "requests": 34,
+      "bytes": 246432,
+      "steps": 34,
+      "replayMs": 0,
+      "serializationMs": 9.0,
+      "budgetBytes": 671088640,
+      "context": 128,
+      "promptTokens": 19,
+      "generatedTokens": 16,
+      "model": "Qwen2.5-0.5B-Instruct",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "quant": "Q4_K_M",
+      "backend": "CPU \u00b7 WASM + JS",
+      "remoteCount": 1,
+      "schema": "hydra.stages/1"
+    }
+  },
+  "pages-scan": {
+    "status": "PASS",
+    "chromium": "161.0.8219.4",
+    "url": "https://hydra-mesh.github.io/distributed-llm/?revision=9f0b7d4",
+    "axe": "local + stage",
+    "widths": [
+      320,
+      375,
+      1280
+    ]
+  }
+}
