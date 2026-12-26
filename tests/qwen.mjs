@@ -145,7 +145,9 @@ try {
     local.metrics.owners[0].weightBytes,
   )
   if (!process.env.SOLO) {
-    const pages = [host, await open(), await open()]
+    const bulk = process.env.BULK === '1'
+    const pages = [host, await open()]
+    if (!bulk) pages.push(await open())
     const room = {
       roomId: 'qwen' + randomBytes(16).toString('hex'),
       secret: randomBytes(24).toString('hex'),
@@ -157,7 +159,9 @@ try {
     await Promise.all(
       pages.map((page) =>
         page.waitForFunction(
-          () => room.peers.filter((p) => p.state === 'connected').length === 2,
+          (count) =>
+            room.peers.filter((p) => p.state === 'connected').length === count,
+          pages.length - 1,
         ),
       ),
     )
@@ -204,7 +208,21 @@ try {
           },
           { ...target, coordinator, session: opts.session },
         )
-      monitors.forEach((m) => (m.samples = []))
+      const reset = () => monitors.forEach((m) => (m.samples = []))
+      if (bulk) {
+        const { compareBulk } = await import('./qwen-bulk.mjs')
+        evidence.bulk = await compareBulk({
+          host,
+          helper: pages[1],
+          opts,
+          targets,
+          reference: local.tokens,
+          reset,
+          snapshot,
+        })
+        break
+      }
+      reset()
       const result = await run(targets, size)
       result.pss = snapshot().slice(0, size)
       console.error(result)
