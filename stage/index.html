@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer split · Hydra Mesh</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:54rem;margin:auto;padding:clamp(16px,4vw,48px)}
+a,output,strong{color:var(--hydra-active)}
+h1{margin:.5em 0 0}
+section{margin-top:20px;padding:clamp(15px,3vw,26px);background:var(--hydra-surface);border-radius:20px}
+label{display:grid;gap:6px;flex:auto;min-width:0}
+input,select{width:100%;border-radius:10px;border:1px solid #716a63;background:var(--hydra-background);color:inherit;font:inherit;padding:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+p{margin:.6em 0}small{color:var(--hydra-ink-secondary)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+#story{min-height:3em;font-size:1.2rem}
+</style></head>
+<body class="hydra">
+<a href="../">← Hydra Mesh</a>
+<h1 class="hydra-title">One story, five layers</h1>
+<p>Split a tiny language model across up to three browsers. Each participant runs its own layers on the CPU and keeps their attention state in memory.</p>
+<small>Experimental · Stories260K · FP32 · up to 1.05 MB per browser · fixed public story, no session input</small>
+<div class="row"><label>Local weight + KV limit per run (KiB)<input type="number" min="0" value="2048" id="budget"></label></div>
+<small>Excludes browser, temporary buffers and tokenizer. Try 800 KiB with three browsers.</small>
+<section>
+<strong>01 &nbsp; Connect browsers (optional)</strong>
+<p>Share the private invitation with trusted helpers. Enter it on every device. Joining allows the coordinator to load layers and run this benchmark.</p>
+<label>Invitation<input type="password" id="invite" autocomplete="off" placeholder="Generate or paste a shared secret"></label>
+<div class="row"><button id="copy" class="hydra-button">Create &amp; copy</button>
+<button id="join" class="hydra-button">Join room</button><button id="leave" class="hydra-button" disabled>Leave</button></div>
+<details><summary>Signalling settings</summary>
+<label>Optional WebSocket relay<input id="relay" placeholder="wss://…"></label>
+<label><span><input type="checkbox" id="host" style="width:auto"> Host candidates only (disable STUN)</span></label></details>
+<small>Default public signalling and STUN can expose connection metadata. Only use synthetic data.</small>
+<p><output id="peers">Offline</output></p>
+</section>
+<section>
+<strong>02 &nbsp; Generate on the coordinator</strong>
+<div class="row"><label>Placement<select id="mode">
+<option value="1">One local worker</option><option value="2">Two local workers</option>
+<option value="room">All room participants</option></select></label>
+<label>Tokens<input type="number" id="count" min="1" max="512" value="64"></label></div>
+<div class="row"><button class="hydra-button" id="run">Generate</button>
+<button class="hydra-button" id="stop" disabled>Cancel</button>
+<button class="hydra-button" id="export" disabled>Export JSON</button></div>
+<p role="status" id="status">Ready</p>
+<p class="hydra-notes" id="story"></p>
+<details><summary>Measurements</summary><pre id="result"></pre></details>
+</section>
+<p><small>Bytes cover completed activation requests and replies. A lost helper triggers local replay. Recovery requires enough memory for every layer.</small></p>
+<script type="module" src="./app.ts"></script></body></html>

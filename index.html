@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference bench · Hydra Mesh</title>
+<script src="./coi-serviceworker.min.js"></script>
+</head>
+<body class="hydra">
+<header><div id="head"></div><div><strong>Hydra Mesh</strong><small>Research tools</small></div>
+<a href="https://github.com/hydra-mesh/distributed-llm">Research log ↗</a></header>
+<main>
+<h1>Inference bench</h1>
+<p>Time a Dutch session note on this device or <a href="./stage/">split a small story model across browsers →</a></p>
+<div id="device">Checking this browser…</div>
+<div class="grid">
+<section><h2>Local run</h2>
+<form id="settings">
+<label class="wide">Model<select id="model"><option>Qwen2.5-0.5B-Instruct</option><option>Qwen3.5-4B</option></select></label>
+<label>Quantization<select id="quant"></select></label>
+<label>Context tokens<select id="ctx"><option>2048</option><option>8192</option><option>16384</option><option>32768</option></select></label>
+<label>Backend<select id="backend"><option value="-1">Automatic</option><option value="0">CPU only</option><option value="8">GPU · 8 layers</option><option value="99">GPU · full</option></select></label>
+<label>CPU threads<input type="number" id="threads" min="1" max="32" value="2" required></label>
+<label>RAM budget (MiB)<input type="number" id="budget" value="3072" min="256" max="131072" required></label>
+<label>Trials<input type="number" id="runs" value="1" min="1" max="5000" required></label>
+<details class="wide"><summary>Model source &amp; cache</summary>
+<p>Use the <a id="url">exact GGUF</a> locally or leave blank for Hugging Face. Downloads are saved in this browser.</p>
+<input aria-label="Local GGUF" id="file" type="file" accept=".gguf">
+<label><input id="cold" type="checkbox"> Force fresh download</label>
+<button type="button" id="erase">Clear model cache</button></details>
+<small class="wide" id="estimate"></small>
+<button class="wide primary" id="start" disabled>Start benchmark</button>
+</form>
+</section>
+<div class="stack"><section>
+<div class="row"><h2>Live trial</h2><button id="stop" disabled>Cancel &amp; release</button></div>
+<p id="status" role="status">Ready · wllama 4.1.0</p><progress value="0" max="100" aria-label="Artifact verification"></progress>
+<div class="stats"><div><strong id="first">—</strong><small>First text · ms</small></div><div><strong id="speed">—</strong><small>Decode · tok/s</small></div><div><strong id="total">—</strong><small>Response · s</small></div></div>
+</section>
+<section class="paper"><h2>Session note</h2><p id="output">The synthetic scene includes a correction. Look for Daan receiving the silver key and the gate staying closed.</p></section>
+<small>Only model assets are cached by this tool. The text stays in memory. JSON includes settings, capabilities and timings. GPU offload is experimental and may use software.</small>
+</div></div>
+<section><div class="row"><h2>Compare runs</h2><button id="export" disabled>Save JSON ↓</button></div>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Backend</th><th>Threads</th><th>Context</th><th>Source</th><th>Init s</th><th>First ms</th><th>tok/s</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+<p id="summary">Run two configurations to compare them here.</p></section>
+</main><script type="module" src="./src/main.ts"></script></body></html>

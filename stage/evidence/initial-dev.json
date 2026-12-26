@@ -1,0 +1,419 @@
+{
+  "engine": "chromium",
+  "host": [
+    "linux",
+    "6.18.64",
+    "AMD EPYC 9V74 80-Core Processor"
+  ],
+  "runs": [
+    {
+      "mode": "1",
+      "n": 1,
+      "kill": false,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 83.72500000000582,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 37.29499999989639
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 177.99500000002445,
+      "ttftMs": 88.94000000000233,
+      "medianMs": 0.8399999999965075,
+      "p95Ms": 5.2149999999965075,
+      "tokensPerSecond": 359.56066181629376,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "2",
+      "n": 2,
+      "kill": false,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 79.66000000000349,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 17.864999999961583
+            },
+            {
+              "position": 64,
+              "computeMs": 20.8149999997986
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 147.70999999999185,
+      "ttftMs": 83.85000000000582,
+      "medianMs": 0.8450000000011642,
+      "p95Ms": 2.1199999999953434,
+      "tokensPerSecond": 433.2814298287423,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 2,
+      "kill": false,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 67.14500000001863,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 18.390000000043074
+            },
+            {
+              "position": 64,
+              "computeMs": 21.184999999881256
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 286.9900000000198,
+      "ttftMs": 77.64500000001863,
+      "medianMs": 2.6499999999941792,
+      "p95Ms": 8.029999999998836,
+      "tokensPerSecond": 223.00428586360357,
+      "bytes": 35328,
+      "requests": 64,
+      "waitMs": 158.8400000000256,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": false,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 63.70999999999185,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 16.45999999999185
+            },
+            {
+              "position": 64,
+              "computeMs": 19.65499999988242
+            },
+            {
+              "position": 64,
+              "computeMs": 10.55999999991036
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 465.40499999999884,
+      "ttftMs": 80.96499999999651,
+      "medianMs": 4.290000000008149,
+      "p95Ms": 15.394999999989523,
+      "tokensPerSecond": 137.51463778859306,
+      "bytes": 70656,
+      "requests": 128,
+      "waitMs": 342.01499999975204,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": true,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 109.47000000000116
+        },
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 49.36499999999069,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 39.749999999883585
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 10281.729999999981,
+      "ttftMs": 125.33999999999651,
+      "medianMs": 0.9299999999930151,
+      "p95Ms": 4.625,
+      "tokensPerSecond": 6.224633403133531,
+      "bytes": 4968,
+      "requests": 9,
+      "waitMs": 35.23000000003958,
+      "recovery": {
+        "committed": 4,
+        "cause": "NetworkError",
+        "nextMs": 59.53499999997439
+      }
+    }
+  ],
+  "topology": "same-host, separate browser launches, localhost WS relay, host-only ICE",
+  "version": "161.0.8219.4",
+  "tokens": [
+    403,
+    407,
+    261,
+    378,
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    410,
+    408,
+    419,
+    292,
+    411,
+    322,
+    265,
+    282,
+    295,
+    433,
+    426,
+    385,
+    328,
+    432,
+    358,
+    394,
+    261,
+    370,
+    432,
+    352,
+    266,
+    268,
+    388,
+    426,
+    338,
+    391,
+    266,
+    267,
+    337,
+    335,
+    312,
+    432,
+    398,
+    312,
+    286,
+    267,
+    414,
+    270,
+    333,
+    415,
+    426,
+    13,
+    438,
+    310
+  ],
+  "story": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high.\nLily",
+  "status": "PASS"
+}

@@ -1,0 +1,104 @@
+import '@hydra-mesh/brand/theme.css'
+import './style.css'
+import {renderHead,heads} from '@hydra-mesh/brand'
+import {detectDevice} from '@hydra-mesh/device-profiler'
+import models from './models.json'
+import type {Config} from './engine'
+
+const el=(id:string)=>document.getElementById(id) as HTMLInputElement
+const num=(id:string)=>Number(el(id).value)
+const show=(id:string,value:string)=>el(id).textContent=value
+const model=()=>models.find(m=>m.model===el('model').value&&m.quant===el('quant').value)!
+const now=()=>performance.now()
+const fmt=(n:number,p=0)=>Number.isFinite(n)?n.toFixed(p):'—'
+let worker:Worker|undefined
+let update:Awaited<ReturnType<typeof renderHead>>|undefined
+renderHead(el('head'),heads[1],{computing:false,listening:false}).then(fn=>update=fn)
+const caps=await detectDevice()
+const gpu=caps.webgpu.status==='unavailable'?null:caps.webgpu.value
+const jspi='Suspending' in WebAssembly
+const gpuReady=gpu&&jspi
+show('device',[
+ caps.logicalProcessors.status==='unavailable'?'CPU':caps.logicalProcessors.value+' logical cores',
+ caps.wasm.simd?'WASM SIMD':'SIMD unavailable',caps.crossOriginIsolated?'Isolated':'No isolation',
+ caps.wasm.threads?'Threads enabled':'Single thread',gpuReady?'WebGPU · '+gpu.acceleration:'WebGPU unavailable for this build'
+].join('   ·   '))
+if(!caps.wasm.threads){el('threads').value='1';el('threads').max='1'}
+for(const option of document.querySelectorAll<HTMLOptionElement>('#backend option'))if(+option.value>0&&!gpuReady)option.disabled=true
+function refresh(){
+ const select=el('quant')
+ select.replaceChildren(...models.filter(m=>m.model===el('model').value).map(m=>new Option(m.quant)))
+ estimate()
+}
+function estimate(){
+ const m=model()
+ const large=m.bytes>1e9
+ const size=Math.ceil(m.bytes/1048576)
+ const required=Math.ceil(size+(large?2048:640)+num('ctx')*(large?16384:12288)/1048576)
+ const ok=required<=num('budget')
+ show('estimate',(large?'Experimental 4B · ':'')+size+' MiB artifact · '+required+' MiB estimated admission. '+(ok?'Budget is advisory.':'Raise budget or reduce context.'))
+ ;(document.querySelector('#url') as HTMLAnchorElement).href=m.url
+ el('start').disabled=!!worker||!ok
+ return ok
+}
+el('model').onchange=refresh
+el('settings').oninput=estimate
+refresh()
+el('erase').onclick=async()=>{
+ try{await (await navigator.storage.getDirectory()).removeEntry('hydra-llm-v1',{recursive:true});show('status','Cache cleared')}
+ catch(e){show('status','Cache empty or unavailable · '+e)}
+}
+const results:unknown[]=[]
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({runtime:'wllama 4.1.0',jspi,isolated:caps.crossOriginIsolated,wasm:caps.wasm,gpu,results},null,2)],{type:'application/json'}))
+ a.download='hydra-trials.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function end(status:string){
+ worker?.terminate();worker=undefined
+ update?.({computing:false,listening:false})
+ show('status',status)
+ el('stop').disabled=true
+ for(const input of document.querySelectorAll<HTMLInputElement>('form input,form select,form button'))input.disabled=false
+ estimate()
+}
+el('stop').onclick=()=>end('Cancelled · worker terminated')
+el('settings').onsubmit=e=>{
+ e.preventDefault()
+ if(worker||!estimate())return
+ const config:Config={model:model(),threads:num('threads'),ctx:num('ctx'),gpu:num('backend')<0?(gpuReady&&gpu.acceleration!=='software'&&!gpu.fallback?99:0):num('backend'),runs:num('runs'),file:el('file').files?.[0],cold:el('cold').checked,budget:num('budget')}
+ const w=worker=new Worker(new URL('./engine.ts',import.meta.url),{type:'module'})
+ const times:number[]=[]
+ const start=now()
+ update?.({computing:true,listening:false})
+ for(const input of document.querySelectorAll<HTMLInputElement>('form input,form select,form button'))input.disabled=true
+ el('stop').disabled=false
+ for(const id of ['speed','first','total','output'])show(id,'—')
+ document.querySelector('progress')!.value=0
+ show('status','Opening artifact…')
+ w.onerror=event=>end('Worker error · '+event.message)
+ w.onmessage=({data})=>{
+  if(worker!==w)return
+  if(data.error)return end('Failed · '+data.error)
+  if(data.done)return end('Finished in '+fmt((now()-start)/1000,1)+' s · worker released')
+  if(data.status)show('status',data.status)
+  if(data.percent!=null){
+   document.querySelector('progress')!.value=data.percent
+   show('status','Reading and verifying · '+data.percent+'%')
+  }
+  if(data.text){show('output',data.text);show('first',fmt(data.firstMs))}
+  if(!data.result)return
+  const r=data.result
+  results.push({...r,budgetMiB:config.budget})
+  el('export').disabled=false
+  const speed=fmt(r.timings?.predicted_per_second,1)
+  show('speed',speed);show('total',fmt(r.totalMs/1000,2))
+  const row=document.querySelector('tbody')!.insertRow(0)
+  for(const entry of [r.model+' '+r.quant,r.backend,r.actualThreads,r.ctx,r.source,fmt(r.initMs/1000,2),fmt(r.firstMs),speed,r.status])row.insertCell().textContent=entry
+  times.push(r.totalMs)
+  const sorted=times.toSorted((a,b)=>a-b)
+  const rank=(q:number)=>fmt(sorted[Math.ceil(sorted.length*q)-1])
+  show('summary','Current batch · '+times.length+' trials · median '+rank(.5)+' ms · p95 '+rank(.95)+' ms')
+ }
+ w.postMessage(config)
+}

@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body.hydra{max-width:1080px;padding:0 clamp(16px,4vw,48px) 60px;margin:auto;line-height:1.5}
+header,.row,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #ddcfb934}
+#head{width:62px;height:62px}
+header strong,h1,h2,.stats strong{font-family:var(--hydra-font-title);font-weight:400;line-height:1.15}
+header strong,h2{font-size:29px}
+header a{margin-left:auto}
+h1{font-size:clamp(43px,6vw,64px);margin:28px 0 0}
+p{margin:8px 0 18px;overflow-wrap:anywhere}
+h2{margin:0}
+a,summary,#device,.stats strong{color:var(--hydra-active)}
+small,th{display:block;color:var(--hydra-ink-secondary);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;margin:20px 0}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+section{min-width:0;background:var(--hydra-surface);padding:clamp(16px,3vw,26px);border-radius:20px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.wide{grid-column:1/-1}
+input,select,button{background:var(--hydra-background);color:inherit;border:1px solid #ddcfb966;font:inherit;border-radius:10px;padding:9px;max-width:100%}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:4px}
+button,summary{cursor:pointer}
+button:hover,a:hover{color:white;border-color:currentColor}
+.primary{background:var(--hydra-active);color:var(--hydra-on-control);font-weight:bold;padding:12px}
+.primary:hover{color:black;background:#c1d9ab}
+:disabled{opacity:.55;cursor:default}
+.row,.stats{justify-content:space-between}
+progress{width:100%;height:8px;accent-color:var(--hydra-active)}
+.stats{margin-top:18px}
+.stats strong{font-size:38px}
+.paper{flex:1;background:var(--hydra-ink);color:var(--hydra-background);font:20px/1.6 var(--hydra-font-notes)}
+.scroll{overflow:auto}
+table{width:100%;white-space:nowrap;border-collapse:collapse}
+th,td{display:table-cell;text-align:left;border-bottom:1px solid #ddcfb932;padding:12px 12px 10px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+@media(max-width:420px){form{grid-template-columns:minmax(0,1fr)}header a{margin:0}}
