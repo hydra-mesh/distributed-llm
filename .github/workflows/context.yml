@@ -1,0 +1,53 @@
+name: Populated context and prefix reuse
+on:
+  workflow_dispatch:
+    inputs:
+      capacity:
+        description: Qwen2.5 context capacity in tokens
+        type: choice
+        options: ['17408', '32768']
+        default: '17408'
+permissions:
+  contents: read
+jobs:
+  recall:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: python3 lab/fetch.py q4
+      - name: Append synthetic context and verify cache counters
+        env:
+          CTX: ${{ inputs.capacity }}
+          THREADS: 4
+          DEBUG_LOCAL: 1
+        run: |
+          export RECALL='[73,293,585]'
+          if [ "$CTX" = 32768 ]; then export RECALL='[73,293,585,1165]'; fi
+          node tests/local-browser.mjs | tee recall.jsonl
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const r=JSON.parse(readFileSync('recall.jsonl','utf8'))
+          const counts=JSON.parse(process.env.RECALL)
+          assert.equal(r.long.length,2*counts.length)
+          for(const [i,n] of counts.entries()){
+            const [a,b]=r.long.slice(2*i)
+            assert.equal(a.blocks,n)
+            assert.ok(a.promptTokens>=n*28)
+            assert.ok(b.cachedTokens>a.promptTokens-32)
+            assert.ok(a.generatedTokens>0 && b.generatedTokens>0)
+          }
+          JS
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context
+          path: recall.jsonl
