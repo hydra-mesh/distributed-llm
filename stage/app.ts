@@ -1,4 +1,5 @@
 import '@hydra-mesh/brand/theme.css'
+import workerUrl from './worker.ts?worker&url'
 import {joinRoom,type Room} from '@hydra-mesh/peer-network'
 import {generate,nonce,serve} from './pipeline'
 
@@ -40,7 +41,7 @@ el('join').onclick=async()=>{
       ...(el('host').checked?{iceServers:[]}: {})})
     room.onPeer(update)
     room.onError(fail)
-    disposer=serve(room,report,budget)
+    disposer=serve(room,report,budget,workerUrl)
     report('Room open · choose All room participants on one coordinator')
     ;(el('mode') as unknown as HTMLSelectElement).value='room'
   }catch(e){fail(e)}finally{update()}
@@ -64,7 +65,7 @@ el('run').onclick=async()=>{
   el('export').disabled=true
   report('Loading shards…')
   try{
-    const result=await generate({room,targets,budgetBytes:budget(),count:Number(el('count').value),workers:mode==='2'?2:1,signal:current.signal,
+    const result=await generate({workerUrl,room,targets,budgetBytes:budget(),count:Number(el('count').value),workers:mode==='2'?2:1,signal:current.signal,
       onToken:(text,pos)=>{el('story').textContent=text;report('Generated '+(pos+1)+' tokens')}})
     el('result').textContent=JSON.stringify(result,null,2)
     el('export').disabled=false

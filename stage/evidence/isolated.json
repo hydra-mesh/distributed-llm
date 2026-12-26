@@ -1,0 +1,975 @@
+{
+  "engine": "chromium",
+  "host": [
+    "linux",
+    "6.18.64",
+    "AMD EPYC 9V74 80-Core Processor"
+  ],
+  "runs": [
+    {
+      "mode": "1",
+      "n": 1,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 55.39500000001863,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 34.36999999976251
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 130.1700000000419,
+      "ttftMs": 63.225000000034925,
+      "medianMs": 0.6950000000069849,
+      "p95Ms": 2.6199999999953434,
+      "tokensPerSecond": 491.6647461010939,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "1",
+      "n": 1,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 34.4550000000163,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 30.524999999906868
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 88.30499999999302,
+      "ttftMs": 37.475000000034925,
+      "medianMs": 0.5849999999627471,
+      "p95Ms": 2.570000000006985,
+      "tokensPerSecond": 724.7607723232553,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "1",
+      "n": 1,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 32.97999999998137,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 34.86499999999069
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 95.43499999999767,
+      "ttftMs": 35.89000000001397,
+      "medianMs": 0.7050000000162981,
+      "p95Ms": 2.5050000000046566,
+      "tokensPerSecond": 670.6135065751722,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "2",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 2,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 36.570000000006985,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 17.104999999981374
+            },
+            {
+              "position": 64,
+              "computeMs": 11.47499999991851
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 115.9550000000163,
+      "ttftMs": 41.75,
+      "medianMs": 0.8800000000046566,
+      "p95Ms": 3.3500000000349246,
+      "tokensPerSecond": 551.9382519079902,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "2",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 2,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 51.67499999998836,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 69.87499999988358
+            },
+            {
+              "position": 64,
+              "computeMs": 132.2300000000978
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 1204.554999999993,
+      "ttftMs": 60.524999999965075,
+      "medianMs": 2.294999999983702,
+      "p95Ms": 89.9550000000163,
+      "tokensPerSecond": 53.13165442839918,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "2",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 2,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 54.31500000000233,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 20.89499999990221
+            },
+            {
+              "position": 64,
+              "computeMs": 14.660000000032596
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 170.22500000003492,
+      "ttftMs": 59.335000000020955,
+      "medianMs": 0.9400000000023283,
+      "p95Ms": 3.9500000000116415,
+      "tokensPerSecond": 375.97297694220515,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 1,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 43.55999999999767,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 23.220000000146683
+            },
+            {
+              "position": 64,
+              "computeMs": 17.35999999998603
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 248.27000000001863,
+      "ttftMs": 55.445000000006985,
+      "medianMs": 2.519999999960419,
+      "p95Ms": 6.274999999965075,
+      "tokensPerSecond": 257.78386434122206,
+      "bytes": 35328,
+      "requests": 64,
+      "waitMs": 146.0899999999674,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 1,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 43.554999999993015,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 72.86000000062631
+            },
+            {
+              "position": 64,
+              "computeMs": 50.92499999987194
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 1429.945000000007,
+      "ttftMs": 56.32999999995809,
+      "medianMs": 4.330000000016298,
+      "p95Ms": 31.135000000009313,
+      "tokensPerSecond": 44.75696617702057,
+      "bytes": 35328,
+      "requests": 64,
+      "waitMs": 1122.3600000001024,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 1,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 45.949999999953434,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 25.97499999962747
+            },
+            {
+              "position": 64,
+              "computeMs": 23.774999999965075
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 286.25500000000466,
+      "ttftMs": 58.76999999996042,
+      "medianMs": 3.175000000046566,
+      "p95Ms": 6.339999999967404,
+      "tokensPerSecond": 223.57688075317097,
+      "bytes": 35328,
+      "requests": 64,
+      "waitMs": 173.57000000000698,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": false,
+      "budgetBytes": 819200,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 2,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 55.55999999999767,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 15.664999999804422
+            },
+            {
+              "position": 64,
+              "computeMs": 21.265000000188593
+            },
+            {
+              "position": 64,
+              "computeMs": 48.40500000002794
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 1048.8699999999953,
+      "ttftMs": 69.76500000001397,
+      "medianMs": 5.315000000002328,
+      "p95Ms": 22.48499999998603,
+      "tokensPerSecond": 61.01804799450865,
+      "bytes": 70656,
+      "requests": 128,
+      "waitMs": 920.5300000000861,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": false,
+      "budgetBytes": 819200,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 2,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 44.10499999998137,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 14.875
+            },
+            {
+              "position": 64,
+              "computeMs": 13.319999999424908
+            },
+            {
+              "position": 64,
+              "computeMs": 11.07500000006985
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 365.7399999999907,
+      "ttftMs": 55.81500000000233,
+      "medianMs": 4.065000000002328,
+      "p95Ms": 10.284999999974389,
+      "tokensPerSecond": 174.98769617761695,
+      "bytes": 70656,
+      "requests": 128,
+      "waitMs": 252.67000000015832,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": false,
+      "budgetBytes": 819200,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 2,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 44.22499999997672,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 12.625000000116415
+            },
+            {
+              "position": 64,
+              "computeMs": 13.399999999906868
+            },
+            {
+              "position": 64,
+              "computeMs": 8.789999999920838
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 290.59500000003027,
+      "ttftMs": 56.59500000003027,
+      "medianMs": 3.10999999998603,
+      "p95Ms": 7.699999999953434,
+      "tokensPerSecond": 220.23778798669397,
+      "bytes": 70656,
+      "requests": 128,
+      "waitMs": 201.4249999995227,
+      "recovery": null
+    },
+    {
+      "mode": "room",
+      "n": 3,
+      "kill": true,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 2,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 36.46000000007916
+        },
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 33.69499999994878,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 25.29000000015367
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 2156.570000000065,
+      "ttftMs": 43.64000000001397,
+      "medianMs": 0.5849999999627471,
+      "p95Ms": 4.35999999998603,
+      "tokensPerSecond": 29.67675521777548,
+      "bytes": 6624,
+      "requests": 12,
+      "waitMs": 31.535000000381842,
+      "recovery": {
+        "committed": 6,
+        "cause": "NetworkError",
+        "nextMs": 41.10499999998137,
+        "failedStepMs": 2004.155000000028
+      }
+    }
+  ],
+  "topology": "same-host, separate browser launches, localhost WS relay, host-only ICE",
+  "version": "161.0.8219.4",
+  "localBudgetRejectedKiB": 800,
+  "tokens": [
+    403,
+    407,
+    261,
+    378,
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    410,
+    408,
+    419,
+    292,
+    411,
+    322,
+    265,
+    282,
+    295,
+    433,
+    426,
+    385,
+    328,
+    432,
+    358,
+    394,
+    261,
+    370,
+    432,
+    352,
+    266,
+    268,
+    388,
+    426,
+    338,
+    391,
+    266,
+    267,
+    337,
+    335,
+    312,
+    432,
+    398,
+    312,
+    286,
+    267,
+    414,
+    270,
+    333,
+    415,
+    426,
+    13,
+    438,
+    310
+  ],
+  "story": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high.\nLily",
+  "cancel": "PASS",
+  "status": "PASS"
+}

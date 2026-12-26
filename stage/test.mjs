@@ -15,7 +15,11 @@ const invitation=randomBytes(24).toString('hex')
 const instances=[],pages=[]
 const results={engine,host:[platform(),release(),cpus()[0].model],runs:[],topology:'same-host, separate browser launches, localhost WS relay, host-only ICE'}
 async function open(){
-  const b=await ({chromium,firefox,webkit}[engine]).launch()
+  const loopback=engine==='firefox' && !!process.env.LOOPBACK
+  if(loopback) results.loopback=true
+  const b=await ({chromium,firefox,webkit}[engine]).launch(loopback ? {
+    firefoxUserPrefs:{'media.peerconnection.ice.loopback':true}
+  }:{})
   instances.push(b)
   results.version=b.version()
   const p=await b.newPage({viewport:{width:360,height:720}})

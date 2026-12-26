@@ -16,6 +16,7 @@ export function plan(devices:readonly Device[], layers:readonly number[]) {
  const ids=new Set<string>()
  const prefix=[0]
  for(const b of layers){
+  check(natural(b),'layer bytes')
   const n=prefix.at(-1)!+b
   check(natural(b)&&b>0&&natural(n),'layer bytes')
   prefix.push(n)

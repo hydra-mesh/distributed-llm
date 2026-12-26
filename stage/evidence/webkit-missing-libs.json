@@ -1,0 +1,12 @@
+{
+  "engine": "webkit",
+  "host": [
+    "linux",
+    "6.18.64",
+    "AMD EPYC 9V74 80-Core Processor"
+  ],
+  "runs": [],
+  "topology": "same-host, separate browser launches, localhost WS relay, host-only ICE",
+  "status": "FAIL",
+  "error": "Error: browserType.launch: \n╔══════════════════════════════════════════════════════╗\n║ Host system is missing dependencies to run browsers. ║\n║ Missing libraries:                                   ║\n║     liblzo2.so.2                                     ║\n║     libGLESv2.so.2                                   ║\n╚══════════════════════════════════════════════════════╝"
+}

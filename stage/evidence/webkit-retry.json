@@ -1,0 +1,208 @@
+{
+  "engine": "webkit",
+  "host": [
+    "linux",
+    "6.18.64",
+    "AMD EPYC 9V74 80-Core Processor"
+  ],
+  "runs": [
+    {
+      "mode": "1",
+      "n": 1,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 1,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 88.12000000000012,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 43.3
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 182.77999999999997,
+      "ttftMs": 92.24000000000001,
+      "medianMs": 1,
+      "p95Ms": 4.1599999999998545,
+      "tokensPerSecond": 350.14771856877127,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    },
+    {
+      "mode": "2",
+      "n": 2,
+      "kill": false,
+      "budgetBytes": 2097152,
+      "model": "stories260K",
+      "backend": "JS CPU FP32",
+      "workers": 2,
+      "remoteCount": 0,
+      "trials": [
+        {
+          "ownership": [
+            [
+              {
+                "id": 0,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 1,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 2,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ],
+            [
+              {
+                "id": 3,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              },
+              {
+                "id": 4,
+                "weightBytes": 181760,
+                "kvBytes": 131072
+              }
+            ]
+          ],
+          "loadMs": 86.27999999999997,
+          "stats": [
+            {
+              "position": 64,
+              "computeMs": 32.59999999999992
+            },
+            {
+              "position": 64,
+              "computeMs": 19.279999999999987
+            }
+          ]
+        }
+      ],
+      "headBytes": 131328,
+      "elapsedMs": 235.27999999999975,
+      "ttftMs": 94.69999999999982,
+      "medianMs": 1.2200000000000273,
+      "p95Ms": 6.920000000000073,
+      "tokensPerSecond": 272.01632097925904,
+      "bytes": 0,
+      "requests": 0,
+      "waitMs": 0,
+      "recovery": null
+    }
+  ],
+  "topology": "same-host, separate browser launches, localhost WS relay, host-only ICE",
+  "version": "27.2",
+  "localBudgetRejectedKiB": 800,
+  "tokens": [
+    403,
+    407,
+    261,
+    378,
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    410,
+    408,
+    419,
+    292,
+    411,
+    322,
+    265,
+    282,
+    295,
+    433,
+    426,
+    385,
+    328,
+    432,
+    358,
+    394,
+    261,
+    370,
+    432,
+    352,
+    266,
+    268,
+    388,
+    426,
+    338,
+    391,
+    266,
+    267,
+    337,
+    335,
+    312,
+    432,
+    398,
+    312,
+    286,
+    267,
+    414,
+    270,
+    333,
+    415,
+    426,
+    13,
+    438,
+    310
+  ],
+  "story": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high.\nLily",
+  "status": "FAIL",
+  "error": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded."
+}

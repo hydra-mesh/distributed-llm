@@ -1,0 +1,2 @@
+{"version":"161.0.8219.4","args":[],"probe":{"status":"BLOCKED","reason":"No WebGPU adapter"}}
+{"version":"161.0.8219.4","args":["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan"],"probe":{"architecture":"swiftshader","isFallbackAdapter":true,"maxBufferSize":1073741824,"maxStorageBufferBindingSize":1073741824,"f16":false,"status":"PASS","kernel":"1024 uint32 x 3"}}

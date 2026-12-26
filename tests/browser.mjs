@@ -5,7 +5,7 @@ const server=process.env.URL?null:await preview({preview:{host:'127.0.0.1',port:
 const url=process.env.URL??server.resolvedUrls.local[0]
 try{
  for(const name of (process.env.BROWSERS??'chromium firefox webkit').split(' ')){
- const browser=await ({chromium,firefox,webkit})[name].launch()
+ const browser=await ({chromium,firefox,webkit})[name].launch(process.env.SOFTWARE?{args:["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan"]}:{})
  try{
  const page=await browser.newPage()
  page.on('pageerror',console.error)
@@ -18,6 +18,10 @@ try{
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+name+width+'.png',fullPage:true})
  }
+ await page.selectOption('#quant','Q5_K_M')
+ await page.selectOption('#model','Qwen3.5-4B')
+ assert.equal(await page.inputValue('#quant'),'Q4_K_M')
+ await page.selectOption('#model','Qwen2.5-0.5B-Instruct')
  await page.fill('#budget','256')
  assert(await page.isDisabled('#start'))
  await page.fill('#budget','3072')
@@ -25,6 +29,9 @@ try{
  await page.click('#start')
  await page.waitForSelector('#stop:disabled',{timeout:15000})
  console.log(await page.textContent('#status'))
+ assert.match(await page.textContent('#status'),/SHA-256/)
+ await page.click('#start')
+ await page.waitForSelector('#stop:disabled',{timeout:15000})
  assert.match(await page.textContent('#status'),/SHA-256/)
  await page.setInputFiles('#file',process.env.MODEL??[])
  if(process.env.GPU)await page.selectOption('#backend','8')
@@ -34,8 +41,16 @@ try{
  await page.click('#start')
  await page.waitForSelector('#stop:disabled',{timeout:240000})
  console.log(await page.textContent('#status'),await page.textContent('tbody'),await page.textContent('#output'))
- assert.match(await page.textContent('tbody'),/PASS|PARTIAL/)
+ assert.equal(await page.locator('tbody tr').count(),trial+1)
+ assert.match(await page.locator('tbody tr').first().textContent(),/PASS|PARTIAL/)
  }
+ const download=page.waitForEvent('download')
+ await page.click('#export')
+ const result=await download
+ const text=(await import('node:fs')).readFileSync(await result.path(),'utf8')
+ assert(!/Mira|Daan|bad.gguf|[.]gguf/.test(text))
+ console.log(text)
+ if(process.env.OUT)await result.saveAs(process.env.OUT)
  await page.click('#start')
  await page.click('#stop')
  assert.match(await page.textContent('#status'),/Cancelled/)

@@ -3,7 +3,7 @@ import {head} from './model.ts'
 import {frame,readFrame} from './frame.ts'
 
 type Plan = {lease:string,begin:number,end:number}
-type Options = {room?:Room,targets?:string[],budgetBytes?:number,workers?:number,count:number,signal:AbortSignal,
+type Options = {workerUrl:string,room?:Room,targets?:string[],budgetBytes?:number,workers?:number,count:number,signal:AbortSignal,
   onToken?:(text:string,pos:number)=>void}
 export const nonce = ()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 const topic = 'stage-v1'
@@ -24,6 +24,8 @@ function checkPlan(input:unknown):asserts input is Plan {
 
 /** A single-flight worker. Rejects cross-generation input and duplicate positions. */
 export class Endpoint {
+  private readonly url:string
+  constructor(workerUrl:string){this.url=workerUrl}
   private worker?:Worker
   private next=0
   private lease=''
@@ -51,7 +53,10 @@ export class Endpoint {
       this.stop()
       this.next=0
       this.lease=data.lease
-      this.worker=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'})
+      // WebKit can reject a second cached module worker under COEP.
+      const url=new URL(this.url,location.href)
+      url.searchParams.set('run',nonce())
+      this.worker=new Worker(url,{type:'module'})
     }
     const w=this.worker
     if(!w) throw Error('Stage inactive')
@@ -83,8 +88,8 @@ export class Endpoint {
 }
 
 /** Install only after consent. One trusted coordinator per room. */
-export function serve(room:Room,report:(s:string)=>void,budget:()=>number){
-  const endpoint=new Endpoint()
+export function serve(room:Room,report:(s:string)=>void,budget:()=>number,workerUrl:string){
+  const endpoint=new Endpoint(workerUrl)
   let owner=''
   const off=room.handleRequest(topic,async({peerId,data,signal})=>{
     if(owner && peerId!==owner) throw Error('Another coordinator owns this participant')
@@ -138,7 +143,7 @@ export async function generate(options:Options){
       const size=workers+peers.length
       if(attempt) checkBudget(budgetBytes,5,true)
       const stages=Array.from({length:size},(_,i)=>{
-        const local=i<workers ? new Endpoint():null
+        const local=i<workers ? new Endpoint(options.workerUrl):null
         if(local) endpoints.push(local)
         return async(data:Payload)=>{
           if(local) return await local.rpc(data,leaseSignal())

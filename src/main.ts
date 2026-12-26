@@ -3,6 +3,7 @@ import './style.css'
 import {renderHead,heads} from '@hydra-mesh/brand'
 import {detectDevice} from '@hydra-mesh/device-profiler'
 import models from './models.json'
+import engineURL from './engine.ts?worker&url'
 import type {Config} from './engine'
 
 const el=(id:string)=>document.getElementById(id) as HTMLInputElement
@@ -34,14 +35,14 @@ function estimate(){
  const m=model()
  const large=m.bytes>1e9
  const size=Math.ceil(m.bytes/1048576)
- const required=Math.ceil(size+(large?2048:640)+num('ctx')*(large?16384:12288)/1048576)
+ const required=Math.ceil(size+(large?2560:896)+num('ctx')*(large?32768:12288)/1048576)
  const ok=required<=num('budget')
  show('estimate',(large?'Experimental 4B · ':'')+size+' MiB artifact · '+required+' MiB estimated admission. '+(ok?'Budget is advisory.':'Raise budget or reduce context.'))
  ;(document.querySelector('#url') as HTMLAnchorElement).href=m.url
  el('start').disabled=!!worker||!ok
  return ok
 }
-el('model').onchange=refresh
+el('model').oninput=refresh
 el('settings').oninput=estimate
 refresh()
 el('erase').onclick=async()=>{
@@ -56,19 +57,28 @@ el('export').onclick=()=>{
 }
 function end(status:string){
  worker?.terminate();worker=undefined
+ el('stop').onclick=null
  update?.({computing:false,listening:false})
  show('status',status)
  el('stop').disabled=true
  for(const input of document.querySelectorAll<HTMLInputElement>('form input,form select,form button'))input.disabled=false
  estimate()
 }
-el('stop').onclick=()=>end('Cancelled · worker terminated')
+
 el('settings').onsubmit=e=>{
  e.preventDefault()
  if(worker||!estimate())return
- const config:Config={model:model(),threads:num('threads'),ctx:num('ctx'),gpu:num('backend')<0?(gpuReady&&gpu.acceleration!=='software'&&!gpu.fallback?99:0):num('backend'),runs:num('runs'),file:el('file').files?.[0],cold:el('cold').checked,budget:num('budget')}
- const w=worker=new Worker(new URL('./engine.ts',import.meta.url),{type:'module'})
+ const config:Config={model:model(),threads:num('threads'),ctx:num('ctx'),gpu:num('backend')<0?(gpuReady&&gpu.acceleration!=='software'&&gpu.fallback===false&&gpu.shaderF16&&gpu.maxStorageBindingBytes>=134217728?99:0):num('backend'),runs:num('runs'),file:el('file').files?.[0],cold:el('cold').checked,budget:num('budget')}
+ const url=new URL(engineURL,location.href)
+ url.searchParams.set('run',crypto.randomUUID())
+ const w=worker=new Worker(url,{type:'module'})
  const times:number[]=[]
+ const finish=(message:string,status:'FAIL'|'PARTIAL')=>{
+  results.push({status,sha:config.model.sha,threads:config.threads,gpu:config.gpu,ctx:config.ctx,budgetMiB:config.budget,completed:times.length,cancelled:status==='PARTIAL'})
+  el('export').disabled=false
+  end(message)
+ }
+ el('stop').onclick=()=>finish('Cancelled · worker terminated','PARTIAL')
  const start=now()
  update?.({computing:true,listening:false})
  for(const input of document.querySelectorAll<HTMLInputElement>('form input,form select,form button'))input.disabled=true
@@ -76,10 +86,10 @@ el('settings').onsubmit=e=>{
  for(const id of ['speed','first','total','output'])show(id,'—')
  document.querySelector('progress')!.value=0
  show('status','Opening artifact…')
- w.onerror=event=>end('Worker error · '+event.message)
+ w.onerror=event=>{if(worker===w)end('Worker error · '+(event.message||'Check worker and isolation support'))}
  w.onmessage=({data})=>{
   if(worker!==w)return
-  if(data.error)return end('Failed · '+data.error)
+  if(data.error)return finish('Failed · '+data.error,'FAIL')
   if(data.done)return end('Finished in '+fmt((now()-start)/1000,1)+' s · worker released')
   if(data.status)show('status',data.status)
   if(data.percent!=null){
@@ -96,6 +106,7 @@ el('settings').onsubmit=e=>{
   const row=document.querySelector('tbody')!.insertRow(0)
   for(const entry of [r.model+' '+r.quant,r.backend,r.actualThreads,r.ctx,r.source,fmt(r.initMs/1000,2),fmt(r.firstMs),speed,r.status])row.insertCell().textContent=entry
   times.push(r.totalMs)
+  if(row.parentElement!.children.length>100)row.parentElement!.lastElementChild!.remove()
   const sorted=times.toSorted((a,b)=>a-b)
   const rank=(q:number)=>fmt(sorted[Math.ceil(sorted.length*q)-1])
   show('summary','Current batch · '+times.length+' trials · median '+rank(.5)+' ms · p95 '+rank(.95)+' ms')

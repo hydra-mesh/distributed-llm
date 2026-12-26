@@ -1,0 +1,3 @@
+firefox { kinds: [ null ], result: 'complete' }
+chromium { kinds: [ 'host' ], result: 'complete' }
+webkit { kinds: [ 'host' ], result: 'complete' }
