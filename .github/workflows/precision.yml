@@ -1,0 +1,35 @@
+name: Local GGUF comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify weights and templates, compare on one host
+        shell: bash
+        run: |
+          models=(q4 q5 q6 q8 fp16 qwen3)
+          python3 lab/fetch.py "${models[@]}"
+          python3 lab/layers.py "${models[@]}" | tee layouts.json
+          status=0
+          for key in "${models[@]}"; do
+            LOCAL_MODEL="$key" node tests/local-browser.mjs chromium | tee -a comparison.jsonl || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-comparison
+          path: |
+            layouts.json
+            comparison.jsonl
