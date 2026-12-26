@@ -1,0 +1,28 @@
+name: Local Qwen3.5 4B smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  large:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: python3 lab/fetch.py 4b
+      - name: Load verified GGUF and repeat synthetic request
+        env:
+          LOCAL_MODEL: 4b
+          THREADS: 4
+        run: node tests/local-browser.mjs chromium > large.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-qwen35-4b
+          path: large.jsonl

@@ -63,6 +63,7 @@ try {
           backend,
           recall,
           failover,
+          large,
         }) => {
           const { loadLocal } = await import('/local/api.js')
           const model = document.querySelector('input').files[0]
@@ -108,7 +109,7 @@ try {
           try {
             const prompt =
               'Geef één korte Nederlandse sessienotitie. Mira geeft de zilveren sleutel aan Noor. Correctie: aan Daan. De poort blijft dicht.'
-            const args = { prompt, maxTokens: 16 }
+            const args = { prompt, maxTokens: large ? 64 : 16 }
             const read = async (opts) => {
               let text = ''
               for await (const part of s.generate(opts)) text += part
@@ -123,6 +124,38 @@ try {
               cold.generatedTokens > args.maxTokens
             )
               throw Error('Invalid initial counts')
+            // Recurrent state may require a full replay even for an identical prefix.
+            if (large) {
+              if (s.config.architecture !== 'qwen35' || s.config.layers !== 32)
+                throw Error('Expected the pinned 32-layer Qwen3.5 model')
+              const replay = await read(args)
+              if (
+                !replay.trim() ||
+                !s.metrics.generatedTokens ||
+                s.metrics.generatedTokens > args.maxTokens ||
+                s.metrics.promptTokens !== cold.promptTokens
+              )
+                throw Error('Invalid large-model replay')
+              const second = s.metrics
+              const t = performance.now()
+              await s.dispose()
+              const releaseMs = performance.now() - t
+              await expect(s.generate(args).next(), 'CLOSED')
+              return {
+                mode: 'large-smoke',
+                isolated: crossOriginIsolated,
+                jspi: 'Suspending' in WebAssembly,
+                config: s.config,
+                cancelLoadMs,
+                cold,
+                second,
+                releaseMs,
+                rejectedGPU,
+                exactReplay: reference === replay,
+                mentionsCorrectRecipient: /\bDaan\b/i.test(reference),
+                mentionsFormerRecipient: /\bNoor\b/i.test(reference),
+              }
+            }
             const t = performance.now()
             const cancel = new AbortController()
             const stream = s.generate({ ...args, signal: cancel.signal })
@@ -247,6 +280,7 @@ try {
           workers: +(process.env.WORKERS ?? 0),
           contextSize: +(process.env.CTX ?? 2048),
           failover: process.env.FAILOVER === '1',
+          large: key === '4b',
           backend: process.env.BACKEND ?? 'cpu',
           recall: JSON.parse(process.env.RECALL ?? '[]'),
           kv: process.env.KV ?? 'f16',

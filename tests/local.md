@@ -90,3 +90,15 @@ At both lengths the second question explicitly asked for the code alone.
 The runtime reused a long prefix in both cases. This probe cannot establish reliable
 session memory. The incorrect 2K and 8K responses also caution against assuming a
 successful phase 1 recall transfers to another prompt length or generation allowance.
+
+## Optional Qwen3.5 4B smoke
+
+Run [Local Qwen3.5 4B smoke](../.github/workflows/local-large.yml) on demand, or
+`python3 lab/fetch.py 4b` followed by
+`LOCAL_MODEL=4b THREADS=4 node tests/local-browser.mjs chromium`.
+This requires a 2.74 GB download. The script verifies the digest, checks startup
+cancellation, asserts the loaded architecture and layer count, requests two short
+Dutch completions, verifies token accounting and checks disposal. It records
+replay equality and recipient mentions as diagnostics. Recurrent models can report
+zero reused tokens. No raw text is exported. This mode skips the dense-model
+overflow, long recall and failover suites.
