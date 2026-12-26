@@ -25,9 +25,11 @@ function unpack(v, kind, i) {
       scale(208) * v.getInt8(192 + Math.floor(i / 16)) * (low + 16 * high - 32)
     )
   }
-  const code =
-    (v.getUint8(16 + Math.floor(group / 2) * 32 + lane) >> ((group % 2) * 4)) &
+  let code =
+    (v.getUint8((kind === 13 ? 48 : 16) + Math.floor(group / 2) * 32 + lane) >>
+      ((group % 2) * 4)) &
     15
+  if (kind === 13) code += 16 * ((v.getUint8(16 + lane) >> group) & 1)
   const s =
     group < 4
       ? v.getUint8(4 + group) & 63
@@ -39,7 +41,7 @@ function unpack(v, kind, i) {
   return scale(0) * s * code - scale(2) * m
 }
 
-test('SIMD quantization against scalar GGML layout, 4 kinds × 128 blocks', async () => {
+test('SIMD quantization against scalar GGML layout, 5 kinds × 128 blocks', async () => {
   const {
     instance: { exports: k },
   } = await WebAssembly.instantiate(
@@ -56,6 +58,7 @@ test('SIMD quantization against scalar GGML layout, 4 kinds × 128 blocks', asyn
     [6, 32, 22],
     [8, 32, 34],
     [12, 256, 144],
+    [13, 256, 176],
     [14, 256, 210],
   ]) {
     for (let i = 0; i < n; i++) input[i] = (rand() - 128) / 256
@@ -63,7 +66,11 @@ test('SIMD quantization against scalar GGML layout, 4 kinds × 128 blocks', asyn
     for (let row = 0; row < 128; row++) {
       const v = new DataView(mem, 4096 + row * stride, stride)
       for (let j = 0; j < stride; j++) v.setUint8(j, rand())
-      for (const p of kind === 14 ? [208] : kind === 12 ? [0, 2] : [0])
+      for (const p of kind === 14
+        ? [208]
+        : kind === 12 || kind === 13
+          ? [0, 2]
+          : [0])
         v.setUint16(p, rand() & 1 ? 0x3800 : 0xb400, true)
       let dot = 0
       for (let j = 0; j < n; j++) dot += input[j] * unpack(v, kind, j)

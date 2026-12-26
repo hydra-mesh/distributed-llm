@@ -150,9 +150,11 @@ function q6(w: i32, x: i32, cols: i32): f32 {
   return horizontal(total)
 }
 
-function q4(w: i32, x: i32, cols: i32): f32 {
+// Q5_K inserts a 32-byte fifth bitplane before the Q4_K nibbles.
+@inline
+function q4(w: i32, x: i32, cols: i32, fifth: bool): f32 {
   let total = f32x4.splat(0)
-  for (let i = 0; i < cols; i += 256, w += 144) {
+  for (let i = 0; i < cols; i += 256, w += fifth ? 176 : 144) {
     for (let g = 0; g < 8; g++) {
       const s = w + 4 + g
       const a = i32(load<u8>(s)),
@@ -162,11 +164,15 @@ function q4(w: i32, x: i32, cols: i32): f32 {
         f32(g < 4 ? a & 63 : (b & 15) | ((i32(load<u8>(s - 4)) >> 6) << 4))
       const min = half(w + 2) * f32(g < 4 ? b & 63 : (b >> 4) | ((a >> 6) << 4))
       for (let j = 0; j < 32; j += 16, x += 64) {
-        const packed = v128.load(w + 16 + 32 * (g >> 1) + j)
-        const codes = v128.and(
+        const packed = v128.load(w + (fifth ? 48 : 16) + 32 * (g >> 1) + j)
+        let codes = v128.and(
           i8x16.shr_u(packed, (g & 1) * 4),
           i8x16.splat(15),
         )
+        if (fifth) {
+          const plane = i8x16.shr_u(v128.load(w + 16 + j), g)
+          codes = v128.or(codes, i8x16.shl(v128.and(plane, i8x16.splat(1)), 4))
+        }
         const sum = f32x4.add(
           f32x4.add(v128.load(x), v128.load(x + 16)),
           f32x4.add(v128.load(x + 32), v128.load(x + 48)),
@@ -199,7 +205,7 @@ export function project(
           ? q5(w, x, cols)
           : kind == 14
             ? q6(w, x, cols)
-            : q4(w, x, cols)
+            : kind == 13 ? q4(w, x, cols, true) : q4(w, x, cols, false)
     store<f32>(y + 4 * r, v)
   }
 }
