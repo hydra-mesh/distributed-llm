@@ -64,3 +64,50 @@ cc -O3 /tmp/llama2.c/run.c -lm -o /tmp/stories-ref
 ```
 
 [split.mjs](split.mjs) checks both source SHA-256 values before writing. The native run matched the 64-token browser fixture as text, including the newline. Browser tests separately check all token IDs against the first local JS run. No claim of identical native logits.
+
+## Observations
+
+**PASS · same-host Chromium.** [Scheduled run](evidence/isolated.json) on Linux, AMD EPYC 9V74 guest, 4-core quota, 16 GiB cgroup, Playwright Chromium 161.0.8219.4. No other coordinated inference benchmark during this run. Built Vite preview, no artificial latency. Three 64-token trials in the order shown. Every run creates fresh workers. Only the first single-worker trial starts in a previously unused browser. HTTP caches may be warm in later trials. No calibration or dropped samples.
+
+| Placement | Tokens/s median (range), including load | TTFT median ms | Median of trial p95 step ms | Successful activation bytes/token |
+|---|---:|---:|---:|---:|
+| One worker | 670.6 (491.7–724.8) | 37.5 | 2.6 | 0 |
+| Two workers | 376.0 (53.1–551.9) | 59.3 | 4.0 | 0 |
+| Two browsers | 223.6 (44.8–257.8) | 56.3 | 6.3 | 552 |
+| Three browsers | 175.0 (61.0–220.2) | 56.6 | 10.3 | 1,104 |
+
+The second two-worker trial had 90 ms p95 steps and the second two-browser trial spent 1,122 ms awaiting helper calls. Shared VM scheduling and GC are possible causes. There is no trace establishing either. TTFT starts before fetching weights and excludes room setup. Requests and bytes exclude setup, stats, failures, retries below the application and WebRTC framing. Per-step times include local worker messaging, model math, WebRTC and classification, excluding failed steps and replay. Handler compute times exclude the coordinator head. In the median-throughput three-browser trial the blocks spent 14.9, 13.3 and 11.1 ms computing across 365.7 ms elapsed, about 4%, 4% and 3% wall-time utilization. The coordinator waited 252.7 ms on the two RPCs per token across that run. Waiting includes remote compute. The host can run more simultaneous work, but this serial request cannot use that parallelism.
+
+**PASS · guarded capacity only.** Fitting the 800 KiB limit on three devices and rejecting local placement demonstrates the resource contract for tracked arrays. No device actually exhausted physical memory. **UNTESTED** on physical LAN, with heterogeneous GPUs, or with a useful Dutch model on this decoder.
+
+**PASS · one scripted recovery per Chromium suite.** [Initial dev run](evidence/initial-dev.json) took 10.28 seconds overall when a helper browser was closed. Shortening the activation timeout from 10 s to 2 s and watching peer departure reduced the stalled step to 2,004 ms in the scheduled run. After six committed tokens, fallback took another 41 ms from observing the failure to producing the next token, with exactly 64 matching final IDs. This is a lower bound on practical recovery complexity for a tiny prefix. The [concurrent run](evidence/chromium.json) includes competing machine activity and is a functional cross-check only. Both sets precede a WebKit-specific worker URL cache fix.
+
+**PARTIAL · other Playwright engines.** [Firefox](evidence/firefox.json) passed local one- and two-worker generation. Two-browser discovery hit the 20 s limit, including [a test-only loopback retry](evidence/firefox-retry.json) with `LOOPBACK=1 ENGINE=firefox REPEAT=1`. [WebKit](evidence/webkit-missing-libs.json) first needed liblzo2 and libGLESv2. With the shared libraries installed, [its second worker load](evidence/webkit.json) failed under COEP. A controlled two-token test reproduced “Worker load was blocked by Cross-Origin-Embedder-Policy” on reusing the URL. Adding a fresh query to the worker URL fixed [both local placements](evidence/webkit-retry.json), but two-browser discovery timed out. Use `LOCAL=1` to qualify workers separately. A [candidate probe](evidence/ice.txt) via `node stage/ice.mjs` found host candidates in Chromium and WebKit and a null type in Firefox. That does not establish a working route. The cause of discovery failure is unresolved. No claim about desktop Safari or other networks.
+
+## File and control traffic
+
+Reproduce the two-browser contention experiment from the root with `node stage/interference.mjs > interference.json`. This opens a local Vite development server and Trystero relay, with separate Chromium processes and host-only ICE. It uses the same pinned peer-network connection for activations, control and file sharing. No external signalling or inference.
+
+The coordinator runs 192 greedy tokens per inference sample. The test checks exact IDs across conditions, 105,984 activation bytes and zero recovery. It also checks that a verified 16 MiB transfer actually progresses between the first and last emitted token. Synthetic zero-filled buffers are generated on demand, delivered over WebRTC, checked in order and discarded by the receiver. Both sides hash the file through peer-network. No SSD I/O. The control client echoes increasing JSON integers with at most one outstanding request, aiming for a start every 20 ms while generation runs. A control-only trial lasts one second. A slow reply delays the next request, so percentiles omit time spent waiting for the next send slot.
+
+| Mode | Work |
+|---|---|
+| idle | Two-browser split inference alone |
+| control | Control RPC alone |
+| split | Inference + control |
+| shared | Inference + control + file |
+| paced | Same, waiting 8 ms at each file progress callback (including zero and the last chunk) |
+
+Default `REPEAT=3` alternates forward and reverse order across rounds. No discarded warmup. The `step` and `control` arrays are [sample count, median ms, p95 ms] using nearest rank. Raw values are retained in `intervals` (inter-token gaps after first output) and `controlMs` (complete echo calls). File Mbps includes setup, pacing and digest verification. Full file completion can outlast generation. `lastAcked - firstAcked` is file payload confirmed during decode.
+
+**PASS · same-host interference.** [Raw data](evidence/interference.json), same machine and Chromium as above. Summarize with `node stage/summarize.mjs stage/evidence/interference.json`. Values are medians of three trials per mode. Throughput includes model setup and final stats collection, excluding room setup. [Final built-app smoke](evidence/final-smoke.json) independently reconfirmed all placements and recovery.
+
+| Mode | tokens/s | Gap p95 ms | Control p95 ms | File Mbps | File MiB confirmed during decode |
+|---|---:|---:|---:|---:|---:|
+| idle | 386.51 | 4.39 | — | — | — |
+| control | — | — | 3.46 | — | — |
+| split | 413.31 | 2.73 | 8.40 | — | — |
+| shared | 194.65 | 8.56 | 8.01 | 148.32 | 15.50 |
+| paced | 130.04 | 8.58 | 123.06 | 48.57 | 7.00 |
+
+The unpaced transfer roughly halved median generation throughput relative to inference alone. Even on this host the transfer consumes CPU for copying, hashing and WebRTC. The experiment cannot isolate those costs. Fixed sleeps reduced file throughput and failed to reliably protect latency. Noise is large. One **control-only** trial had p95 196 ms. The apparent difference between idle and split is inconclusive. Keep model downloads outside live generation when possible, monitor both control and activation delays during overlap, and repeat on physical LAN before choosing a pacing policy.

@@ -22,12 +22,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: node tests/scenarios.mjs
+      - run: node examples/example.mjs
+      - run: node examples/example.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/browser.mjs
       - run: node tests/rooms.mjs
         env:
           REPEAT: 1
+          NUMERIC_ICE: ${{ runner.os == 'macOS' && '1' || '0' }}
       - if: matrix.os == 'ubuntu-24.04'
         uses: actions/upload-pages-artifact@v3
         with:
