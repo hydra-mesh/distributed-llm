@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
+import { targets } from './detail.mjs'
 import { quality } from './cases.mjs'
 const manifest = JSON.parse(readFileSync(new URL('./models.json', import.meta.url)))
 for (const path of process.argv.slice(2)) {
@@ -24,6 +25,14 @@ for (const path of process.argv.slice(2)) {
     assert(row.isolated && row.jspi)
     assert.equal(row.threads, row.params.n_threads)
     assert(row.loadedKiB > row.initialKiB)
+    if (suite === 'detail') {
+      assert.equal(row.q, '4b')
+      assert.deepEqual(row.requests.map((req) => req.id), Object.keys(targets))
+      for (const req of row.requests) {
+        assert.equal(req.timings.cache_n, 0)
+        assert(req.text.trim() && req.totalMs >= req.firstMs && req.firstMs > 0)
+      }
+    }
     if (['quality', 'large', 'revised'].includes(suite)) {
       assert.deepEqual(row.requests.map((req) => req.id), quality.map((c) => c.id))
     }

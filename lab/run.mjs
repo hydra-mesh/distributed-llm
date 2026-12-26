@@ -1,3 +1,4 @@
+import { detail } from './detail.mjs'
 import { pilotCounts } from './corpus.mjs'
 import { revised } from './revised.mjs'
 import { quality } from './cases.mjs'
@@ -24,6 +25,7 @@ if (
     'admission',
     'marathon',
     'revised',
+    'detail',
     'screen',
     'progress',
   ].includes(suite)
@@ -206,6 +208,8 @@ try {
     for (const capMiB of [1024, 512])
       await test({}, repeat.slice(0, 1), 'q4', { observe: true, capMiB })
   }
+  if (suite === 'detail')
+    await test({ n_threads: 4, n_batch: 256, n_ubatch: 128, reasoning: false }, detail, '4b')
   if (suite === 'revised')
     await test({ n_threads: 4, n_batch: 256, n_ubatch: 128, reasoning: false }, revised, '4b')
   if (suite === 'quality') await test({ n_threads: 4 }, quality)

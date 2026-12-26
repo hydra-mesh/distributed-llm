@@ -185,3 +185,14 @@ These pilots alone exceed the 0.5B model’s trained context even without speake
 |8192|Code only|8244|8229|15|1.984|2.193|4.590|
 
 The final request returned “De geheime code is VELD-73.” This retrieves the fact but violates the code-only instruction. The earlier 2048-filler code-only request returned precisely “VELD-73”. The longest verified populated prompt here is **8244 tokens**. This demonstrates prefix reuse and the cost of extending a prompt. Repetitive filler is easier to distinguish from an isolated marker than ordinary conversation. Further validation needs realistic distractors and late corrections. Reordering the template or placing a changing question before the transcript could invalidate the reusable prefix.
+
+## Following requested detail
+
+Run `node lab/run.mjs detail` followed by `node lab/verify.mjs lab/detail.json`. [Fixture](detail.mjs) and [raw responses](detail.json). One new scene, two instructions with no tuning on that scene. Same 4B configuration as the local large suite. The compact response should include only the corrected transfer in at most ten words, one sentence and no location. The full response should include that transfer, the harbour, Bor's decision to ring the bell and tomorrow morning, in two sentences. A sleeping guard is unchanged. The food order, prior city and player name are irrelevant. Count a decision reported as a completed action as an error. Score requested facts and form separately.
+
+| Requested | Actual | Assessment |
+|---|---|---|
+| Compact | Nox ontvangt de kaart in de haven. | 22.16 s. Seven words, correct recipient. Missing Sira, unwanted location. 0/1 complete facts. |
+| Full | De kaart wordt in Gent overgedragen aan Nox bij de haven. De beslissing om de bel te luiden wordt genomen door Tom in de toren. | 28.95 s. Two sentences. Only the harbour passes, 1/4. The giver and time disappeared, Tom replaced Bor and Gent came from the previous session. |
+
+**FAIL** for full compliance at both settings. Both responses met the sentence limit. Correcting Jef to Nox did not guarantee the rest of the relationship survived. These prompts are a separate probe and do not enter the paired scores.
