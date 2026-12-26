@@ -8,8 +8,10 @@ import { createReadStream } from 'node:fs'
 import { build, preview } from 'vite'
 import { chromium, firefox, webkit } from 'playwright'
 
-const key = process.env.MODEL ?? 'q4'
-const path = resolve(process.env.MODELS ?? '../models', key + '.gguf')
+const key = process.env.LOCAL_MODEL ?? 'q4'
+const path = resolve(
+  process.env.MODEL ?? join(process.env.MODELS ?? '../models', key + '.gguf'),
+)
 const manifest = JSON.parse(await readFile('lab/models.json', 'utf-8'))[key]
 const digest = createHash('sha256')
 for await (const chunk of createReadStream(path)) digest.update(chunk)

@@ -7,10 +7,14 @@ const model = new Blob(['GGUF', new Uint8Array(20)])
 const invalid = (e) => e instanceof LocalError && e.code === 'INVALID'
 
 test('seeded public configuration boundary and explicit zero values', async () => {
-  let seed = Number(process.env.LOCAL_SEED ?? 8128)
+  let seed = Number(process.env.LOCAL_SEED ?? process.env.SEED ?? 8128)
   const random = (xs) =>
     xs[(seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) % xs.length]
-  for (let i = 0; i < Number(process.env.LOCAL_CASES ?? 500); i++) {
+  for (
+    let i = 0;
+    i < Number(process.env.LOCAL_CASES ?? process.env.CASES ?? 500);
+    i++
+  ) {
     const field = random([
       'gpuLayers',
       'threads',
