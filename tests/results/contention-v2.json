@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "task": "llm-contention",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "chromium": "161.0.8219.4",
+  "model": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "fusion": "6daa4dc4feeca9144a597feb6b330b07e4ca9e2f",
+  "threads": 2,
+  "rows": [
+    {
+      "mode": "solo",
+      "trials": [
+        {
+          "firstMs": 1476.5249999999069,
+          "totalMs": 1896.8599999998696,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 42.202233101020084,
+          "decodePerSecond": 21.375476272330694,
+          "matched": true,
+          "combinedMs": 1897.9600000004284
+        },
+        {
+          "firstMs": 1387.3999999999069,
+          "totalMs": 1779.5049999998882,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 43.33543561785885,
+          "decodePerSecond": 24.99349127831294,
+          "matched": true,
+          "combinedMs": 1780
+        },
+        {
+          "firstMs": 1194.0649999999441,
+          "totalMs": 1574.5100000002421,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 50.89516414144857,
+          "decodePerSecond": 25.51920958501512,
+          "matched": true,
+          "combinedMs": 1574.7299999999814
+        }
+      ],
+      "uiTicks": 262,
+      "maxTickMs": 33.984999999869615,
+      "samples": 11,
+      "peakPssKiB": 833973
+    },
+    {
+      "mode": "mix",
+      "trials": [
+        {
+          "firstMs": 1295.2749999999069,
+          "totalMs": 1717.4899999997579,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 45.95490182884097,
+          "decodePerSecond": 24.18842785297467,
+          "matched": true,
+          "combinedMs": 1718.1150000002235
+        },
+        {
+          "firstMs": 1255.4550000000745,
+          "totalMs": 1699.2900000000373,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 48.32439475852904,
+          "decodePerSecond": 22.392905927402197,
+          "matched": true,
+          "combinedMs": 1699.4350000000559
+        },
+        {
+          "firstMs": 1413.8500000000931,
+          "totalMs": 1839.720000000205,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 41.91350101228589,
+          "decodePerSecond": 24.080670245321826,
+          "matched": true,
+          "combinedMs": 1839.8549999999814
+        }
+      ],
+      "work": {
+        "elapsedMs": 5257.885000000242,
+        "frames": 262,
+        "p95GapMs": 20.520000000018626,
+        "maxGapMs": 42.65500000026077,
+        "over40": 1
+      },
+      "uiTicks": 261,
+      "maxTickMs": 53.62999999988824,
+      "samples": 10,
+      "peakPssKiB": 839127
+    },
+    {
+      "mode": "second",
+      "trials": [
+        {
+          "firstMs": 1400.5400000000373,
+          "totalMs": 1790.8300000000745,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 42.11317916901673,
+          "decodePerSecond": 26.249302752895627,
+          "matched": true,
+          "combinedMs": 3564.179999999702,
+          "otherInitMs": 3531.1500000003725
+        },
+        {
+          "firstMs": 1199.7999999998137,
+          "totalMs": 1705.6599999996834,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 50.16927651423867,
+          "decodePerSecond": 20.67735571082718,
+          "matched": true,
+          "combinedMs": 2770.939999999944,
+          "otherInitMs": 2751.375
+        },
+        {
+          "firstMs": 1209.2999999998137,
+          "totalMs": 1664.2949999999255,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 50.06056434346911,
+          "decodePerSecond": 22.203513706043978,
+          "matched": true,
+          "combinedMs": 2463.8000000002794,
+          "otherInitMs": 2447.9849999998696
+        }
+      ],
+      "uiTicks": 439,
+      "maxTickMs": 27.84499999973923,
+      "samples": 18,
+      "peakPssKiB": 1872892
+    },
+    {
+      "mode": "whisper",
+      "trials": [
+        {
+          "firstMs": 1658.75,
+          "totalMs": 2263.4900000002235,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 35.96556297345292,
+          "decodePerSecond": 17.19210022994434,
+          "matched": true,
+          "combinedMs": 2263.869999999646
+        },
+        {
+          "firstMs": 1530.7450000001118,
+          "totalMs": 1922.3000000002794,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 38.20084915030397,
+          "decodePerSecond": 26.476623347969024,
+          "matched": true,
+          "combinedMs": 1922.4599999999627
+        },
+        {
+          "firstMs": 1317.4500000001863,
+          "totalMs": 1676.7549999998882,
+          "promptTokens": 56,
+          "cachedTokens": 0,
+          "generatedTokens": 13,
+          "prefillPerSecond": 44.70251276017261,
+          "decodePerSecond": 28.475898711228286,
+          "matched": true,
+          "combinedMs": 1677.6149999997579
+        }
+      ],
+      "work": {
+        "elapsedMs": 5864.75,
+        "frames": 287,
+        "p95GapMs": 38.46499999985099,
+        "maxGapMs": 99.36499999975786,
+        "over40": 3,
+        "asr": {
+          "ms": 136138.39500000002,
+          "audioSec": 4.45,
+          "completed": true
+        }
+      },
+      "uiTicks": 280,
+      "maxTickMs": 127.06999999983236,
+      "samples": 284,
+      "peakPssKiB": 3080841
+    }
+  ]
+}

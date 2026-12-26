@@ -1,0 +1,143 @@
+{
+  "room": {
+    "status": "PASS",
+    "chromium": "161.0.8219.4",
+    "topology": "Same host \u00b7 two processes, local relay, host-only ICE",
+    "report": {
+      "owners": [
+        {
+          "start": 0,
+          "end": 12,
+          "context": 128,
+          "weightBytes": 364178944,
+          "kvBytes": 1572864,
+          "wasmBytes": 364838912,
+          "bytes": 366411776
+        },
+        {
+          "start": 12,
+          "end": 24,
+          "context": 128,
+          "weightBytes": 121273344,
+          "kvBytes": 1572864,
+          "wasmBytes": 121962496,
+          "bytes": 123535360
+        }
+      ],
+      "computeMs": [
+        2691.5,
+        2181.899999999441
+      ],
+      "loadMs": 5536.699999999953,
+      "ttftMs": 8080.600000000093,
+      "elapsedMs": 10531.40000000014,
+      "waitMs": 2293.3000000000466,
+      "requests": 34,
+      "bytes": 246432,
+      "steps": 34,
+      "replayMs": 0,
+      "firstNewMs": 8080.600000000093,
+      "stepTimeoutMs": 10000,
+      "serializationMs": 6.2000000001862645,
+      "budgetBytes": 671088640,
+      "context": 128,
+      "promptTokens": 19,
+      "generatedTokens": 16,
+      "model": "Qwen2.5-0.5B-Instruct",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "quant": "Q4_K_M",
+      "backend": "CPU \u00b7 WASM + JS",
+      "remoteCount": 1,
+      "schema": "hydra.stages/1"
+    }
+  },
+  "cache": {
+    "status": "PASS",
+    "site": "https://hydra-mesh.github.io/distributed-llm/",
+    "chromium": "161.0.8219.4",
+    "isolated": true,
+    "workers": [
+      "/distributed-llm/assets/runtime-Bi7y2Jjk.js"
+    ],
+    "wasm": [
+      "/distributed-llm/assets/wllama-PiaDxA9P.wasm"
+    ],
+    "downloads": 0,
+    "results": [
+      {
+        "batchId": 1,
+        "trial": 1,
+        "suite": "cache",
+        "pass": 1,
+        "budgetMiB": 3072,
+        "threads": 2,
+        "gpu": 0,
+        "workers": 0,
+        "model": "Qwen2.5-0.5B-Instruct",
+        "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "bytes": 491400032,
+        "quant": "Q4_K_M",
+        "backend": "cpu",
+        "gpuLayers": 0,
+        "actualThreads": 2,
+        "ctx": 2048,
+        "buffers": [
+          "CPU model buffer size =   462.96 MiB",
+          "CPU  output buffer size =     0.58 MiB",
+          "CPU KV buffer size =    24.00 MiB",
+          "CPU compute buffer size =     9.82 MiB"
+        ],
+        "initMs": 4900.910000000149,
+        "source": "OPFS",
+        "readMs": 2664.840000000084,
+        "firstMs": 1482.3499999998603,
+        "totalMs": 3109.369999999879,
+        "timings": {
+          "prompt_n": 72,
+          "predicted_n": 40,
+          "predicted_per_second": 23.14225544421559,
+          "prompt_per_second": 51.02326448263472,
+          "cache_n": 0
+        },
+        "status": "PASS"
+      },
+      {
+        "batchId": 1,
+        "trial": 1,
+        "suite": "cache",
+        "pass": 2,
+        "budgetMiB": 3072,
+        "threads": 2,
+        "gpu": 0,
+        "workers": 0,
+        "model": "Qwen2.5-0.5B-Instruct",
+        "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "bytes": 491400032,
+        "quant": "Q4_K_M",
+        "backend": "cpu",
+        "gpuLayers": 0,
+        "actualThreads": 2,
+        "ctx": 2048,
+        "buffers": [
+          "CPU model buffer size =   462.96 MiB",
+          "CPU  output buffer size =     0.58 MiB",
+          "CPU KV buffer size =    24.00 MiB",
+          "CPU compute buffer size =     9.82 MiB"
+        ],
+        "initMs": 2004.3549999999814,
+        "source": "OPFS",
+        "readMs": 2669.1450000000186,
+        "firstMs": 1752.3550000002142,
+        "totalMs": 3296.314999999944,
+        "timings": {
+          "prompt_n": 72,
+          "predicted_n": 40,
+          "predicted_per_second": 24.161547825925343,
+          "prompt_per_second": 43.136373848573356,
+          "cache_n": 0
+        },
+        "status": "PASS"
+      }
+    ]
+  }
+}
