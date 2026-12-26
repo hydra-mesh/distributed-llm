@@ -10,8 +10,8 @@ import { asStream, copy } from '../src/storage/io.ts'
 import { handle } from '../src/storage/handle.ts'
 
 const hex = (raw) => createHash('sha256').update(raw).digest('hex')
-const seed = Number(process.env.STORAGE_SEED ?? 17321)
-const runs = Number(process.env.STORAGE_RUNS ?? 128)
+const seed = Number(process.env.STORAGE_SEED ?? process.env.SEED ?? 17321)
+const runs = Number(process.env.STORAGE_RUNS ?? process.env.CASES ?? 128)
 let state = seed
 function random(max) {
   state = (Math.imul(state, 1664525) + 1013904223) >>> 0

@@ -1,0 +1,187 @@
+{
+  "platform": "linux",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "rows": [
+    {
+      "backend": "native",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 2027.509999999951,
+      "openMs": 4.2950000000419095,
+      "verifiedOpenMs": 2451.9250000000466,
+      "initMs": 1775.149999999965,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 45.791015625,
+      "peakPssMiB": 623.51953125,
+      "equal": true
+    },
+    {
+      "backend": "legacy",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 4281.479999999981,
+      "openMs": 2403.055000000051,
+      "verifiedOpenMs": 2403.055000000051,
+      "initMs": 3584.3649999999907,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 45.2158203125,
+      "peakPssMiB": 519.115234375,
+      "equal": true
+    },
+    {
+      "backend": "storage",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 4931.380000000005,
+      "openMs": 2682.149999999965,
+      "verifiedOpenMs": 2682.149999999965,
+      "initMs": 4187.984999999986,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 47.306640625,
+      "peakPssMiB": 542.4697265625,
+      "equal": true
+    },
+    {
+      "backend": "storage",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 4147.674999999988,
+      "openMs": 1973.079999999958,
+      "verifiedOpenMs": 1973.079999999958,
+      "initMs": 2437.5599999999977,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 44.6748046875,
+      "peakPssMiB": 518.798828125,
+      "equal": true
+    },
+    {
+      "backend": "legacy",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 4211.744999999995,
+      "openMs": 2059.625,
+      "verifiedOpenMs": 2059.625,
+      "initMs": 2584.9400000000023,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 45.41015625,
+      "peakPssMiB": 532.6767578125,
+      "equal": true
+    },
+    {
+      "backend": "native",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 2065.25,
+      "openMs": 5.369999999995343,
+      "verifiedOpenMs": 2210.8150000000023,
+      "initMs": 2686.5100000000093,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 45.53125,
+      "peakPssMiB": 655.798828125,
+      "equal": true
+    }
+  ],
+  "chromium": "161.0.8219.4"
+}

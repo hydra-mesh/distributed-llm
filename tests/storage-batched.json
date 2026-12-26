@@ -1,0 +1,67 @@
+{
+  "platform": "linux",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "rows": [
+    {
+      "backend": "storage",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 5317.6900000000605,
+      "openMs": 2586.4599999999627,
+      "verifiedOpenMs": 2586.4599999999627,
+      "initMs": 3150.6450000000186,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 45.4501953125,
+      "peakPssMiB": 518.0517578125,
+      "equal": true
+    },
+    {
+      "backend": "storage",
+      "bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "importMs": 5973.505000000005,
+      "openMs": 2695.539999999921,
+      "verifiedOpenMs": 2695.5449999999255,
+      "initMs": 2657.4400000000605,
+      "buffers": [
+        [
+          "model",
+          462.96
+        ],
+        [
+          "output",
+          0.58
+        ],
+        [
+          "KV",
+          24
+        ],
+        [
+          "compute",
+          9.82
+        ]
+      ],
+      "baselinePssMiB": 44.9482421875,
+      "peakPssMiB": 519.4931640625,
+      "equal": true
+    }
+  ],
+  "chromium": "161.0.8219.4"
+}
