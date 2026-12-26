@@ -15,6 +15,15 @@ const natural = (x: number) => Number.isSafeInteger(x) && x >= 0
 
 /** Minimize estimated serial latency over an ordered subset, allowing devices to sit out. */
 export function plan(devices: readonly Device[], layers: readonly number[]) {
+  return solve(devices, layers)
+}
+
+/** A range estimator enables exact page rounding and requires the first device to own layer zero. */
+export function solve(
+  devices: readonly Device[],
+  layers: readonly number[],
+  estimate?: (start: number, end: number) => number,
+) {
   check(
     Array.isArray(devices) && devices.length > 0 && devices.length <= 32,
     'devices',
@@ -49,7 +58,10 @@ export function plan(devices: readonly Device[], layers: readonly number[]) {
     )
     for (const [start, p] of [...best]) {
       for (let end = start + 1; end <= layers.length; end++) {
-        const bytes = prefix[end] - prefix[start] + d.reserve
+        const bytes =
+          (estimate ? estimate(start, end) : prefix[end] - prefix[start]) +
+          d.reserve
+        if (!natural(bytes)) throw new PlacementError('Invalid range estimate')
         if (bytes > d.budget) break
         const ms =
           p.ms + (end - start) * d.msPerLayer + (start ? d.boundaryMs : 0)
@@ -60,6 +72,7 @@ export function plan(devices: readonly Device[], layers: readonly number[]) {
           })
       }
     }
+    if (estimate) best.delete(0)
   }
   const result = best.get(layers.length)
   if (!result)

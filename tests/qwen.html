@@ -1,0 +1,12 @@
+<!doctype html><input type=file>
+<script type=module>
+import * as api from '../src/distributed/index.ts'
+import {joinRoom} from '@hydra-mesh/peer-network'
+window.api=api
+window.connect=async opts=>{
+  const room=await joinRoom({...opts,iceServers:[],waitForPeerMs:15000})
+  window.room=room
+  window.port=api.peerNetwork(room)
+  return room.peerId
+}
+</script>
