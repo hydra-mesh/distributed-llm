@@ -42,3 +42,11 @@ test('UI digest manifest agrees with lab fixtures', () => {
     )
   }
 })
+
+import { failureCode } from '../src/diagnostics.ts'
+test('export codes never include error text from an engine',()=>{
+  assert.equal(failureCode('Error: bad_alloc session excerpt'),'allocation')
+  assert.equal(failureCode('TypeError: Failed to fetch https://not-shared'),'network')
+  assert.equal(failureCode('GGUF SHA-256 mismatch'),'integrity')
+  assert.equal(failureCode('unrecognized document path'),'runtime')
+})

@@ -28,6 +28,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/browser.mjs
+      - if: runner.os == 'Linux'
+        run: node tests/cache.mjs
       - run: node tests/rooms.mjs
         env:
           REPEAT: 1

@@ -1,5 +1,6 @@
 import '@hydra-mesh/brand/theme.css'
 import './style.css'
+import {failureCode} from './diagnostics.ts'
 import { renderHead, heads } from '@hydra-mesh/brand'
 import { detectDevice } from '@hydra-mesh/device-profiler'
 import models from './models.json'
@@ -111,6 +112,7 @@ el('erase').onclick = async () => {
   }
 }
 const results: unknown[] = []
+let batchId=0
 el('export').onclick = () => {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(
@@ -153,6 +155,7 @@ function end(status: string) {
 el('settings').onsubmit = (e) => {
   e.preventDefault()
   if (worker || !estimate()) return
+  batchId++
   const config: Config = {
     model: model(),
     threads: num('threads'),
@@ -181,6 +184,8 @@ el('settings').onsubmit = (e) => {
   const finish = (message: string, status: 'FAIL' | 'PARTIAL') => {
     results.push({
       status,
+      batchId,
+      code:failureCode(message),
       sha: config.model.sha,
       threads: config.threads,
       gpu: config.gpu,
@@ -233,7 +238,7 @@ el('settings').onsubmit = (e) => {
     }
     if (!data.result) return
     const r = data.result
-    results.push({ ...r, budgetMiB: config.budget })
+    results.push({ ...r, batchId, budgetMiB: config.budget })
     el('export').disabled = false
     const speed = fmt(r.timings?.predicted_per_second, 1)
     show('speed', speed)

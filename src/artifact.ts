@@ -35,6 +35,8 @@ export const acquire: ArtifactProvider = async (
     await file.stream().pipeThrough(check).pipeTo(new WritableStream())
     return { file, source: 'local' }
   }
+  if(!navigator.storage?.getDirectory||typeof FileSystemFileHandle==='undefined'||!FileSystemFileHandle.prototype.createWritable)
+    throw Error('OPFS writing unavailable. Use the local GGUF option.')
   const root = await navigator.storage.getDirectory()
   const dir = await root.getDirectoryHandle('hydra-llm-v1', { create: true })
   const handle = await dir.getFileHandle(model.sha, { create: true })

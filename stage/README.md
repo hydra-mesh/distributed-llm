@@ -111,3 +111,7 @@ Default `REPEAT=3` alternates forward and reverse order across rounds. No discar
 | paced | 130.04 | 8.58 | 123.06 | 48.57 | 7.00 |
 
 The unpaced transfer roughly halved median generation throughput relative to inference alone. Even on this host the transfer consumes CPU for copying, hashing and WebRTC. The experiment cannot isolate those costs. Fixed sleeps reduced file throughput and failed to reliably protect latency. Noise is large. One **control-only** trial had p95 196 ms. The apparent difference between idle and split is inconclusive. Keep model downloads outside live generation when possible, monitor both control and activation delays during overlap, and repeat on physical LAN before choosing a pacing policy.
+
+### Controlled network follow-up
+
+With the peer-network harness preference disabling Firefox host address obfuscation, [the same Firefox build completed the full test](evidence/firefox-numeric.json) including 3→1 recovery. Use `NUMERIC_ICE=1 REPEAT=1 ENGINE=firefox node tests/rooms.mjs` after building. macOS Intel Chromium needed a similar test flag after two discovery timeouts. Neither option is applied to visitors. Avoid disclosing raw addresses. [Live Pages Chromium](../tests/results/pages-room.json) used ordinary host candidates with a local WS relay on the test computer. This verifies the deployed client and same-host data path. Default public signalling across physical laptops remains unqualified.

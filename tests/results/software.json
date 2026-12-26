@@ -1,0 +1,76 @@
+{
+  "runtime": "wllama 4.1.0",
+  "jspi": true,
+  "isolated": true,
+  "wasm": {
+    "available": true,
+    "simd": true,
+    "threads": true
+  },
+  "gpu": {
+    "acceleration": "software",
+    "fallback": true,
+    "shaderF16": false,
+    "timestampQuery": true,
+    "maxBufferBytes": 1073741824,
+    "maxStorageBindingBytes": 1073741824
+  },
+  "results": [
+    {
+      "status": "FAIL",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "threads": 2,
+      "gpu": 0,
+      "ctx": 2048,
+      "budgetMiB": 3072,
+      "completed": 0,
+      "cancelled": false
+    },
+    {
+      "status": "FAIL",
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "threads": 2,
+      "gpu": 0,
+      "ctx": 2048,
+      "budgetMiB": 3072,
+      "completed": 0,
+      "cancelled": false
+    },
+    {
+      "trial": 1,
+      "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "quant": "Q4_K_M",
+      "bytes": 491400032,
+      "ctx": 2048,
+      "threads": 2,
+      "actualThreads": 2,
+      "gpu": 8,
+      "backend": "GPU offload unverified",
+      "buffers": [
+        "CPU model buffer size =   462.96 MiB",
+        "CPU  output buffer size =     0.58 MiB",
+        "CPU KV buffer size =    24.00 MiB",
+        "CPU compute buffer size =     9.82 MiB"
+      ],
+      "source": "local",
+      "readMs": 3507.6999999999534,
+      "initMs": 2627.844999999972,
+      "firstMs": 1837.405000000028,
+      "totalMs": 3784.554999999935,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 72,
+        "prompt_ms": 1779.33,
+        "prompt_per_token_ms": 24.712916666666665,
+        "prompt_per_second": 40.46466928562999,
+        "predicted_n": 40,
+        "predicted_ms": 1988.96,
+        "predicted_per_token_ms": 50.99897435897436,
+        "predicted_per_second": 19.608237470839033
+      },
+      "status": "PARTIAL",
+      "budgetMiB": 3072
+    }
+  ]
+}
