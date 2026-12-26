@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { preview } from 'vite'
 
 const server = process.env.URL
@@ -10,6 +11,7 @@ const server = process.env.URL
 const browser = await chromium.launch()
 const p = await browser.newPage()
 const weights = []
+const releases = []
 p.on('request', (request) => {
   if (/huggingface|\.gguf/.test(request.url())) weights.push(request.url())
 })
@@ -29,7 +31,19 @@ try {
     await p.click('#start')
     await p.waitForSelector('#stop:disabled', { timeout: 300000 })
     assert.match(await p.textContent('#status'), /Finished/)
-    assert.equal(await p.workers().length, 0)
+    // Playwright receives target detach notifications after Worker.terminate() returns.
+    const start = performance.now()
+    const observed = p.workers().length
+    while (p.workers().length && performance.now() - start < 5000)
+      await sleep(50)
+    const remaining = p.workers().length
+    releases.push({
+      suite,
+      observed,
+      remaining,
+      observedAfterMs: performance.now() - start,
+    })
+    assert.equal(remaining, 0, JSON.stringify(releases))
     assert.match(await p.textContent('#usage'), /tokens/)
   }
   await p.click('#erase')
@@ -49,7 +63,12 @@ try {
   assert(results[4].audio.frames > 0)
   assert.deepEqual(weights, [])
   console.log(
-    JSON.stringify({ status: 'PASS', chromium: browser.version(), report }),
+    JSON.stringify({
+      status: 'PASS',
+      chromium: browser.version(),
+      releases,
+      report,
+    }),
   )
 } finally {
   await browser.close()
