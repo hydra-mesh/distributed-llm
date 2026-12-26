@@ -1,52 +1,264 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Layer split · Hydra Mesh</title>
-<style>
-*{box-sizing:border-box}
-body{max-width:54rem;margin:auto;padding:clamp(16px,4vw,48px)}
-a,output,strong{color:var(--hydra-active)}
-h1{margin:.5em 0 0}
-section{margin-top:20px;padding:clamp(15px,3vw,26px);background:var(--hydra-surface);border-radius:20px}
-label{display:grid;gap:6px;flex:auto;min-width:0}
-input,select{width:100%;border-radius:10px;border:1px solid #716a63;background:var(--hydra-background);color:inherit;font:inherit;padding:10px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
-p{margin:.6em 0}small{color:var(--hydra-ink-secondary)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere}
-button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
-#story{min-height:3em;font-size:1.2rem}
-</style></head>
-<body class="hydra">
-<a href="../">← Hydra Mesh</a>
-<h1 class="hydra-title">One story, five layers</h1>
-<p>Split a tiny language model across up to three browsers. Each participant runs its own layers on the CPU and keeps their attention state in memory.</p>
-<small>Experimental · Stories260K · FP32 · up to 1.05 MB per browser · fixed public story, no session input</small>
-<div class="row"><label>Local weight + KV limit per run (KiB)<input type="number" min="0" value="2048" id="budget"></label></div>
-<small>Excludes browser, temporary buffers and tokenizer. Try 800 KiB with three browsers.</small>
-<section>
-<strong>01 &nbsp; Connect browsers (optional)</strong>
-<p>Share the private invitation with trusted helpers. Enter it on every device. Joining allows the coordinator to load layers and run this benchmark.</p>
-<label>Invitation<input type="password" id="invite" autocomplete="off" placeholder="Generate or paste a shared secret"></label>
-<div class="row"><button id="copy" class="hydra-button">Create &amp; copy</button>
-<button id="join" class="hydra-button">Join room</button><button id="leave" class="hydra-button" disabled>Leave</button></div>
-<details><summary>Signalling settings</summary>
-<label>Optional WebSocket relay<input id="relay" placeholder="wss://…"></label>
-<label><span><input type="checkbox" id="host" style="width:auto"> Host candidates only (disable STUN)</span></label></details>
-<small>Default public signalling and STUN can expose connection metadata. Only use synthetic data.</small>
-<p><output id="peers">Offline</output></p>
-</section>
-<section>
-<strong>02 &nbsp; Generate on the coordinator</strong>
-<div class="row"><label>Placement<select id="mode">
-<option value="1">One local worker</option><option value="2">Two local workers</option>
-<option value="room">All room participants</option></select></label>
-<label>Tokens<input type="number" id="count" min="1" max="512" value="64"></label></div>
-<div class="row"><button class="hydra-button" id="run">Generate</button>
-<button class="hydra-button" id="stop" disabled>Cancel</button>
-<button class="hydra-button" id="export" disabled>Export JSON</button></div>
-<p role="status" id="status">Ready</p>
-<p class="hydra-notes" id="story"></p>
-<details><summary>Measurements</summary><pre id="result"></pre></details>
-</section>
-<p><small>Bytes cover completed activation requests and replies. A lost helper triggers local replay. Recovery requires enough memory for every layer.</small></p>
-<script type="module" src="./app.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer split · Hydra Mesh</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        overflow-wrap: anywhere;
+        max-width: 54rem;
+        margin: auto;
+        padding: clamp(16px, 4vw, 48px);
+      }
+      a,
+      output,
+      strong {
+        color: var(--hydra-active);
+      }
+      h1 {
+        margin: 0.5em 0 0;
+      }
+      section {
+        margin-top: 20px;
+        padding: clamp(15px, 3vw, 26px);
+        background: var(--hydra-surface);
+        border-radius: 20px;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        flex: auto;
+        min-width: 0;
+      }
+      input,
+      select {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #928676;
+        background: var(--hydra-background);
+        color: inherit;
+        font: inherit;
+        padding: 10px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        margin: 12px 0;
+      }
+      p {
+        margin: 0.6em 0;
+      }
+      small {
+        color: var(--hydra-ink-secondary);
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      #story {
+        min-height: 3em;
+        font-size: 1.2rem;
+      }
+
+      #layers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      #layers article {
+        min-width: min(100%, 160px);
+        padding: 12px;
+        background: var(--hydra-background);
+        border-radius: var(--hydra-radius-control);
+      }
+      #layers small {
+        display: block;
+      }
+      #layers div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin: 10px 0;
+      }
+      #layers span {
+        flex: 1;
+        min-width: 2.2em;
+        background: var(--hydra-active);
+        color: var(--hydra-background);
+        font-weight: bold;
+        text-align: center;
+        border-radius: 4px;
+      }
+      #layers article:nth-child(2) span {
+        background: var(--hydra-ink);
+      }
+      #layers article:nth-child(3) span {
+        background: var(--hydra-ink-secondary);
+      }
+      h2 {
+        font-size: 1.1rem;
+      }
+    </style>
+  </head>
+  <body class="hydra">
+    <nav><a href="../">← Hydra Mesh</a></nav>
+    <main>
+      <h1 class="hydra-title">Layer split</h1>
+      <p>
+        Split a language model across up to three browsers. Each participant
+        runs its own layers on the CPU and keeps their attention state in
+        memory.
+      </p>
+      <label
+        >Benchmark model<select id="kind">
+          <option value="story">Stories260K · five layers</option>
+          <option value="qwen">Qwen2.5 0.5B · 24 layers</option>
+        </select></label
+      >
+      <div id="storySettings">
+        <small
+          >Experimental · Stories260K · FP32 · up to 1.05 MB per browser · fixed
+          public story, no session input</small
+        >
+        <div class="row">
+          <label
+            >Local weight + KV limit per run (KiB)<input
+              type="number"
+              min="0"
+              value="2048"
+              id="budget"
+          /></label>
+        </div>
+        <small
+          >Excludes browser, temporary buffers and tokenizer. Try 800 KiB with
+          three browsers.</small
+        >
+      </div>
+      <div id="qwenSettings" hidden>
+        <p>
+          Experimental CPU · Select the <a id="url">exact Q4_K_M file</a> (469
+          MiB) on each browser. Only assigned weight ranges are read. The fixed
+          English counting task returns up to 16 token IDs.
+        </p>
+        <div class="row">
+          <label
+            >Local GGUF<input id="qwenFile" type="file" accept=".gguf" /></label
+          ><label
+            >WASM + KV budget (MiB)<input
+              id="qwenBudget"
+              type="number"
+              value="640"
+              min="1"
+          /></label>
+        </div>
+        <small
+          >Leave extra memory for browser, staging and token processing. To
+          change roles or budgets, leave the room first.</small
+        >
+        <p>
+          <label
+            ><span
+              ><input type="checkbox" id="allow" style="width: auto" /> Allow a
+              trusted coordinator to run Qwen layers here when I join as a
+              helper.</span
+            ></label
+          >
+        </p>
+      </div>
+      <section>
+        <h2>01 &nbsp; Connect browsers</h2>
+        <p id="preset"></p>
+        <p>
+          Share the private invitation with trusted helpers. Enter it on every
+          device. Joining allows the coordinator to load layers and run this
+          benchmark.
+        </p>
+        <label
+          >Invitation<input
+            type="password"
+            id="invite"
+            autocomplete="off"
+            placeholder="Generate or paste a shared secret"
+        /></label>
+        <div class="row">
+          <button id="copy" class="hydra-button">Create &amp; copy</button>
+          <button id="join" class="hydra-button">Join room</button
+          ><button id="leave" class="hydra-button" disabled>Leave</button>
+        </div>
+        <details>
+          <summary>Signalling settings</summary>
+          <label
+            >Optional WebSocket relay<input id="relay" placeholder="wss://…"
+          /></label>
+          <label
+            ><span
+              ><input type="checkbox" id="host" style="width: auto" /> Host
+              candidates only (disable STUN)</span
+            ></label
+          >
+        </details>
+        <small
+          >Default public signalling and STUN can expose connection metadata.
+          Only use synthetic data.</small
+        >
+        <p><output id="peers">Offline</output></p>
+      </section>
+      <section>
+        <h2>02 &nbsp; Generate on the coordinator</h2>
+        <div class="row">
+          <label
+            >Placement<select id="mode">
+              <option value="1">One local worker</option>
+              <option value="2">Two local workers</option>
+              <option value="room">All room participants</option>
+            </select></label
+          >
+          <label id="countLabel"
+            >Tokens<input type="number" id="count" min="1" max="512" value="64"
+          /></label>
+        </div>
+        <div class="row">
+          <button class="hydra-button" id="run">Generate</button>
+          <button class="hydra-button" id="stop" disabled>Cancel</button>
+          <button class="hydra-button" id="export" disabled>Export JSON</button>
+        </div>
+        <p role="status" id="status">Ready</p>
+        <p class="hydra-notes" id="story"></p>
+        <div id="distribution" hidden>
+          <h2>Measured layer placement</h2>
+          <p id="traffic"></p>
+          <div id="layers"></div>
+          <p><small id="shared"></small></p>
+        </div>
+        <details>
+          <summary>Measurements</summary>
+          <pre id="result"></pre>
+        </details>
+      </section>
+      <p>
+        <small
+          >Bytes cover completed activation requests and replies. Stories can
+          replay on this device after loss if all layers fit. In Qwen mode,
+          reconnect helpers and start a fresh run after loss.</small
+        >
+      </p>
+    </main>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

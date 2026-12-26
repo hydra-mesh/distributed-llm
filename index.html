@@ -11,46 +11,56 @@
   </head>
   <body class="hydra">
     <header>
-      <div id="head"></div>
-      <div><strong>Hydra Mesh</strong><small>Research tools</small></div>
-      <a href="https://github.com/hydra-mesh/distributed-llm"
-        >Research log ↗</a
-      >
+      <div id="head" aria-hidden="true"></div>
+      <strong>Hydra Mesh</strong>
+      <nav aria-label="Benchmarks">
+        <a href="./stage/">Distributed rooms</a>
+        <a href="https://github.com/hydra-mesh/distributed-llm">GitHub ↗</a>
+      </nav>
     </header>
     <main>
       <h1>Inference bench</h1>
       <p>
-        Time a Dutch session note on this device or
-        <a href="./stage/">split a small story model across browsers →</a>
+        Time a Dutch session note on this device or split a model across
+        browsers.
       </p>
-      <div id="device">Checking this browser…</div>
+      <div id="device" role="status">Checking this browser…</div>
       <div class="grid">
         <section>
-          <h2>Local run</h2>
+          <div class="row">
+            <h2>Local run</h2>
+            <button id="probe" disabled>Check device</button>
+          </div>
           <form id="settings">
             <label class="wide"
-              >Model<select id="model">
+              >Test suite
+              <select id="suite">
+                <option value="local">Single device</option>
+                <option value="compare">Compare CPU and WebGPU</option>
+                <option value="cache">Cached loading</option>
+                <option value="context">Long prompt</option>
+                <option value="recovery">Cancel and replay</option>
+                <option value="concurrent">Concurrent audio simulation</option>
+              </select>
+            </label>
+            <small class="wide" id="hint"></small>
+            <label class="wide"
+              >Model
+              <select id="model">
                 <option>Qwen2.5-0.5B-Instruct</option>
                 <option>Qwen3.5-4B</option>
-              </select></label
-            >
+              </select>
+            </label>
             <label>Quantization<select id="quant"></select></label>
-            <label
-              >Context tokens<select id="ctx">
-                <option>2048</option>
-                <option>8192</option>
-                <option>16384</option>
-                <option>32768</option>
-              </select></label
-            >
+            <label>Context tokens<select id="ctx"></select></label>
             <label
               >Backend<select id="backend">
                 <option value="-1">Automatic</option>
                 <option value="0">CPU only</option>
                 <option value="8">GPU · 8 layers</option>
                 <option value="99">GPU · full</option>
-              </select></label
-            >
+              </select>
+            </label>
             <label
               >CPU threads<input
                 type="number"
@@ -81,8 +91,9 @@
             <details class="wide">
               <summary>Model source &amp; cache</summary>
               <p>
-                Use the <a id="url">exact GGUF</a> locally or leave blank for
-                Hugging Face. Downloads are saved in this browser.
+                Use the <a id="url">exact GGUF</a> temporarily or import it for
+                future runs. With no file selected, Start uses the cache or
+                downloads from Hugging Face.
               </p>
               <input
                 aria-label="Local GGUF"
@@ -90,13 +101,19 @@
                 type="file"
                 accept=".gguf"
               />
-              <label
-                ><input id="cold" type="checkbox" /> Force fresh download</label
-              >
-              <button type="button" id="erase">Clear model cache</button>
+              <div class="row">
+                <button type="button" id="importModel" disabled>
+                  Import file
+                </button>
+                <button type="button" id="clear" disabled>Detach file</button>
+                <button type="button" id="erase" disabled>
+                  Remove cached model
+                </button>
+              </div>
             </details>
+            <small class="wide" id="cache" role="status"></small>
             <small class="wide" id="estimate"></small>
-            <button class="wide primary" id="start" disabled>
+            <button class="wide hydra-button" id="start" disabled>
               Start benchmark
             </button>
           </form>
@@ -111,7 +128,7 @@
             <progress
               value="0"
               max="100"
-              aria-label="Artifact verification"
+              aria-label="Model verification"
             ></progress>
             <div class="stats">
               <div>
@@ -124,6 +141,9 @@
                 <strong id="total">—</strong><small>Response · s</small>
               </div>
             </div>
+            <small id="usage"
+              >Context and runtime buffers appear after a run.</small
+            >
           </section>
           <section class="paper">
             <h2>Session note</h2>
@@ -132,27 +152,51 @@
               the silver key and the gate staying closed.
             </p>
           </section>
-          <small
-            >Only model assets are cached by this tool. The text stays in
-            memory. JSON includes settings, capabilities and timings. GPU
-            offload is experimental and may use software.</small
-          >
+          <section>
+            <h2>Distributed rooms</h2>
+            <p>
+              Split Stories260K or Qwen2.5 0.5B across CPU workers with WebRTC.
+              For Qwen, choose a local Q4 file on each device.
+            </p>
+            <div class="row rooms">
+              <a href="./stage/?participants=2">Two browsers →</a>
+              <a href="./stage/?participants=3">Three browsers →</a>
+            </div>
+          </section>
         </div>
       </div>
       <section>
         <div class="row">
           <h2>Compare runs</h2>
-          <button id="export" disabled>Save JSON ↓</button>
+          <div class="row">
+            <button id="import">Import JSON ↑</button>
+            <input
+              id="report"
+              type="file"
+              aria-label="Benchmark report"
+              accept=".json"
+              hidden
+            />
+            <button id="export" disabled>Save JSON ↓</button>
+          </div>
         </div>
-        <div class="scroll">
+        <p id="summary">Run two configurations or import benchmark reports.</p>
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Results by configuration"
+        >
           <table>
             <thead>
               <tr>
+                <th>Run</th>
                 <th>Model</th>
                 <th>Backend</th>
                 <th>Threads</th>
                 <th>Context</th>
                 <th>Source</th>
+                <th>Read s</th>
                 <th>Init s</th>
                 <th>First ms</th>
                 <th>tok/s</th>
@@ -162,7 +206,38 @@
             <tbody></tbody>
           </table>
         </div>
-        <p id="summary">Run two configurations to compare them here.</p>
+        <div id="importedStages" hidden>
+          <h2>Room reports</h2>
+          <p>Room throughput includes loading and prompt processing.</p>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Imported room measurements"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Browsers</th>
+                  <th>Tokens</th>
+                  <th>First ms</th>
+                  <th>tok/s</th>
+                  <th>Round trips</th>
+                  <th>Bytes</th>
+                  <th>Replay</th>
+                </tr>
+              </thead>
+              <tbody id="stageRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <p id="reportStatus" role="status"></p>
+        <small
+          >Only model assets persist here. Exports include local settings and
+          measurements. Session text and imported rows stay in memory. GPU
+          buffers can belong to a software adapter.</small
+        >
       </section>
     </main>
     <script type="module" src="./src/main.ts"></script>

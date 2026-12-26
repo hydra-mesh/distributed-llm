@@ -35,9 +35,6 @@ header strong,
 h2 {
   font-size: 29px;
 }
-header a {
-  margin-left: auto;
-}
 h1 {
   font-size: clamp(43px, 6vw, 64px);
   margin: 28px 0 0;
@@ -93,7 +90,7 @@ select,
 button {
   background: var(--hydra-background);
   color: inherit;
-  border: 1px solid #ddcfb966;
+  border: 1px solid #928676;
   font: inherit;
   border-radius: 10px;
   padding: 9px;
@@ -114,16 +111,6 @@ a:hover {
   color: white;
   border-color: currentColor;
 }
-.primary {
-  background: var(--hydra-active);
-  color: var(--hydra-on-control);
-  font-weight: bold;
-  padding: 12px;
-}
-.primary:hover {
-  color: black;
-  background: #c1d9ab;
-}
 :disabled {
   opacity: 0.55;
   cursor: default;
@@ -136,9 +123,6 @@ progress {
   width: 100%;
   height: 8px;
   accent-color: var(--hydra-active);
-}
-.stats {
-  margin-top: 18px;
 }
 .stats strong {
   font-size: 38px;
@@ -173,7 +157,55 @@ td {
   form {
     grid-template-columns: minmax(0, 1fr);
   }
-  header a {
-    margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+header nav {
+  display: flex;
+  gap: var(--hydra-space-m);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+#device {
+  font-weight: 700;
+}
+#hint:empty {
+  display: none;
+}
+#usage,
+.stats {
+  margin-top: 16px;
+}
+.stats {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ddcfb934;
+  font-variant-numeric: tabular-nums;
+}
+#cache {
+  color: var(--hydra-active);
+}
+body {
+  overflow-wrap: anywhere;
+}
+details .row,
+.rooms {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.rooms a {
+  text-decoration: none;
+  border: 1px solid currentColor;
+  border-radius: var(--hydra-radius-control);
+  padding: 8px 14px;
+}
+section {
+  border: 1px solid #ddcfb91a;
+}
+@media (max-width: 600px) {
+  header nav {
+    width: 100%;
+    margin-left: 0;
   }
 }
