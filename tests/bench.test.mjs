@@ -30,6 +30,8 @@ test('bounded report import preserves measurements, drops text, ignores unmeasur
   assert.deepEqual(rows[0], cells(results[10], 'Import'))
   assert(!JSON.stringify(rows).includes('private'))
   assert.throws(() => parse(Array(10001).fill(null)))
+  for (const timings of ['unsafe', 42, false, []])
+    assert.throws(() => parse([{ ...row, timings }]))
 })
 
 test('reproducible report mutations reject malformed measurements before rendering', () => {

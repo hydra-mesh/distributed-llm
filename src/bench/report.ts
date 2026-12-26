@@ -114,6 +114,8 @@ export function importedRows(text: string) {
     .map((t) => {
       if (
         ![t.model, t.quant, t.suite].every(label) ||
+        typeof t.timings !== 'object' ||
+        Array.isArray(t.timings) ||
         !['OPFS', 'local', 'network'].includes(t.source) ||
         !['cpu', 'webgpu'].includes(t.backend) ||
         !['PASS', 'FAIL'].includes(t.status) ||

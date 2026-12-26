@@ -278,7 +278,7 @@ async function task(
     status(result)
   } catch (error) {
     const message = signal.aborted
-      ? 'Cancelled · resources released'
+      ? 'Cancelled · operation ended'
       : 'Failed · ' + String(error)
     status(message)
     if (batch) {
@@ -378,7 +378,7 @@ el('settings').onsubmit = (event) => {
     return (
       'Finished in ' +
       fmt((performance.now() - start) / 1000, 1) +
-      ' s · resources released'
+      ' s · session closed'
     )
   }, batch)
 }

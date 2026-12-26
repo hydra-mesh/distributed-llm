@@ -1,13 +1,13 @@
 # Contiguous layers in browser workers
 
-[Open the diagnostic](https://hydra-mesh.github.io/distributed-llm/stage/). This runs a real five-layer decoder with grouped-query attention and a tied embedding and output projection. Use it to test distribution and replay. It cannot evaluate Dutch note quality or predict large-model throughput.
+[Open the diagnostic](https://hydra-mesh.github.io/distributed-llm/stage/). For the 24-layer Qwen benchmark follow the [Qwen room instructions](../src/bench/README.md#rooms). This page describes the default Stories260K benchmark. It runs a real five-layer decoder with grouped-query attention and a tied embedding and output projection. Use it to test distribution and replay. It cannot evaluate Dutch note quality or predict large-model throughput.
 
 ## Run on laptops
 
 1. On a coordinator choose **One local worker**, run 64 tokens and export JSON. Check the first sentence ends with “named Lily.” Repeat with **Two local workers**.
 2. On two or three laptops open the page. Select **Create & copy** on one and share that invitation privately with the others. Click **Join room** on each. Default Trystero signalling uses public relays. Connection metadata can leave the LAN. For controlled testing supply a common WSS relay under **Signalling settings** and check **Host candidates only** on every laptop.
 3. Wait until the coordinator lists all helpers. On this browser alone select **All room participants** and generate. The first caller owns each helper until disconnect. Only invite trusted users. Joining permits the coordinator to request inference with synthetic activations. Do not mix rooms with other applications.
-4. Compare exported token IDs against the local run. Check the ownership groups and per-stage position counters in **Measurements**. Each block ID from zero to four should occur once. Browser order is coordinator first, then connected peers sorted by peer ID. The helper screen shows its layer range. Export omits invitation, peer IDs and relay address.
+4. Compare token IDs in **Measurements** against the local run. Check the ownership groups and per-stage position counters in **Measurements**. Each block ID from zero to four should occur once. Browser order is coordinator first, then connected peers sorted by peer ID. The helper screen shows its layer range. Export omits generated text, token IDs, invitation, peer IDs and relay address.
 5. For a capacity test set 800 KiB on all three devices. Single-device placement should fail before fetching weights. A three-way split fits. For recovery restore 2048 KiB, start 512 tokens, and close a helper browser during generation. The coordinator should finish with replay metrics. Click **Leave** when done. Record device models, OS, browser versions, connectivity and simultaneous workloads separately.
 
 No external inference endpoint is involved. Only model and application assets may use HTTP caching. Worker termination releases references to KV and weights. GC timing and total memory retained by the browser remain unmeasured.
