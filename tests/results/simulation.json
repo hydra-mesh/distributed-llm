@@ -1,0 +1,339 @@
+{
+  "kind": "SIMULATION",
+  "status": "PASS",
+  "notes": "Illustrative speeds and memory budgets. Cursor counts accepted test events, not generated model tokens.",
+  "rows": [
+    {
+      "name": "start",
+      "tokens": 2048,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 192,
+        "stages": [
+          {
+            "id": "fast",
+            "start": 0,
+            "end": 32,
+            "bytes": 3688630272
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 1,
+        "next": 1,
+        "state": "running"
+      }
+    },
+    {
+      "name": "growth",
+      "tokens": 65536,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 264,
+        "stages": [
+          {
+            "id": "fast",
+            "start": 0,
+            "end": 24,
+            "bytes": 4654843392
+          },
+          {
+            "id": "slow",
+            "start": 24,
+            "end": 32,
+            "bytes": 2474504704
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 2,
+        "next": 2,
+        "state": "running"
+      }
+    },
+    {
+      "name": "new peer",
+      "tokens": 65536,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "new",
+          "budget": 4294967296,
+          "msPerLayer": 9,
+          "boundaryMs": 6,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 222,
+        "stages": [
+          {
+            "id": "fast",
+            "start": 0,
+            "end": 24,
+            "bytes": 4654843392
+          },
+          {
+            "id": "new",
+            "start": 24,
+            "end": 32,
+            "bytes": 2474504704
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 3,
+        "next": 3,
+        "state": "running"
+      }
+    },
+    {
+      "name": "memory pressure",
+      "tokens": 131072,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "new",
+          "budget": 4294967296,
+          "msPerLayer": 9,
+          "boundaryMs": 6,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 256,
+        "stages": [
+          {
+            "id": "fast",
+            "start": 0,
+            "end": 17,
+            "bytes": 4709289728
+          },
+          {
+            "id": "new",
+            "start": 17,
+            "end": 31,
+            "bytes": 3964109056
+          },
+          {
+            "id": "slow",
+            "start": 31,
+            "end": 32,
+            "bytes": 1963776000
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 4,
+        "next": 4,
+        "state": "running"
+      }
+    },
+    {
+      "name": "owner asleep",
+      "tokens": 131072,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": null,
+      "cursor": {
+        "epoch": 4,
+        "next": 4,
+        "state": "paused"
+      }
+    },
+    {
+      "name": "return and re-admit",
+      "tokens": 131072,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 4718592000,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "new",
+          "budget": 4294967296,
+          "msPerLayer": 9,
+          "boundaryMs": 6,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 256,
+        "stages": [
+          {
+            "id": "fast",
+            "start": 0,
+            "end": 17,
+            "bytes": 4709289728
+          },
+          {
+            "id": "new",
+            "start": 17,
+            "end": 31,
+            "bytes": 3964109056
+          },
+          {
+            "id": "slow",
+            "start": 31,
+            "end": 32,
+            "bytes": 1963776000
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 5,
+        "next": 5,
+        "state": "running"
+      }
+    },
+    {
+      "name": "budget reduction",
+      "tokens": 131072,
+      "devices": [
+        {
+          "id": "fast",
+          "budget": 1153433600,
+          "msPerLayer": 6,
+          "boundaryMs": 3,
+          "reserve": 1360343040
+        },
+        {
+          "id": "new",
+          "budget": 4294967296,
+          "msPerLayer": 9,
+          "boundaryMs": 6,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": null,
+      "cursor": {
+        "epoch": 5,
+        "next": 5,
+        "state": "paused"
+      }
+    },
+    {
+      "name": "smaller window after reset",
+      "tokens": 2048,
+      "devices": [
+        {
+          "id": "new",
+          "budget": 4294967296,
+          "msPerLayer": 9,
+          "boundaryMs": 6,
+          "reserve": 1360343040
+        },
+        {
+          "id": "slow",
+          "budget": 3565158400,
+          "msPerLayer": 14,
+          "boundaryMs": 8,
+          "reserve": 1360343040
+        }
+      ],
+      "placement": {
+        "ms": 288,
+        "stages": [
+          {
+            "id": "new",
+            "start": 0,
+            "end": 32,
+            "bytes": 3688630272
+          }
+        ]
+      },
+      "cursor": {
+        "epoch": 6,
+        "next": 6,
+        "state": "running"
+      }
+    }
+  ]
+}
