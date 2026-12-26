@@ -1,0 +1,32 @@
+{
+  "wllama": [
+    12,
+    0,
+    0
+  ],
+  "llmlet": [
+    8,
+    0,
+    1
+  ],
+  "matchingMajor": false,
+  "passed": [
+    "planSplit: table of edge cases",
+    "planSplit: does not mutate the caps it is given",
+    "planSplit: properties over 3000 seeded random rooms",
+    "planForSpeed: table of edge cases",
+    "planForSpeed: properties over 3000 seeded random rooms",
+    "planForSpeed: when unmeasured, the host alone is used if it can hold every layer",
+    "planForSpeed: unmeasured phones go after computers; a measured phone keeps its speed",
+    "pickModelHost: table of edge cases",
+    "pickModelHost: every screen picks the same host whatever the list order",
+    "wire: packWire then unpackWire is exact for f16-representable values",
+    "wire: packWire rounds to nearest f16 within half an ulp",
+    "wire: the f16 range guard sits exactly at 65504",
+    "wire: NaN is not a range error: packF16 passes it through as an f16 NaN (callers check badF32 first)",
+    "wire: asU16 accepts every binary shape and copies unaligned views",
+    "wire: unpackWire decodes f16 from any binary shape",
+    "wire: asF32 and unpackWire without enc read f32 as typed array, buffer, view or base64",
+    "wire: base64 round trip across the 32 KB chunk boundary and for empty/odd inputs"
+  ]
+}

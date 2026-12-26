@@ -1,0 +1,828 @@
+{
+  "mode": "split",
+  "bytes": 491400032,
+  "browser": "161.0.8219.4",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "serverStats": {
+    "bytes": 257486,
+    "received": 138957218,
+    "receivedFrames": 1359,
+    "commands": {},
+    "dataFrames": 243,
+    "requests": 243,
+    "requestMs": 404.5000000000582,
+    "error": null
+  },
+  "buffers": [
+    [
+      "client",
+      "llama_prepare_model_devices: using device RPC0 (127.0.0.1:5002) (unknown id) - 4095 MiB free"
+    ],
+    [
+      "client",
+      "llama_prepare_model_devices: using device RPC1 (127.0.0.1:5001) (unknown id) - 4095 MiB free"
+    ],
+    [
+      "client",
+      "load_tensors: offloaded 25/25 layers to GPU"
+    ],
+    [
+      "client",
+      "load_tensors:          CPU model buffer size =    89.26 MiB"
+    ],
+    [
+      "client",
+      "load_tensors: RPC0[127.0.0.1:5001] model buffer size =   244.33 MiB"
+    ],
+    [
+      "client",
+      "load_tensors: RPC0[127.0.0.1:5002] model buffer size =   129.37 MiB"
+    ],
+    [
+      "client",
+      "llama_context:        CPU  output buffer size =     2.32 MiB"
+    ],
+    [
+      "client",
+      "llama_kv_cache: RPC0[127.0.0.1:5001] KV buffer size =     2.75 MiB"
+    ],
+    [
+      "client",
+      "llama_kv_cache: RPC0[127.0.0.1:5002] KV buffer size =     3.25 MiB"
+    ],
+    [
+      "client",
+      "sched_reserve: RPC0[127.0.0.1:5002] compute buffer size =    58.59 MiB"
+    ],
+    [
+      "client",
+      "sched_reserve: RPC0[127.0.0.1:5001] compute buffer size =    42.82 MiB"
+    ],
+    [
+      "client",
+      "sched_reserve:        CPU compute buffer size =    19.60 MiB"
+    ]
+  ],
+  "final": {
+    "bytes": 138957218,
+    "received": 257486,
+    "receivedFrames": 243,
+    "commands": {
+      "0": {
+        "count": 3,
+        "bytes": 63
+      },
+      "1": {
+        "count": 1,
+        "bytes": 13
+      },
+      "2": {
+        "count": 1,
+        "bytes": 13
+      },
+      "3": {
+        "count": 3,
+        "bytes": 51
+      },
+      "5": {
+        "count": 4,
+        "bytes": 72
+      },
+      "6": {
+        "count": 542,
+        "bytes": 136166468
+      },
+      "8": {
+        "count": 50,
+        "bytes": 16050
+      },
+      "10": {
+        "count": 3,
+        "bytes": 574623
+      },
+      "11": {
+        "count": 13,
+        "bytes": 169
+      },
+      "12": {
+        "count": 91,
+        "bytes": 27755
+      },
+      "13": {
+        "count": 43,
+        "bytes": 140567
+      },
+      "14": {
+        "count": 24,
+        "bytes": 792
+      },
+      "15": {
+        "count": 1,
+        "bytes": 9
+      },
+      "16": {
+        "count": 47,
+        "bytes": 987
+      },
+      "23": {
+        "count": 4,
+        "bytes": 1416236
+      },
+      "24": {
+        "count": 94,
+        "bytes": 613350
+      }
+    },
+    "dataFrames": 1359,
+    "requests": 1406,
+    "requestMs": 11377.990000000864,
+    "error": null
+  },
+  "config": {
+    "n_ctx": 512,
+    "n_threads": 2,
+    "n_gpu_layers": 0,
+    "rpc_workers": 2,
+    "seed": 42
+  },
+  "loadMs": 14066.009999999951,
+  "loaded": {
+    "bytes": 137800606,
+    "received": 19920,
+    "receivedFrames": 132,
+    "commands": {
+      "0": {
+        "count": 3,
+        "bytes": 63
+      },
+      "1": {
+        "count": 1,
+        "bytes": 13
+      },
+      "2": {
+        "count": 1,
+        "bytes": 13
+      },
+      "3": {
+        "count": 3,
+        "bytes": 51
+      },
+      "5": {
+        "count": 4,
+        "bytes": 72
+      },
+      "6": {
+        "count": 254,
+        "bytes": 135755228
+      },
+      "8": {
+        "count": 2,
+        "bytes": 642
+      },
+      "10": {
+        "count": 1,
+        "bytes": 191541
+      },
+      "11": {
+        "count": 13,
+        "bytes": 169
+      },
+      "12": {
+        "count": 91,
+        "bytes": 27755
+      },
+      "13": {
+        "count": 29,
+        "bytes": 94801
+      },
+      "14": {
+        "count": 24,
+        "bytes": 792
+      },
+      "15": {
+        "count": 1,
+        "bytes": 9
+      },
+      "16": {
+        "count": 1,
+        "bytes": 21
+      },
+      "23": {
+        "count": 4,
+        "bytes": 1416236
+      },
+      "24": {
+        "count": 48,
+        "bytes": 313200
+      }
+    },
+    "dataFrames": 1200,
+    "requests": 1247,
+    "requestMs": 10825.425000000163,
+    "error": null
+  },
+  "prompt": "<|im_start|>user\nCount from 1 to 10 in English.<|im_end|>\n<|im_start|>assistant\n",
+  "outputs": [
+    [
+      {
+        "ms": 815.789999999979,
+        "piece": "Here",
+        "bytes": 138618382,
+        "received": 92254,
+        "receivedFrames": 195,
+        "dataFrames": 1269,
+        "requests": 1316,
+        "requestMs": 10943.275000000198,
+        "error": null
+      },
+      {
+        "ms": 863.1349999999511,
+        "piece": " are",
+        "bytes": 138625748,
+        "received": 95846,
+        "receivedFrames": 196,
+        "dataFrames": 1271,
+        "requests": 1318,
+        "requestMs": 10950.99500000017,
+        "error": null
+      },
+      {
+        "ms": 918.7149999999674,
+        "piece": " the",
+        "bytes": 138633114,
+        "received": 99438,
+        "receivedFrames": 197,
+        "dataFrames": 1273,
+        "requests": 1320,
+        "requestMs": 10959.540000000154,
+        "error": null
+      },
+      {
+        "ms": 979.1749999999884,
+        "piece": " numbers",
+        "bytes": 138640480,
+        "received": 103030,
+        "receivedFrames": 198,
+        "dataFrames": 1275,
+        "requests": 1322,
+        "requestMs": 10964.260000000126,
+        "error": null
+      },
+      {
+        "ms": 1032.414999999979,
+        "piece": " from",
+        "bytes": 138647846,
+        "received": 106622,
+        "receivedFrames": 199,
+        "dataFrames": 1277,
+        "requests": 1324,
+        "requestMs": 10966.62000000017,
+        "error": null
+      },
+      {
+        "ms": 1092.6449999999604,
+        "piece": " ",
+        "bytes": 138655212,
+        "received": 110214,
+        "receivedFrames": 200,
+        "dataFrames": 1279,
+        "requests": 1326,
+        "requestMs": 10975.625000000233,
+        "error": null
+      },
+      {
+        "ms": 1141.9649999999674,
+        "piece": "1",
+        "bytes": 138662578,
+        "received": 113806,
+        "receivedFrames": 201,
+        "dataFrames": 1281,
+        "requests": 1328,
+        "requestMs": 10982.440000000235,
+        "error": null
+      },
+      {
+        "ms": 1214.9099999999744,
+        "piece": " to",
+        "bytes": 138669944,
+        "received": 117398,
+        "receivedFrames": 202,
+        "dataFrames": 1283,
+        "requests": 1330,
+        "requestMs": 10987.94500000024,
+        "error": null
+      },
+      {
+        "ms": 1294.9199999999837,
+        "piece": " ",
+        "bytes": 138677310,
+        "received": 120990,
+        "receivedFrames": 203,
+        "dataFrames": 1285,
+        "requests": 1332,
+        "requestMs": 10995.350000000268,
+        "error": null
+      },
+      {
+        "ms": 1382.5649999999441,
+        "piece": "1",
+        "bytes": 138684676,
+        "received": 124582,
+        "receivedFrames": 204,
+        "dataFrames": 1287,
+        "requests": 1334,
+        "requestMs": 11016.740000000224,
+        "error": null
+      },
+      {
+        "ms": 1430.5899999999674,
+        "piece": "0",
+        "bytes": 138692042,
+        "received": 128174,
+        "receivedFrames": 205,
+        "dataFrames": 1289,
+        "requests": 1336,
+        "requestMs": 11025.770000000251,
+        "error": null
+      },
+      {
+        "ms": 1491.3149999999441,
+        "piece": ":\n\n",
+        "bytes": 138699408,
+        "received": 131766,
+        "receivedFrames": 206,
+        "dataFrames": 1291,
+        "requests": 1338,
+        "requestMs": 11034.795000000217,
+        "error": null
+      },
+      {
+        "ms": 1536.844999999972,
+        "piece": "1",
+        "bytes": 138706774,
+        "received": 135358,
+        "receivedFrames": 207,
+        "dataFrames": 1293,
+        "requests": 1340,
+        "requestMs": 11038.920000000275,
+        "error": null
+      },
+      {
+        "ms": 1592.3499999999767,
+        "piece": "\n",
+        "bytes": 138714140,
+        "received": 138950,
+        "receivedFrames": 208,
+        "dataFrames": 1295,
+        "requests": 1342,
+        "requestMs": 11053.035000000265,
+        "error": null
+      },
+      {
+        "ms": 1643.7099999999627,
+        "piece": "2",
+        "bytes": 138721506,
+        "received": 142542,
+        "receivedFrames": 209,
+        "dataFrames": 1297,
+        "requests": 1344,
+        "requestMs": 11055.230000000214,
+        "error": null
+      },
+      {
+        "ms": 1644.259999999951,
+        "piece": "\n",
+        "bytes": 138721506,
+        "received": 142542,
+        "receivedFrames": 209,
+        "dataFrames": 1297,
+        "requests": 1344,
+        "requestMs": 11055.230000000214,
+        "error": null
+      },
+      {
+        "ms": 1645.5499999999884,
+        "piece": "",
+        "bytes": 138721506,
+        "received": 142542,
+        "receivedFrames": 209,
+        "dataFrames": 1297,
+        "requests": 1344,
+        "requestMs": 11055.230000000214,
+        "error": null,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 19,
+          "prompt_ms": 704.709,
+          "prompt_per_token_ms": 37.08994736842105,
+          "prompt_per_second": 26.961483392435742,
+          "predicted_n": 16,
+          "predicted_ms": 926.965,
+          "predicted_per_token_ms": 61.79766666666667,
+          "predicted_per_second": 16.18184073832345
+        }
+      }
+    ],
+    [
+      {
+        "ms": 379.55000000004657,
+        "piece": "Here",
+        "bytes": 138736238,
+        "received": 149726,
+        "receivedFrames": 211,
+        "dataFrames": 1301,
+        "requests": 1348,
+        "requestMs": 11142.500000000291,
+        "error": null
+      },
+      {
+        "ms": 475.89000000001397,
+        "piece": " are",
+        "bytes": 138743604,
+        "received": 153318,
+        "receivedFrames": 212,
+        "dataFrames": 1303,
+        "requests": 1350,
+        "requestMs": 11148.630000000237,
+        "error": null
+      },
+      {
+        "ms": 555.2900000000373,
+        "piece": " the",
+        "bytes": 138750970,
+        "received": 156910,
+        "receivedFrames": 213,
+        "dataFrames": 1305,
+        "requests": 1352,
+        "requestMs": 11161.555000000226,
+        "error": null
+      },
+      {
+        "ms": 648.2250000000349,
+        "piece": " numbers",
+        "bytes": 138758336,
+        "received": 160502,
+        "receivedFrames": 215,
+        "dataFrames": 1307,
+        "requests": 1354,
+        "requestMs": 11168.440000000235,
+        "error": null
+      },
+      {
+        "ms": 754.8150000000023,
+        "piece": " from",
+        "bytes": 138765702,
+        "received": 164094,
+        "receivedFrames": 216,
+        "dataFrames": 1309,
+        "requests": 1356,
+        "requestMs": 11177.08000000025,
+        "error": null
+      },
+      {
+        "ms": 838.4850000000442,
+        "piece": " ",
+        "bytes": 138773068,
+        "received": 167686,
+        "receivedFrames": 217,
+        "dataFrames": 1311,
+        "requests": 1358,
+        "requestMs": 11192.605000000272,
+        "error": null
+      },
+      {
+        "ms": 899.2900000000373,
+        "piece": "1",
+        "bytes": 138780434,
+        "received": 171278,
+        "receivedFrames": 218,
+        "dataFrames": 1313,
+        "requests": 1360,
+        "requestMs": 11200.640000000305,
+        "error": null
+      },
+      {
+        "ms": 954.0550000000512,
+        "piece": " to",
+        "bytes": 138787800,
+        "received": 174870,
+        "receivedFrames": 219,
+        "dataFrames": 1315,
+        "requests": 1362,
+        "requestMs": 11207.05000000028,
+        "error": null
+      },
+      {
+        "ms": 1020.7950000000419,
+        "piece": " ",
+        "bytes": 138795166,
+        "received": 178462,
+        "receivedFrames": 220,
+        "dataFrames": 1317,
+        "requests": 1364,
+        "requestMs": 11211.31000000023,
+        "error": null
+      },
+      {
+        "ms": 1105.445000000007,
+        "piece": "1",
+        "bytes": 138802532,
+        "received": 182054,
+        "receivedFrames": 221,
+        "dataFrames": 1318,
+        "requests": 1365,
+        "requestMs": 11217.65500000026,
+        "error": null
+      },
+      {
+        "ms": 1183.070000000007,
+        "piece": "0",
+        "bytes": 138809898,
+        "received": 185646,
+        "receivedFrames": 222,
+        "dataFrames": 1320,
+        "requests": 1367,
+        "requestMs": 11224.48000000033,
+        "error": null
+      },
+      {
+        "ms": 1249.4700000000303,
+        "piece": ":\n\n",
+        "bytes": 138817264,
+        "received": 189238,
+        "receivedFrames": 223,
+        "dataFrames": 1322,
+        "requests": 1369,
+        "requestMs": 11228.0100000003,
+        "error": null
+      },
+      {
+        "ms": 1329.155000000028,
+        "piece": "1",
+        "bytes": 138824630,
+        "received": 192830,
+        "receivedFrames": 224,
+        "dataFrames": 1324,
+        "requests": 1371,
+        "requestMs": 11233.580000000366,
+        "error": null
+      },
+      {
+        "ms": 1423.8850000000093,
+        "piece": "\n",
+        "bytes": 138831996,
+        "received": 196422,
+        "receivedFrames": 225,
+        "dataFrames": 1326,
+        "requests": 1373,
+        "requestMs": 11238.335000000428,
+        "error": null
+      },
+      {
+        "ms": 1495.015000000014,
+        "piece": "2",
+        "bytes": 138839362,
+        "received": 200014,
+        "receivedFrames": 226,
+        "dataFrames": 1328,
+        "requests": 1375,
+        "requestMs": 11248.750000000466,
+        "error": null
+      },
+      {
+        "ms": 1495.350000000035,
+        "piece": "\n",
+        "bytes": 138839362,
+        "received": 200014,
+        "receivedFrames": 226,
+        "dataFrames": 1328,
+        "requests": 1375,
+        "requestMs": 11248.750000000466,
+        "error": null
+      },
+      {
+        "ms": 1495.625,
+        "piece": "",
+        "bytes": 138839362,
+        "received": 200014,
+        "receivedFrames": 226,
+        "dataFrames": 1328,
+        "requests": 1375,
+        "requestMs": 11248.750000000466,
+        "error": null,
+        "timings": {
+          "cache_n": 18,
+          "prompt_n": 1,
+          "prompt_ms": 117.071,
+          "prompt_per_token_ms": 117.071,
+          "prompt_per_second": 8.541825046339401,
+          "predicted_n": 16,
+          "predicted_ms": 1376.535,
+          "predicted_per_token_ms": 91.769,
+          "predicted_per_second": 10.896925977181835
+        }
+      }
+    ],
+    [
+      {
+        "ms": 122.59500000003027,
+        "piece": "Here",
+        "bytes": 138854094,
+        "received": 207198,
+        "receivedFrames": 228,
+        "dataFrames": 1331,
+        "requests": 1378,
+        "requestMs": 11257.510000000417,
+        "error": null
+      },
+      {
+        "ms": 174.32500000001164,
+        "piece": " are",
+        "bytes": 138861460,
+        "received": 210790,
+        "receivedFrames": 229,
+        "dataFrames": 1333,
+        "requests": 1380,
+        "requestMs": 11266.125000000466,
+        "error": null
+      },
+      {
+        "ms": 246.97000000003027,
+        "piece": " the",
+        "bytes": 138868826,
+        "received": 214382,
+        "receivedFrames": 230,
+        "dataFrames": 1335,
+        "requests": 1382,
+        "requestMs": 11274.410000000498,
+        "error": null
+      },
+      {
+        "ms": 293.58500000002095,
+        "piece": " numbers",
+        "bytes": 138876192,
+        "received": 217974,
+        "receivedFrames": 231,
+        "dataFrames": 1337,
+        "requests": 1384,
+        "requestMs": 11277.665000000561,
+        "error": null
+      },
+      {
+        "ms": 348.61999999999534,
+        "piece": " from",
+        "bytes": 138883558,
+        "received": 221566,
+        "receivedFrames": 232,
+        "dataFrames": 1339,
+        "requests": 1386,
+        "requestMs": 11281.315000000643,
+        "error": null
+      },
+      {
+        "ms": 402.00500000000466,
+        "piece": " ",
+        "bytes": 138890924,
+        "received": 225158,
+        "receivedFrames": 233,
+        "dataFrames": 1341,
+        "requests": 1388,
+        "requestMs": 11284.795000000682,
+        "error": null
+      },
+      {
+        "ms": 463.4400000000023,
+        "piece": "1",
+        "bytes": 138898290,
+        "received": 228750,
+        "receivedFrames": 235,
+        "dataFrames": 1343,
+        "requests": 1390,
+        "requestMs": 11294.96000000072,
+        "error": null
+      },
+      {
+        "ms": 553.0750000000116,
+        "piece": " to",
+        "bytes": 138905656,
+        "received": 232342,
+        "receivedFrames": 236,
+        "dataFrames": 1345,
+        "requests": 1392,
+        "requestMs": 11302.010000000766,
+        "error": null
+      },
+      {
+        "ms": 720.640000000014,
+        "piece": " ",
+        "bytes": 138913022,
+        "received": 235934,
+        "receivedFrames": 237,
+        "dataFrames": 1347,
+        "requests": 1394,
+        "requestMs": 11310.985000000801,
+        "error": null
+      },
+      {
+        "ms": 866.0050000000047,
+        "piece": "1",
+        "bytes": 138920388,
+        "received": 239526,
+        "receivedFrames": 238,
+        "dataFrames": 1349,
+        "requests": 1396,
+        "requestMs": 11342.540000000794,
+        "error": null
+      },
+      {
+        "ms": 953.7550000000047,
+        "piece": "0",
+        "bytes": 138927754,
+        "received": 243118,
+        "receivedFrames": 239,
+        "dataFrames": 1351,
+        "requests": 1398,
+        "requestMs": 11352.480000000854,
+        "error": null
+      },
+      {
+        "ms": 1014.3699999999953,
+        "piece": ":\n\n",
+        "bytes": 138935120,
+        "received": 246710,
+        "receivedFrames": 240,
+        "dataFrames": 1353,
+        "requests": 1400,
+        "requestMs": 11357.31000000087,
+        "error": null
+      },
+      {
+        "ms": 1072.6199999999953,
+        "piece": "1",
+        "bytes": 138942486,
+        "received": 250302,
+        "receivedFrames": 241,
+        "dataFrames": 1355,
+        "requests": 1402,
+        "requestMs": 11359.650000000896,
+        "error": null
+      },
+      {
+        "ms": 1135.9249999999884,
+        "piece": "\n",
+        "bytes": 138949852,
+        "received": 253894,
+        "receivedFrames": 242,
+        "dataFrames": 1357,
+        "requests": 1404,
+        "requestMs": 11371.47500000085,
+        "error": null
+      },
+      {
+        "ms": 1196,
+        "piece": "2",
+        "bytes": 138957218,
+        "received": 257486,
+        "receivedFrames": 243,
+        "dataFrames": 1359,
+        "requests": 1406,
+        "requestMs": 11377.990000000864,
+        "error": null
+      },
+      {
+        "ms": 1196.25,
+        "piece": "\n",
+        "bytes": 138957218,
+        "received": 257486,
+        "receivedFrames": 243,
+        "dataFrames": 1359,
+        "requests": 1406,
+        "requestMs": 11377.990000000864,
+        "error": null
+      },
+      {
+        "ms": 1196.390000000014,
+        "piece": "",
+        "bytes": 138957218,
+        "received": 257486,
+        "receivedFrames": 243,
+        "dataFrames": 1359,
+        "requests": 1406,
+        "requestMs": 11377.990000000864,
+        "error": null,
+        "timings": {
+          "cache_n": 18,
+          "prompt_n": 1,
+          "prompt_ms": 68.486,
+          "prompt_per_token_ms": 68.486,
+          "prompt_per_second": 14.60152439914727,
+          "predicted_n": 16,
+          "predicted_ms": 1125.41,
+          "predicted_per_token_ms": 75.02733333333335,
+          "predicted_per_second": 13.328475844358943
+        }
+      }
+    ]
+  ],
+  "runtime": "b13358-08c00f2"
+}

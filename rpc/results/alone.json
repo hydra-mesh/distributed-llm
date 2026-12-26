@@ -1,0 +1,285 @@
+{
+  "mode": "alone",
+  "bytes": 491400032,
+  "browser": "161.0.8219.4",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "buffers": [
+    [
+      "client",
+      "load_tensors: offloaded 0/25 layers to GPU"
+    ],
+    [
+      "client",
+      "load_tensors:          CPU model buffer size =   462.96 MiB"
+    ],
+    [
+      "client",
+      "llama_context:        CPU  output buffer size =     2.32 MiB"
+    ],
+    [
+      "client",
+      "llama_kv_cache:        CPU KV buffer size =     6.00 MiB"
+    ],
+    [
+      "client",
+      "sched_reserve:        CPU compute buffer size =    37.78 MiB"
+    ]
+  ],
+  "final": {},
+  "config": {
+    "n_ctx": 512,
+    "n_threads": 2,
+    "n_gpu_layers": 0,
+    "rpc_workers": 0,
+    "seed": 42
+  },
+  "loadMs": 2119.2300000000396,
+  "loaded": {},
+  "prompt": "<|im_start|>user\nCount from 1 to 10 in English.<|im_end|>\n<|im_start|>assistant\n",
+  "outputs": [
+    [
+      {
+        "ms": 704.375,
+        "piece": "Here"
+      },
+      {
+        "ms": 744.7200000000303,
+        "piece": " are"
+      },
+      {
+        "ms": 784.2449999999953,
+        "piece": " the"
+      },
+      {
+        "ms": 824.8450000000303,
+        "piece": " numbers"
+      },
+      {
+        "ms": 867.195000000007,
+        "piece": " from"
+      },
+      {
+        "ms": 908.0100000000093,
+        "piece": " "
+      },
+      {
+        "ms": 947.7449999999953,
+        "piece": "1"
+      },
+      {
+        "ms": 994.2950000000419,
+        "piece": " to"
+      },
+      {
+        "ms": 1038.0400000000373,
+        "piece": " "
+      },
+      {
+        "ms": 1100.960000000021,
+        "piece": "1"
+      },
+      {
+        "ms": 1169.9400000000023,
+        "piece": "0"
+      },
+      {
+        "ms": 1238.5599999999977,
+        "piece": ":\n\n"
+      },
+      {
+        "ms": 1283.6149999999907,
+        "piece": "1"
+      },
+      {
+        "ms": 1343.1149999999907,
+        "piece": "\n"
+      },
+      {
+        "ms": 1414.2050000000163,
+        "piece": "2"
+      },
+      {
+        "ms": 1414.6500000000233,
+        "piece": "\n"
+      },
+      {
+        "ms": 1416.545000000042,
+        "piece": "",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 19,
+          "prompt_ms": 616.67,
+          "prompt_per_token_ms": 32.456315789473685,
+          "prompt_per_second": 30.810644266787747,
+          "predicted_n": 16,
+          "predicted_ms": 782.161,
+          "predicted_per_token_ms": 52.14406666666666,
+          "predicted_per_second": 19.177637340649817
+        }
+      }
+    ],
+    [
+      {
+        "ms": 100.22500000003492,
+        "piece": "Here"
+      },
+      {
+        "ms": 145.4100000000326,
+        "piece": " are"
+      },
+      {
+        "ms": 185.9100000000326,
+        "piece": " the"
+      },
+      {
+        "ms": 231.2600000000093,
+        "piece": " numbers"
+      },
+      {
+        "ms": 276.945000000007,
+        "piece": " from"
+      },
+      {
+        "ms": 323.929999999993,
+        "piece": " "
+      },
+      {
+        "ms": 368.7750000000233,
+        "piece": "1"
+      },
+      {
+        "ms": 419.1849999999977,
+        "piece": " to"
+      },
+      {
+        "ms": 465.26500000001397,
+        "piece": " "
+      },
+      {
+        "ms": 513.8099999999977,
+        "piece": "1"
+      },
+      {
+        "ms": 571.7600000000093,
+        "piece": "0"
+      },
+      {
+        "ms": 612.390000000014,
+        "piece": ":\n\n"
+      },
+      {
+        "ms": 661.0449999999837,
+        "piece": "1"
+      },
+      {
+        "ms": 703.4650000000256,
+        "piece": "\n"
+      },
+      {
+        "ms": 748.765000000014,
+        "piece": "2"
+      },
+      {
+        "ms": 749.6550000000279,
+        "piece": "\n"
+      },
+      {
+        "ms": 749.9800000000396,
+        "piece": "",
+        "timings": {
+          "cache_n": 18,
+          "prompt_n": 1,
+          "prompt_ms": 50.3,
+          "prompt_per_token_ms": 50.3,
+          "prompt_per_second": 19.880715705765407,
+          "predicted_n": 16,
+          "predicted_ms": 697.015,
+          "predicted_per_token_ms": 46.467666666666666,
+          "predicted_per_second": 21.520340308314744
+        }
+      }
+    ],
+    [
+      {
+        "ms": 102.60000000003492,
+        "piece": "Here"
+      },
+      {
+        "ms": 147.09500000003027,
+        "piece": " are"
+      },
+      {
+        "ms": 190.61000000004424,
+        "piece": " the"
+      },
+      {
+        "ms": 244.32500000001164,
+        "piece": " numbers"
+      },
+      {
+        "ms": 299.2400000000489,
+        "piece": " from"
+      },
+      {
+        "ms": 344.08500000002095,
+        "piece": " "
+      },
+      {
+        "ms": 413.67500000004657,
+        "piece": "1"
+      },
+      {
+        "ms": 480.320000000007,
+        "piece": " to"
+      },
+      {
+        "ms": 548.0450000000419,
+        "piece": " "
+      },
+      {
+        "ms": 616.1350000000093,
+        "piece": "1"
+      },
+      {
+        "ms": 684.140000000014,
+        "piece": "0"
+      },
+      {
+        "ms": 722.4150000000373,
+        "piece": ":\n\n"
+      },
+      {
+        "ms": 760.4349999999977,
+        "piece": "1"
+      },
+      {
+        "ms": 799,
+        "piece": "\n"
+      },
+      {
+        "ms": 838.3600000000442,
+        "piece": "2"
+      },
+      {
+        "ms": 838.6450000000186,
+        "piece": "\n"
+      },
+      {
+        "ms": 838.9200000000419,
+        "piece": "",
+        "timings": {
+          "cache_n": 18,
+          "prompt_n": 1,
+          "prompt_ms": 51.146,
+          "prompt_per_token_ms": 51.146,
+          "prompt_per_second": 19.551871114065616,
+          "predicted_n": 16,
+          "predicted_ms": 784.929,
+          "predicted_per_token_ms": 52.3286,
+          "predicted_per_second": 19.11000867594394
+        }
+      }
+    ]
+  ],
+  "runtime": "b13358-08c00f2"
+}

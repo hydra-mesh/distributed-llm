@@ -1,0 +1,27 @@
+{
+  "browser": "161.0.8219.4",
+  "elapsedMs": 51190.674017,
+  "answer": "(you) What is the capital of France? Give only the city name.\n(output) Paris\n(you) ",
+  "diagnostics": [
+    [
+      "12/26/2026, 1:23:23 AM GMT+1 [client] load_tensors: offloaded 25/25 layers to GPU",
+      "12/26/2026, 1:23:23 AM GMT+1 [client] load_tensors:          CPU model buffer size =    89.26 MiB",
+      "12/26/2026, 1:23:23 AM GMT+1 [client] load_tensors: RPC0[<peer>] model buffer size =   373.71 MiB",
+      "12/26/2026, 1:23:54 AM GMT+1 [client] llama_kv_cache: RPC0[<peer>] KV buffer size =    48.00 MiB"
+    ],
+    [
+      "12/26/2026, 1:23:16 AM GMT+1 [server] Starting RPC server v3.0.0",
+      "12/26/2026, 1:23:17 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:20 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:21 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:21 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:22 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:22 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:22 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:36 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:42 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:47 AM GMT+1 [server] Handling requests",
+      "12/26/2026, 1:23:52 AM GMT+1 [server] Handling requests"
+    ]
+  ]
+}
