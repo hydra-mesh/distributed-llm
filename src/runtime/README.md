@@ -77,7 +77,7 @@ De runtime exporteert ook de bestaande `loadLocal`, `generateStages` en `serveSt
 
 ## Qwen3.6 met een of meer deelnemers
 
-De [ketentest met twee browsers](../../lab/chain/) en de [proef met drie browsers](../../lab/fleet/) gebruiken Qwen3.6-35B-A3B UD-Q4_K_M. Alleen deze bestandsversie wordt ondersteund door de experimentele CPU-uitvoerder met WebAssembly SIMD. De API accepteert één tot 32 eigenaars van aaneengesloten lagen. De coördinator krijgt onderdeel 0 en de eerste lagen. De andere eigenaars krijgen alleen hun eigen lagen. Alleen de host kiest wie extra kopieën bewaart.
+De [ketentest met twee browsers](../../lab/chain/) en de [proef met drie browsers](../../lab/fleet/) gebruiken Qwen3.6-35B-A3B UD-Q4_K_M. De experimentele CPU-uitvoerder met WebAssembly SIMD ondersteunt ook UD-IQ2_M, UD-Q2_K_XL, UD-Q3_K_M, UD-Q5_K_M, UD-Q6_K en Q8_0 uit de catalogus. Gebruik binnen één sessie overal dezelfde variant en controleer de SHA-256 van elk onderdeel tegen het bijbehorende manifest. De API accepteert één tot 32 eigenaars van aaneengesloten lagen. De coördinator krijgt onderdeel 0 en de eerste lagen. De andere eigenaars krijgen alleen hun eigen lagen. Alleen de host kiest wie extra kopieën bewaart.
 
 ### RAM en opslag
 

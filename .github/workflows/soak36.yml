@@ -1,9 +1,6 @@
 name: Qwen3.6 five-hour routing and Whisper
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/soak36.yml']
 permissions:
   contents: read
 jobs:

@@ -2,7 +2,7 @@
 
 Browser-first ESM and TypeScript for **local GGUF inference**, **independent model storage** and **experimental distributed inference**. No mandatory Hydra runtime packages. [Try the benchmark](https://hydra-mesh.github.io/distributed-llm/) · [Open a room](https://hydra-mesh.github.io/distributed-llm/stage/) · [Qualification](PHASE2.md)
 
-Start locally. The public distributed paths support pinned Qwen2.5 0.5B Q4_K_M via `generateStages` and experimental Qwen3.6-35B-A3B UD-Q4_K_M via `openQwen36Stage`. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
+Start locally. The public distributed paths support pinned Qwen2.5 0.5B Q4_K_M via `generateStages` and seven experimental Qwen3.6-35B-A3B quantizations via `openQwen36Stage`. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
 
 ## Planning a session and preparing each laptop
 
@@ -12,7 +12,7 @@ Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evalua
 
 [Full test from planning to a Dutch note](lab/chain/) · [Three browsers and recovery](lab/fleet/) · [Runtime API](src/runtime/README.md#qwen36-met-een-of-meer-deelnemers)
 
-Use `planQwen36Session` for the pinned disk-backed Q4 runtime. It accounts for the FP32 context, recurrent state, dense weights and each owner's expert cache. The scheduler reserves overhead separately. Use `deviceAssignment` and verified part Blobs with `openQwen36Stage` on each participant. Only the coordinator needs `qwen36Tokenizer`. A single owner runs without transport. Multiple owners use contiguous ranges with host-supplied transport and a fresh shared session ID.
+Use `planQwen36Session` for the disk-backed runtime. Pass `quantizations` in preference order or omit it for UD-Q4_K_M. It accounts for the FP32 context, recurrent state, dense weights and each owner's expert cache. The scheduler reserves overhead separately. Use `deviceAssignment` and verified part Blobs with `openQwen36Stage` on each participant. Only the coordinator needs `qwen36Tokenizer`. A single owner runs without transport. Multiple owners use contiguous ranges with host-supplied transport and a fresh shared session ID.
 
 Workers can handle sequential requests, stream generated IDs and reuse a matching processed prefix. The decoder accepts up to 131,072 positions including output. The [synthetic 5 GiB KV test](lab/kv36/) covers all 160 heads at the last position in Node and Chromium. Full-model long-context speed, quality and stability remain unqualified.
 
@@ -24,7 +24,7 @@ The host supplies storage, authenticated request/reply transport and scheduling 
 
 The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. The [two-owner API](src/runtime/README.md#dynamische-verdeling-van-gerouteerde-experts) can move expert work at each token boundary while layer state stays in place. The helper needs preverified copies of the additional layers. [Concurrent transcription and routing](lab/routing36/) uses an in-memory transport. Live 128K notes remain unqualified.
 
-The [WebGPU shader](lab/gpu36/) runs selected expert projections on a software adapter. The [four-quantization probe](lab/quant36/) compares one routed bank against native GGML. Only the pinned Q4 model runs end to end through this 35B runtime.
+The [WebGPU shader](lab/gpu36/) runs selected expert projections on a software adapter. The [four-quantization probe](lab/quant36/) compares one routed bank against native GGML. The [serial qualification workflow](.github/workflows/serial36.yml) checks complete models against native inference, one download at a time.
 
 WebRTC measurements apply to the pinned development dependency [peer-network f882dd3](https://github.com/hydra-mesh/peer-network/tree/f882dd3231aa9a0e4a4f491e0120bf4062e5c30e). Recheck compatibility, latency and failure behavior before changing revisions. The runtime accepts an injected transport and opens no WebRTC connection itself.
 
@@ -33,7 +33,7 @@ WebRTC measurements apply to the pinned development dependency [peer-network f88
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#c9e7e33fdc69fc7d6646162d70f1b186bca3fe09
+npm install github:hydra-mesh/distributed-llm#397b4898cfac139dfabc3b15c520fea86c92fec4
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)
