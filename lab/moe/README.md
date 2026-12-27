@@ -67,3 +67,27 @@ CTX=131072 node lab/moe/reference.mjs > /tmp/reservering.jsonl
 Een cache van in totaal 1 GiB voorkwam lokaal 4,66 van 9,78 GB aan opgevraagde expertmatrices. Bij de laagverdeling was dit 4,62 GB, bij de expertverdeling 4,57 GB. De overige opgevraagde matrices besloegen samen 2,01 GB per proef. Het volledige bestand bleef op schijf beschikbaar. De piek-RSS van de native referentie bedroeg circa 15,8 GiB, inclusief resident gemapte bestandspagina’s. De twee meetmethoden en runtimes verschillen.
 
 **Aanbeveling voor laptops.** Begin bij verdeling in aaneengesloten lagen en beheer de expertcache op elk apparaat afzonderlijk. De verdeling per expert gaf hier circa 105 maal het applicatieverkeer en bijna 40 maal zoveel afhankelijke retouren. Op één host overlapt het externe rekenwerk deels met lokaal werk. De kleine tijdverschillen bewijzen geen versnelling op wifi. Per extra milliseconde niet-overlappende vertraging zouden 638 retouren 638 ms toevoegen aan deze proef. Dat is een gevoeligheidsberekening, geen gemeten netwerkeffect.
+
+## Taalproef op CPU met mmap
+
+De [tweestapsproef](results/dutch.jsonl) en de [directe variant](results/direct.jsonl) gebruiken de **native** referentie met een nieuw venster van 512 posities per verzoek. De browsermetingen van de andere modellen gebruiken wllama met 2048 posities. De informatie in de gebruikersberichten, uitvoergrenzen en beoordelingsregels zijn gelijk. Verschillen in tokenizer, chatsjabloon, runtime en hardware blijven mogelijk. De fragmenten zijn vooraf geschreven en volledig synthetisch. De opgeslagen IDs en antwoorden zijn uitsluitend afkomstig uit deze proef.
+
+| Instructie | Relevante fragmenten geselecteerd | Terecht overgeslagen | Feiten in opgevraagde tekst | Feiten na selectie | Volledig bruikbaar na selectie |
+|---|---:|---:|---:|---:|---:|
+| Eerst JA of NEE, los daarvan alle positieve notities opvragen | 2/5 | 5/5 | 11/12 | 3/12 | 1/5 |
+| Direct de notitie of NEE | 5/5 | 5/5 | 10/12 | 10/12 | 3/5 |
+
+De losse schrijfopdracht maakte vier goede teksten. Bij de sleutel schreef het model de handeling toe aan de DM en herhaalde het de ingetrokken overdracht. Vaël ontbrak. Bij Ors stond oude geschiedenis expliciet onder ‘Context’. Dit telt hier als correct gescheiden maar overbodig. De selectiestap liet de veerman, de oger en de overnachting weg.
+
+Met de directe instructie schreef het model bij de sleutel “Miro ontvangt de zilveren sleutel.” Dat is correct en mist de gever Vaël. Bij het bergpad ontbrak dat de poort dicht blijft. De overige drie positieve notities voldeden volledig. De koffie, de terugblik, de regelvraag, de herhaling en de speculatie leverden elk NEE op. Deze variant werd na eerste resultaten ontworpen. Dezelfde tien voorbeelden zijn geen onafhankelijke eindtoets. De [rubriek](../dutch/README.md) is door AI toegepast. [Beoordelingen met digest](reviews.json) maken de interpretatie controleerbaar.
+
+In deze opzettelijk krappe geheugenomgeving duurden afzonderlijke beslissingen mediaan 18,20 s, opgedragen teksten 140,71 s en directe verzoeken 27,39 s. Die laatste mediaan combineert vijf korte afwijzingen met vijf langere antwoorden. De vijf echte notities duurden 33,4–82,2 s. Dit is geen doorvoermeting voor laptops. Voor de volgende proef is de belangrijkste meting de vertraging van uitgesproken feit tot controleerbare notitie, terwijl de volgende spreker alweer praat.
+
+```sh
+SUITE=direct node lab/moe/reference.mjs > /tmp/direct.jsonl
+node lab/moe/score.mjs lab/moe/results/dutch.jsonl lab/moe/results/direct.jsonl
+```
+
+## 131.072 posities reserveren
+
+Met dezelfde 35B-gewichten op schijf accepteerde de native llama.cpp-binding [131.072 posities](results/allocation.jsonl). De twee korte controles met 11 en 39 invoertokens gaven dezelfde uitvoer als bij 512 posities. De tweede gaf de gecorrigeerde naam Daan. De native piek-RSS in deze run was 16.624.052 KiB inclusief bestandspagina’s. De limiet van het hele systeem was 16 GiB. Geen OOM-kill. Dit bewijst een werkelijke allocatie en generatie met de instelling. De context werd niet tot 131.072 gevuld, er is geen gemeten recall op die afstand. Afzonderlijk is een kleine [browserconfiguratie](../switch/) met Qwen3.5 4B op die capaciteit geopend.

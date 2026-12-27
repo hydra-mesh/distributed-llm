@@ -69,3 +69,51 @@ test('routed matrices read one expert and evict least recently used weights', as
   assert.throws(() => t.mat('gate', x, 256))
   assert.throws(() => t.mat('gate', x))
 })
+
+import { assess } from '../lab/moe/score.mjs'
+const result = (name) =>
+  new URL('../lab/moe/results/' + name + '.jsonl', import.meta.url)
+async function rows(name) {
+  return (await readFile(result(name), 'utf8'))
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line))
+}
+
+test('published model comparison uses the same fixed input and gives exact token IDs', async () => {
+  const reference = await rows('reference')
+  const allocated = await rows('allocation')
+  for (const [index, row] of allocated.entries()) {
+    assert.equal(row.contextSize, 131072)
+    assert.equal(row.sha256, weights.sha256)
+    assert.deepEqual(row.input, reference[index].input)
+    assert.deepEqual(row.output, reference[index].output)
+  }
+  const measurements = await rows('count')
+  assert.deepEqual(
+    measurements.map((m) => m.mode),
+    ['local', 'layers', 'experts'],
+  )
+  for (const m of measurements) {
+    assert.equal(m.sha256, weights.sha256)
+    assert.deepEqual(m.tokens, reference[0].output)
+    const sum = (k) => m.owners.reduce((a, b) => a + b[k], 0)
+    assert.equal(sum('expertCalls'), 320 * m.steps)
+    assert.equal(sum('sharedCalls'), 40 * m.steps)
+    assert.equal(sum('expertBytes') + sum('hitBytes'), 611516416 * m.steps)
+    assert.ok(sum('peakCacheBytes') <= m.cache)
+    assert.equal(
+      m.bytes,
+      m.requests * 8208 +
+        8192 * (m.mode === 'experts' ? m.remoteCount : m.requests),
+    )
+  }
+})
+test('fixed note reviews match the current synthetic outputs', () => {
+  const split = assess(result('dutch'))
+  const direct = assess(result('direct'))
+  assert.equal(split.notes.afterGate, 3)
+  assert.equal(direct.notes.afterGate, 10)
+  assert.equal(direct.notes.delivered, 3)
+  assert.equal(direct.gate.skipped, 5)
+})

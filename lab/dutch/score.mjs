@@ -17,10 +17,15 @@ export function score(input, reviews = {}) {
   assert.deepEqual(host.model, models[host.key])
   assert.equal(loaded.type, 'loaded')
   assert.equal(loaded.config.modelBytes, host.model.bytes)
+  return scoreResponses(rows, host.key, host.cache, reviews)
+}
+
+// Normalised fixed synthetic responses from either validated harness.
+export function scoreResponses(rows, modelKey, cache, reviews = {}) {
   const combined = rows[0]?.task === 'direct'
   const expected = combined ? direct() : requests()
   const key =
-    host.key + (combined ? '-direct' : '') + (host.cache ? '-reuse' : '')
+    modelKey + (combined ? '-direct' : '') + (cache ? '-reuse' : '')
   assert.equal(rows.length, expected.length)
   const digest = createHash('sha256')
     .update(JSON.stringify(rows.map((r) => [r.id, r.task, r.answer])))
@@ -47,7 +52,7 @@ export function score(input, reviews = {}) {
     assert.equal(row.id, id)
     assert.equal(row.task, task)
     assert.equal(typeof row.answer, 'string')
-    if (!host.cache || i === 0) assert.equal(row.metrics.cachedTokens, 0)
+    if (!cache || i === 0) assert.equal(row.metrics.cachedTokens, 0)
     assert.ok(
       Number.isInteger(row.metrics.cachedTokens) &&
         row.metrics.cachedTokens >= 0 &&

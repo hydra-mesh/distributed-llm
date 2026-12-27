@@ -1,0 +1,58 @@
+{
+  "35b": {
+    "digest": "e9cceb76df1df3ab5c1770a4d917ef737adde56cd8e9f2f530fa3eb33f65adad",
+    "key": {
+      "hits": "01",
+      "unsupported": true,
+      "usable": false
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    },
+    "choice": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    }
+  },
+  "35b-direct": {
+    "digest": "a6a3e3e3d11c4d918c3b6d70dbb47495a5d574e57ca1f9e27d36072164fe12fc",
+    "key": {
+      "hits": "01",
+      "unsupported": false,
+      "usable": false
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    },
+    "choice": {
+      "hits": "011",
+      "unsupported": false,
+      "usable": false
+    }
+  }
+}
