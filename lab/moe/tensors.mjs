@@ -119,5 +119,13 @@ export function tensors(layout, read, kernel, limit) {
     }
     return x
   }
-  return { embedding, mat, vector, stats }
+  function evictOutside(allowed) {
+    for (const [offset, data] of cache) {
+      if (!allowed(offset, data.length)) {
+        stats.cacheBytes -= data.length
+        cache.delete(offset)
+      }
+    }
+  }
+  return { embedding, mat, vector, stats, evictOutside }
 }

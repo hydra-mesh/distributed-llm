@@ -2,7 +2,9 @@
 
 [Schijfproef met 35B](lab/moe/) · [Nederlandse scènes](lab/dutch/) · [Modelonderzoek en bronnen](lab/catalog/) · [Publieke interface](src/advisor/) · [Werkelijke modelwissel](lab/switch/)
 
-**Voorlopig advies.** Gebruik Qwen3.6-35B-A3B UD-Q4_K_M als grote proefkandidaat en Qwen3.5-9B Q4_K_M als kleinere vergelijking. Neem ook Gemma 4 26B-A4B IT op in de volgende fysieke vergelijking. Laat een mens beslissen wat in de gedeelde notities verschijnt. De hele keten van microfoon tot betrouwbare live notitie op meerdere laptops is nog niet gekwalificeerd.
+**Vervolgkeuze.** Hydra gebruikt Qwen3.6-35B-A3B als vaste onderzoeksfamilie. De [hybride browserproef](lab/moe/README.md#hybride-uitvoering-met-wisselende-budgetten) verplaatst de expertberekening van enkele lagen tijdens een generatie. De toepassing levert opslag, transport en toestemming per plan. De [scheduler kan alle opties opvragen](src/advisor/README.md#host-controlled-scheduling) en beslist over reserveringen. De technische benchmark hoort hier. Hydra beoordeelt de inhoud van de notities.
+
+**Eerder advies uit de modelvergelijking.** Gebruik Qwen3.6-35B-A3B UD-Q4_K_M als grote proefkandidaat en Qwen3.5-9B Q4_K_M als kleinere vergelijking. Neem ook Gemma 4 26B-A4B IT op in de volgende fysieke vergelijking. Laat een mens beslissen wat in de gedeelde notities verschijnt. De hele keten van microfoon tot betrouwbare live notitie op meerdere laptops is nog niet gekwalificeerd.
 
 ## Past 35B in een omgeving met 16 GiB?
 

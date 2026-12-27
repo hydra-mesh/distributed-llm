@@ -8,6 +8,8 @@ Start locally. Only the pinned Qwen2.5 0.5B Q4_K_M currently supports the public
 
 [Read the Dutch handover](MOE.md) · [Advisor API](src/advisor/) · [GGUF catalogue](lab/catalog/) · [D&D quality](lab/dutch/) · [9B to 4B handover](lab/switch/)
 
+The host supplies storage, authenticated request/reply transport and scheduling decisions. No Hydra service is a runtime dependency. Use [assessProfiles and hybridOptions](src/advisor/README.md#host-controlled-scheduling) to inspect offers without selecting a winner. [Hybrid research](lab/moe/README.md#hybride-uitvoering-met-wisselende-budgetten) lets the host change routed expert ownership at token boundaries while preserving attention state.
+
 The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. This is a fixed text fixture with a 512-position limit. Neither the lab nor the scheduler estimates qualify live 128K notes. The public stage adapter still supports only the pinned Qwen2.5 layout.
 
 ## Install from GitHub
@@ -15,7 +17,7 @@ The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#983a143f227e1917128b930109810f0e4a54ed8d
+npm install github:hydra-mesh/distributed-llm#3bc0bca34c347f5aed6f932586e2c5cd146e6167
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)

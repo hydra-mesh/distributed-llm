@@ -1,23 +1,59 @@
-import { unpack, response } from './frames.mjs'
+import { unpack, response, change, hybridReceiver } from './frames.mjs'
 import { tensors } from './tensors.mjs'
 import { decoder, experts } from './decoder.mjs'
 
 // Single outstanding operation per worker in a fresh, isolated test room.
 let t, model, mode, rank, waiter, limit, remoteCount
-function request(index, x, ids = []) {
+let banks = 0,
+  position = 0,
+  assign,
+  receive
+function exchange(message) {
+  if (waiter) throw Error('Concurrent exchange')
+  return new Promise((resolve) => {
+    waiter = resolve
+    self.postMessage(message)
+  })
+}
+async function reassign(pos) {
+  const next = await exchange({ planAt: pos })
+  const frame = change(pos, next)
+  if (next === banks) return
+  const ack = await exchange({ payload: frame })
+  if (
+    !(ack instanceof Uint8Array) ||
+    ack.length !== 3 ||
+    !frame.every((v, i) => ack[i] === v)
+  )
+    throw Error('Invalid plan acknowledgement')
+  assign(pos, next)
+}
+async function request(index, x, ids = []) {
   const payload = new Uint8Array(16 + x.byteLength)
   const header = new DataView(payload.buffer)
   header.setUint32(0, index, true)
   payload[4] = ids.length
   payload.set(ids, 5)
   payload.set(new Uint8Array(x.buffer, x.byteOffset, x.byteLength), 16)
-  self.postMessage({ payload })
-  return new Promise((resolve) => {
-    waiter = resolve
-  })
+  if (mode === 'hybrid') header.setUint16(14, position, true)
+  const reply = await exchange({ payload })
+  if (
+    !(reply instanceof Uint8Array) ||
+    reply.length !== 8192 * (ids.length || 1)
+  )
+    throw Error('Invalid reply')
+  const values = new Float32Array(reply.slice().buffer)
+  if (!values.every(Number.isFinite)) throw Error('Invalid values')
+  return values
 }
 
 async function route(layer, x, ids) {
+  if (mode === 'hybrid') {
+    if (layer < 20 - banks) return experts(t, layer, x, ids)
+    const result = await request(layer, x, ids)
+    remoteCount += ids.length
+    return ids.map((_, j) => result.subarray(j * 2048, (j + 1) * 2048))
+  }
   const local = ids.filter((id) => id % 2 === 0)
   const remote = ids.filter((id) => id % 2 === 1)
   const pending = remote.length ? request(layer, x, remote) : null
@@ -41,19 +77,25 @@ async function setup(o) {
   const { instance } = await WebAssembly.instantiate(o.wasm)
   const reader = new FileReaderSync()
   // Restrict the read surface to this owner's layer or expert ranges.
-  const spans = []
-  for (const [name, v] of Object.entries(o.layout)) {
-    const layer = Number(name.split('.')[1])
-    if (mode === "layers" && (layer >= 20) !== Boolean(rank)) continue
-    if (mode === 'experts' && name.endsWith('_exps')) {
-      const stride = v.bytes / 256
-      for (let i = rank; i < 256; i += 2)
-        spans.push([v.offset + i * stride, v.offset + (i + 1) * stride])
-    } else if (!rank || mode === 'layers')
-      spans.push([v.offset, v.offset + v.bytes])
+  const staged = mode === 'layers' || mode === 'hybrid'
+  let spans
+  function restrict() {
+    spans = []
+    for (const [name, v] of Object.entries(o.layout)) {
+      const layer = Number(name.split('.')[1])
+      const start =
+        mode === 'hybrid' && name.endsWith('_exps') ? 20 - banks : 20
+      if (staged && layer >= start !== Boolean(rank)) continue
+      if (mode === 'experts' && name.endsWith('_exps')) {
+        const stride = v.bytes / 256
+        for (let i = rank; i < 256; i += 2)
+          spans.push([v.offset + i * stride, v.offset + (i + 1) * stride])
+      } else if (!rank || staged) spans.push([v.offset, v.offset + v.bytes])
+    }
+    spans.sort((a, b) => a[0] - b[0])
   }
-  spans.sort((a, b) => a[0] - b[0])
-  function read(offset, n) {
+  restrict()
+  function allowed(offset, n) {
     let lo = 0,
       hi = spans.length
     while (lo < hi) {
@@ -61,26 +103,46 @@ async function setup(o) {
       if (spans[m][0] <= offset) lo = m + 1
       else hi = m
     }
-    if (!lo || offset + n > spans[lo - 1][1] || offset + n > limit)
-      throw Error('Read outside assignment')
+    return lo && offset + n <= spans[lo - 1][1] && offset + n <= limit
+  }
+  function read(offset, n) {
+    if (!allowed(offset, n)) throw Error('Read outside assignment')
     return new Uint8Array(
       reader.readAsArrayBuffer(o.file.slice(offset, offset + n)),
     )
   }
   t = tensors(o.layout, read, instance.exports, o.cache)
   t.stats.allowedBytes = spans.reduce((sum, [a, b]) => sum + b - a, 0)
+  if (mode === 'hybrid') {
+    receive = hybridReceiver()
+    t.stats.changes = []
+    assign = (pos, next) => {
+      banks = next
+      restrict()
+      t.evictOutside(allowed)
+      t.stats.allowedBytes = spans.reduce((sum, [a, b]) => sum + b - a, 0)
+      t.stats.changes.push({ pos, banks, allowedBytes: t.stats.allowedBytes })
+    }
+  }
   model = decoder(
     t,
     rank ? 20 : 0,
-    mode === 'layers' && !rank ? 20 : 40,
-    mode === 'experts' ? route : null,
+    staged && !rank ? 20 : 40,
+    mode === 'experts' || (mode === 'hybrid' && !rank) ? route : null,
   )
 }
 
 async function serve(payload) {
   if (!rank) throw Error('Unexpected request')
-  const { x, i, ids } = unpack(mode, payload)
-  if (mode === 'layers') return response(await model.apply(x, i))
+  const frame = mode === 'hybrid' ? receive(payload) : unpack(mode, payload)
+  if ('banks' in frame) {
+    if ((await exchange({ planAt: frame.position })) !== frame.banks)
+      throw Error('Helper did not approve the plan')
+    assign(frame.position, frame.banks)
+    return payload.slice()
+  }
+  const { x, i, ids } = frame
+  if (!ids.length) return response(await model.apply(x, i))
   const n = ids.length
   const out = new Float32Array(n * 2048)
   experts(t, i, x, ids).forEach((v, j) => out.set(v, 2048 * j))
@@ -94,8 +156,11 @@ async function generate({ input, count }) {
     start = performance.now()
   let firstMs
   for (let pos = 0; tokens.length < count; pos++) {
+    position = pos
+    if (mode === 'hybrid') await reassign(pos)
     const h = await model.apply(t.embedding(input[pos] ?? tokens.at(-1)), pos)
-    const result = mode === 'layers' ? await request(pos, h) : h
+    const result =
+      mode === 'layers' || mode === 'hybrid' ? await request(pos, h) : h
     if (result.length !== 2048) throw Error('Missing layer result')
     if (pos >= input.length - 1) {
       const id = model.finish(result)
@@ -109,10 +174,10 @@ async function generate({ input, count }) {
 
 self.onmessage = async ({ data }) => {
   try {
-    if (data.reply) {
+    if (Object.hasOwn(data, 'reply')) {
       const f = waiter
       waiter = undefined
-      return f(new Float32Array(data.reply.slice().buffer))
+      return f(data.reply)
     }
     switch (data.op) {
       case 'init':

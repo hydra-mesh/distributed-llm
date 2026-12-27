@@ -109,3 +109,45 @@ Alle 14 uitvoer-ID’s komen overeen met de onafhankelijke referentie. De tekst 
 ```sh
 REFERENCE=lab/moe/results/direct.jsonl CASE=wiki MODES=layers node lab/moe/run.mjs
 ```
+
+## Hybride uitvoering met wisselende budgetten
+
+De proef verdeelt twintig lagen per browser. Op toestel A blijven de attention, recurrente toestand, router en gedeelde expert van de eerste twintig lagen staan. Voor de laatste *k* van die twintig lagen berekent toestel B de acht gekozen experts uit de volledige groep van 256. B stuurt hun vectoren terug in de oorspronkelijke volgorde. A combineert ze met de routergewichten. Na laag 19 krijgt B zoals gewoonlijk de activatie voor laag 20. Dit kost 1 + *k* retouren per positie en één extra bevestiging bij iedere wijziging.
+
+De toepassing levert de proef via [openFixture](client.mjs) drie functies.
+
+- `openModel()` opent een door de toepassing gecontroleerde Blob. De toepassing houdt het bestand beschikbaar tot na `close()`. De rekenworker leest lokale slices synchroon. Een externe asynchrone opslagdienst moet eerst een lokale Blob beschikbaar maken.
+- `request(bytes, signal)` verstuurt een binair bericht en levert één antwoord. De toepassing kiest de bestemming, autoriseert de verbinding en regelt het transport. De [testpagina](index.html) kan een bestaande WebRTC-adapter gebruiken of de bytes omhoog doorgeven. In die tweede proef stuurt het bovenliggende Playwright-proces ze door naar de andere browser. Base64 is alleen nodig voor die testbrug. De tellers meten binaire berichten vóór de verpakking.
+- `chooseBanks(position, signal)` levert het door de host toegestane aantal externe expertgroepen. Gebruik hiervoor een lokaal beschikbare beslissing van de scheduler. Er hoeft geen netwerkverzoek per token naar de scheduler. De helper controleert een wijziging bij zijn eigen host voordat hij bevestigt. Bij een afwijkend plan, verkeerde volgorde, verlopen aanvraag of ontbrekend budget stopt de proef. Start beide workers in een nieuwe sessie na een fout.
+
+Bij posities 4, 9 en 13 verandert het gesimuleerde netto budget van A. De testapplicatie kiest het passende scenario met de minste retouren. Beide workers wijzigen hun toegestane bestandsbereiken en verwijderen vervallen cache-items. De laaggrens blijft gelijk, dus de toestand en KV-cache blijven intact. Er gaan geen modelgewichten over het netwerk. Beide processen hebben hetzelfde bestand. Dit meet geen echte vrijgave van RAM op afzonderlijke laptops. Op die laptops moeten de betreffende gewichten ook beschikbaar zijn voordat B mag bevestigen.
+
+Voor de [planner](../../src/advisor/README.md) geldt volledige residentie met FP16-KV. De browserproef gebruikt schijf en FP32-toestand. De synthetische budgetten sturen de proef en begrenzen geen fysiek geheugen. De scheduler blijft eigenaar van de reserveringen.
+
+```sh
+MODES=hybrid node lab/moe/run.mjs
+ROUTE=host MODES=hybrid CASE=correction node lab/moe/run.mjs
+```
+
+## Technische quantisatiebenchmark
+
+De native referentie accepteert de zeven gepinde quantisaties uit de [catalogus](../catalog/models.json). Gebruik een geïsoleerde CPU-omgeving met geheugenlimiet en de eerder beschreven native installatie. Geef het overeenkomstige lokale bestand mee. De volledige SHA-256 wordt gecontroleerd vóór het laden. Het browserlab blijft beperkt tot Q4.
+
+```sh
+QUANT=UD-Q4_K_M MODEL=../models/moe.gguf SUITE=technical node lab/moe/reference.mjs
+```
+
+Twee vaste getalreeksen meten de tijd om de mapping te openen, de eerste generatie vanaf een lege context en de snelheid na het eerste token. De modelmapping blijft tussen beide proeven open. De context wordt opnieuw aangemaakt. De eerste tokenmeting begint na het openen van de context. RSS en page faults zijn proceswaarden sinds de start. De schijfcache kan warm zijn door de hashcontrole. Vergelijk alleen herhaalde metingen onder dezelfde omstandigheden. Hydra beoordeelt de inhoud van notities afzonderlijk.
+
+## Gemeten resultaten bij herverdeling
+
+[Hybride metingen](results/hybrid.jsonl) · [Native technische metingen](results/technical-q4.jsonl)
+
+| Opdracht | Route | Posities | Retouren | Berichtbytes | Uitkomst |
+|---|---|---:|---:|---:|---|
+| Getalreeks | WebRTC | 16 | 43 | 2.032.274 | Zes token-ID’s gelijk aan llama.cpp |
+| Nederlandse correctie | Via de testapplicatie | 40 | 67 | 2.425.874 | Beide token-ID’s voor Daan gelijk aan llama.cpp |
+
+In beide proeven verschoof op positie 4 de verantwoordelijkheid voor 1.946.157.056 bytes aan expertgewichten naar B, op positie 9 bleef daarvan 486.539.264 bytes over en op positie 13 ging alles terug. B voerde daardoor 192 extra expertberekeningen uit. De 24 extra expertverzoeken en drie planwijzigingen verklaren het verschil met een vaste laagverdeling. De tests hadden verschillende invoer en dienen voor correctheid. De Nederlandse proef liep deels tegelijk met een installatietest.
+
+De technische Q4-proef op de CPU opende het model in 33,32 s. De eerste tokens na het opzetten van elke context verschenen na 6,11 s en 7,92 s. De twee reeksen leverden respectievelijk 0,23 en 0,30 tokens/s na het eerste token. Dit is één uitvoering per invoer, met geheugenmapping vanaf schijf. De zes andere quantisaties zijn uitsluitend doorgerekend.

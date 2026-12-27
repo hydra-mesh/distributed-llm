@@ -9,6 +9,22 @@ import assert from 'node:assert/strict'
 import { verify } from './verify.mjs'
 import weights from './weights.json' with { type: 'json' }
 
+import models from '../catalog/models.json' with { type: 'json' }
+import { estimator } from '../../src/advisor/memory.ts'
+const model = models.find((m) => m.id === 'Qwen3.6-35B-A3B-UD-Q4_K_M')
+const range = estimator(model, 512)
+// Synthetic resident budgets. Actual execution uses disk with a bounded cache.
+const budgets = [
+  [0, 0],
+  [4, 4],
+  [9, 1],
+  [13, 0],
+].map(([at, banks]) => {
+  const moved = model.routedExpertBytes
+    .slice(20 - banks, 20)
+    .reduce((a, b) => a + b, 0)
+  return { at, net: [range(0, 20).bytes - moved, range(20, 40).bytes + 2.5e9] }
+})
 const file = await verify()
 const layout = JSON.parse(execFileSync('python3', ['lab/moe/layout.py', file]))
 const fixtures = readFileSync(
@@ -24,16 +40,21 @@ const server = await createServer({
   server: { host: '127.0.0.1', port: 5374, hmr: false, watch: null },
   logLevel: 'error',
 })
-const relay = createWsRelayServer({ host: '127.0.0.1', port: 0 })
+const transport = process.env.ROUTE ?? 'webrtc'
+assert.ok(['webrtc', 'host'].includes(transport))
+const relay =
+  transport === 'host'
+    ? null
+    : createWsRelayServer({ host: '127.0.0.1', port: 0 })
 const random = () => randomBytes(20).toString('hex')
 async function run(mode, fixture) {
-  assert.ok(['local', 'layers', 'experts'].includes(mode))
+  assert.ok(['local', 'layers', 'experts', 'hybrid'].includes(mode))
   assert.equal(fixture.sha256, weights.sha256)
   const browsers = [],
     pages = [],
     peakPssKiB = [],
     timers = []
-  const room = {
+  const room = relay && {
     roomId: 'moe' + random(),
     secret: random(),
     signallingUrls: ['ws://127.0.0.1:' + relay.address().port],
@@ -74,18 +95,32 @@ async function run(mode, fixture) {
       await p.waitForFunction(() => window.start)
       await p.setInputFiles('input', file)
     }
+    if (!room && pages.length === 2) {
+      // The parent application forwards opaque bytes. No live peer-network room.
+      await pages[0].exposeFunction('forward', (encoded) =>
+        pages[1].evaluate(
+          async (text) =>
+            (
+              await call({ op: 'serve', payload: Uint8Array.fromBase64(text) })
+            ).toBase64(),
+          encoded,
+        ),
+      )
+    }
     const ids = await Promise.all(
       pages.map((p, rank) =>
         p.evaluate((o) => start(o), {
           rank,
           mode,
           layout,
+          model,
+          budgets,
           room,
           cache: cache / pages.length,
         }),
       ),
     )
-    if (pages.length === 2)
+    if (room && pages.length === 2)
       await Promise.all(
         pages.map(async (p, i) => {
           await p.evaluate((id) => link(id), ids[1 - i])
@@ -109,6 +144,30 @@ async function run(mode, fixture) {
     assert.equal(total('expertBytes') + total('hitBytes'), 611516416 * steps)
     assert.ok(total('peakCacheBytes') <= cache)
     assert.equal(total('allowedBytes'), weights.bytes - layout.output.offset)
+    if (mode === 'hybrid') {
+      const expected = [
+        [4, 4],
+        [9, 1],
+        [13, 0],
+      ].filter(([pos]) => pos < steps)
+      for (const owner of owners)
+        assert.deepEqual(
+          owner.changes.map((c) => [c.pos, c.banks]),
+          expected,
+        )
+      for (let j = 0; j < expected.length; j++)
+        assert.equal(
+          owners.reduce((s, o) => s + o.changes[j].allowedBytes, 0),
+          total('allowedBytes'),
+        )
+      const calls = expected.reduce(
+        (n, [p, b], j) => n + b * ((expected[j + 1]?.[0] ?? steps) - p),
+        0,
+      )
+      assert.equal(result.requests, steps + calls + expected.length)
+      assert.equal(result.remoteCount, calls * 8)
+      assert.equal(owners[1].expertCalls, steps * 160 + calls * 8)
+    }
     if (mode === 'layers') assert.equal(result.requests, steps)
     if (mode === 'experts')
       assert.equal(owners[1].expertCalls, result.remoteCount)
@@ -118,6 +177,7 @@ async function run(mode, fixture) {
     console.log(
       JSON.stringify({
         mode,
+        transport,
         id: fixture.id,
         task: fixture.task,
         sha256: weights.sha256,
@@ -140,7 +200,7 @@ async function run(mode, fixture) {
 }
 try {
   await server.listen()
-  await relay.ready
+  await relay?.ready
   const fixture = fixtures.find(
     (f) =>
       f.id === (process.env.CASE ?? 'mini') &&
@@ -154,6 +214,6 @@ try {
     assert.deepEqual(tokens, baseline)
   }
 } finally {
-  await relay.close()
+  await relay?.close()
   await server.close()
 }

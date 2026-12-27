@@ -1,61 +1,50 @@
-<!doctype html><meta charset="utf-8" /><title>Hydra MoE local fixture</title
-><input type="file" />
+<!doctype html><meta charset="utf-8" /><title>Hydra MoE local fixture</title>
+<input type="file" />
 <script type="module">
-  import { joinRoom } from '@hydra-mesh/peer-network'
   import { peerNetwork } from '../../src/distributed/transport.ts'
   import wasm from '../../src/distributed/kernel.wasm?url'
-  let pending, port, other
-  const worker = new Worker(new URL('./worker.mjs', import.meta.url), {
-    type: 'module',
-  })
+  import { openFixture } from './client.mjs'
+  import { hybridOptions } from '../../src/advisor/hybrid.ts'
+  let port, other
   const stats = { requests: 0, bytes: 0, roundTripMs: 0 }
-  window.call = (data) =>
-    new Promise((resolve, reject) => {
-      if (pending) return reject(Error('Busy'))
-      pending = { resolve, reject }
-      worker.postMessage(data)
-    })
-  function fail(e) {
-    pending?.reject(e)
-    pending = null
-    worker.terminate()
-  }
-  worker.onerror = (e) => fail(Error(e.message))
-  worker.onmessage = async ({ data }) => {
-    try {
-      if (data.error) throw Error(data.error)
-      if (data.payload) {
-        const start = performance.now()
-        const reply = await port.request(
-          other,
-          data.payload,
-          AbortSignal.timeout(60000),
-        )
-        stats.requests++
-        stats.bytes += data.payload.length + reply.length
-        stats.roundTripMs += performance.now() - start
-        worker.postMessage({ reply })
-      } else {
-        const task = pending
-        pending = null
-        task.resolve(data.result)
-      }
-    } catch (e) {
-      fail(e)
-    }
-  }
   window.stats = stats
-  window.start = async ({ room, rank, mode, layout, cache }) => {
-    await call({
-      op: 'init',
+  window.start = async ({
+    room,
+    rank,
+    mode,
+    layout,
+    cache,
+    model,
+    budgets,
+  }) => {
+    const client = await openFixture({
       rank,
       mode,
       layout,
       cache,
-      file: document.querySelector('input').files[0],
       wasm: await (await fetch(wasm)).arrayBuffer(),
+      openModel: () => document.querySelector('input').files[0],
+      chooseBanks(pos) {
+        const current = budgets.findLast((b) => b.at <= pos)
+        const [plan] = hybridOptions(model, 512, 20, current.net)
+        if (!plan) throw Error('No approved plan')
+        return plan.banks
+      },
+      async request(payload, signal) {
+        const start = performance.now()
+        const reply = room
+          ? await port.request(other, payload, signal)
+          : Uint8Array.fromBase64(await window.forward(payload.toBase64()))
+        stats.requests++
+        stats.bytes += payload.length + reply.length
+        stats.roundTripMs += performance.now() - start
+        return reply
+      },
     })
-    if (mode === 'local') return
+    window.call = client.call
+    window.addEventListener('pagehide', () => client.close(), { once: true })
+    if (mode === 'local' || !room) return
+    const { joinRoom } = await import('@hydra-mesh/peer-network')
     const active = await joinRoom({
       ...room,
       iceServers: [],
