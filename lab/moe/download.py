@@ -8,7 +8,9 @@ import subprocess
 import sys
 import time
 
-spec = json.loads(Path(__file__).with_name("weights.json").read_text())
+catalog = json.loads((Path(__file__).resolve().parents[1] / 'catalog/models.json').read_text())
+quant = os.environ.get('QUANT', 'UD-Q4_K_M')
+spec, = next(m['files'] for m in catalog if m['id'] == 'Qwen3.6-35B-A3B-' + quant)
 dest = Path(sys.argv[1])
 part = dest.with_name(dest.name + ".partial")
 chunk = 32 * 1024**2
