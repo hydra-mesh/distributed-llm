@@ -4,6 +4,10 @@ Browser-first ESM and TypeScript for **local GGUF inference**, **independent mod
 
 Start locally. Only the pinned Qwen2.5 0.5B Q4_K_M currently supports the public distributed API. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
 
+## Planning a session and preparing each laptop
+
+Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evaluates permitted Qwen3.6 quantizations against the initial RAM grants, free disk and verified parts on every laptop. It returns alternatives and transfer requests. Use `@hydra-mesh/distributed-llm/runtime` on each device to prepare its own assignment with host-supplied storage and transport. Internet downloads require an explicit allowance at planning and execution. [Dutch integration guide](src/runtime/) · [Three-laptop example](examples/session.mjs) · [Peer copy of one complete layer](lab/sharing/)
+
 ## Adaptive model choice and Dutch notes
 
 [Read the Dutch handover](MOE.md) · [Advisor API](src/advisor/) · [GGUF catalogue](lab/catalog/) · [D&D quality](lab/dutch/) · [9B to 4B handover](lab/switch/)
@@ -17,7 +21,7 @@ The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#3bc0bca34c347f5aed6f932586e2c5cd146e6167
+npm install github:hydra-mesh/distributed-llm#7a9ed4e12b0dbde1e6d3b67dbd40793f87c38c85
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)
@@ -48,6 +52,8 @@ All named function exports are also available at the package root.
 | [storage](src/storage/) | Import, enumerate, lease, read and remove artifacts without loading inference |
 | [distributed](src/distributed/) | Plan, serve and execute pinned Qwen stages, connect a transport, verify replay |
 | [advisor](src/advisor/) | Assess measured offers, account for replay and context growth, simulate alternative layouts |
+| [runtime](src/runtime/) | Prepare local parts, expose assigned byte ranges and use existing local or distributed engines |
+| [parts-q4.json](lab/moe/parts-q4.json) | Trusted file offsets and per-part SHA-256 for the pinned Qwen3.6 UD-Q4_K_M |
 | [models.json](lab/catalog/models.json) | Import pinned optional profiles separately. No automatic weight downloads |
 | [placement and profile](src/README.md) | Estimate state, evaluate ordered ranges and fence callbacks |
 

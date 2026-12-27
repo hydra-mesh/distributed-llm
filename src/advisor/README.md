@@ -82,6 +82,10 @@ At 131,072 tokens the UD-Q4_K_M variant requires an estimated 22,134,528,992 byt
 
 **Comparison with the current scheduler.** Running `new Scheduler([1, 1, 1]).allocate(40)` from the revision above returns 14/13/13. Assigning that many contiguous UD-Q6_K blocks at 98,304 positions would charge 13.531/11.735/12.122 GB including reserves. The third owner has only 10 GB. The model-aware 17/13/10 split uses 15.837/11.735/9.816 GB. This counterexample uses synthetic equal scores. The batch API assumes independent, similar work units and has no per-layer memory contract.
 
+## Initial inventory and storage
+
+[Session planning](session.ts) requires no runtime import. `planSession` returns the ordered alternatives, required transfers, optional copies and per-device placement. Use `projectedStorage` to simulate remaining space for a fallback. Send each laptop its own `deviceAssignment` through the host. See the [integration guide](../runtime/) and [working example](../../examples/session.mjs).
+
 ## Host-controlled scheduling
 
 Use `assessProfiles(request)` for the same eligibility checks as `adviseProfiles` in original offer order, without ranking or selecting anything. The host supplies any task scores, owns reservations, and can keep the optional recommendation separate from its scheduler.

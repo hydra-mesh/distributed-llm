@@ -151,3 +151,17 @@ Twee vaste getalreeksen meten de tijd om de mapping te openen, de eerste generat
 In beide proeven verschoof op positie 4 de verantwoordelijkheid voor 1.946.157.056 bytes aan expertgewichten naar B, op positie 9 bleef daarvan 486.539.264 bytes over en op positie 13 ging alles terug. B voerde daardoor 192 extra expertberekeningen uit. De 24 extra expertverzoeken en drie planwijzigingen verklaren het verschil met een vaste laagverdeling. De tests hadden verschillende invoer en dienen voor correctheid. De Nederlandse proef liep deels tegelijk met een installatietest.
 
 De technische Q4-proef op de CPU opende het model in 33,32 s. De eerste tokens na het opzetten van elke context verschenen na 6,11 s en 7,92 s. De twee reeksen leverden respectievelijk 0,23 en 0,30 tokens/s na het eerste token. Dit is één uitvoering per invoer, met geheugenmapping vanaf schijf. De zes andere quantisaties zijn uitsluitend doorgerekend.
+
+## Alleen de eigen gewichten per worker
+
+De [sessieplanner](../../src/runtime/README.md) berekende bij 14 en 10 GB synthetisch netto RAM, 512 posities en verschillende laagkosten een grens na laag 24. Voor de [uitvoeringsproef](results/shards.jsonl) kreeg elke worker alleen de eigen Blob uit het geverifieerde bestand. De eerste kreeg 13.603.952.608 bytes inclusief gedeelde gegevens, de tweede 8.530.576.384 bytes. De som is exact de bestandsgrootte. De tweede leest vanaf een aangepaste basisoffset. Samen leverden ze de zes verwachte token-ID's in 16 stappen met 262.400 berichtbytes.
+
+Beide testpagina's konden het lokale origineel openen voor het maken van de slices. Dit toont aan dat de rekenworkers zonder de overige gewichten functioneren. De [peer-overdracht](../sharing/) naar OPFS werd apart getest. Het daadwerkelijk genereren uit losse via peers aangeleverde bestanden moet nog op fysieke toestellen worden gevalideerd.
+
+```sh
+python3 lab/moe/parts.py --hash ../models/moe.gguf > /tmp/parts-q4.json
+cmp /tmp/parts-q4.json lab/moe/parts-q4.json
+SHARDS=1 MODES=layers node lab/moe/run.mjs
+```
+
+De generator aanvaardt via `--quant` ook de andere gepinde Qwen3.6-varianten, elk met hun eigen bijbehorende GGUF. Zonder `--hash` controleert hij alleen de header en ontbreken de deelhashes. Gebruik voor overdracht altijd een vertrouwd manifest met deelhashes.
