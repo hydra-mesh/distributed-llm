@@ -17,6 +17,13 @@ export interface Qwen36Options {
   parts: ReadonlyMap<number, Blob>
   /** Explicit expert cache per worker, separate from dense tensors and state. */
   cacheBytes: number
+  /** Opt-in two-owner routing. Helper leases these extra preceding parts. */
+  maxExpertBanks?: number
+  /** Coordinator only. Choose the last N local layers to offload at this position. */
+  chooseExpertBanks?: (
+    position: number,
+    signal: AbortSignal,
+  ) => number | Promise<number>
   signal?: AbortSignal
 }
 export interface Qwen36Result {
@@ -37,6 +44,7 @@ export interface Qwen36Stats {
   bypassBytes: number
   denseBytes: number
   peakCacheBytes: number
+  routedRequests: number
   requests: number
   shard: { base: number; bytes: number; split: number }
 }
@@ -109,14 +117,27 @@ export function validateQwen36Stage(o: Qwen36Options) {
     next = t.end
   }
   if (!start && next !== 40) throw Error('Incomplete stage coverage')
-  const first = start === 0 ? 0 : start + 1
-  if (owner.parts.length !== end - first + 1) throw Error('Incomplete stage')
+  const capacity = o.maxExpertBanks ?? 0
+  if (
+    !Number.isInteger(capacity) ||
+    capacity < 0 ||
+    capacity > (start || end) ||
+    (capacity && (start ? end !== 40 : targets.length !== 1)) ||
+    (capacity && !start
+      ? typeof o.chooseExpertBanks !== 'function'
+      : o.chooseExpertBanks !== undefined)
+  )
+    throw Error('Invalid Qwen3.6 expert grant')
+  const ownedFirst = start === 0 ? 0 : start + 1
+  const first = start ? ownedFirst - capacity : 0
+  if (owner.parts.length !== end - ownedFirst + 1)
+    throw Error('Incomplete stage')
   const blobs: Blob[] = []
   for (let id = first; id <= end; id++) {
     const span = manifest.parts[id],
       file = parts.get(id)
     if (
-      owner.parts[id - first] !== id ||
+      (id >= ownedFirst && owner.parts[id - ownedFirst] !== id) ||
       span.part !== id ||
       !(file instanceof Blob) ||
       file.size !== span.length
@@ -125,6 +146,7 @@ export function validateQwen36Stage(o: Qwen36Options) {
     blobs.push(file)
   }
   return {
+    capacity,
     maxCache,
     targets,
     start,
@@ -145,10 +167,20 @@ function header(
   context: number,
   sequence: number,
   pos: number,
+  banks?: number,
+  ordinal = 0,
 ) {
   return new Uint8Array(
-    Uint32Array.of(0x51333602, ...ids, start, end, context, sequence, pos)
-      .buffer,
+    Uint32Array.of(
+      banks === undefined ? 0x51333602 : 0x51333603,
+      ...ids,
+      start,
+      end,
+      context,
+      sequence,
+      pos,
+      ...(banks === undefined ? [] : [banks, ordinal]),
+    ).buffer,
   )
 }
 function packet(h: Uint8Array, data: Uint8Array) {
@@ -172,6 +204,7 @@ export async function openQwen36Stage(options: Qwen36Options) {
   const { signal, transport, peer, session, cacheBytes } = options
   signal?.throwIfAborted()
   const {
+    capacity,
     maxCache,
     targets,
     start,
@@ -188,6 +221,11 @@ export async function openQwen36Stage(options: Qwen36Options) {
     { signal },
   )
   if (!response.ok) throw Error('Cannot load Qwen3.6 WASM')
+  const baseHeaderBytes = header(ids, start, end, context, 0, 0).byteLength
+  let banks = 0,
+    ordinal = 0,
+    routedRequests = 0
+  const choose = options.chooseExpertBanks
   let position = 0,
     sequence = 0,
     requests = 0,
@@ -206,15 +244,26 @@ export async function openQwen36Stage(options: Qwen36Options) {
     context,
     onToken: (token) => emit?.(token),
     cache: cacheBytes,
-    mode: 'layers',
+    mode: capacity ? 'adaptive' : 'layers',
+    async chooseBanks(pos, deadline) {
+      if (!choose || pos !== position || ordinal)
+        throw Error('Unexpected routing decision')
+      const next = await choose(pos, deadline)
+      if (!Number.isInteger(next) || next < 0 || next > capacity)
+        throw Error('Exceeded expert grant')
+      banks = next
+      return next
+    },
     signal,
     wasm: await response.arrayBuffer(),
     async request(data, deadline) {
+      const expert = ordinal < banks
+      const index = expert ? end - banks + ordinal : position
       if (
         rank ||
         position >= context ||
-        new DataView(data.buffer, data.byteOffset).getUint32(0, true) !==
-          position
+        data[4] !== (expert ? 8 : 0) ||
+        new DataView(data.buffer, data.byteOffset).getUint32(0, true) !== index
       )
         throw Error('Unexpected Qwen3.6 position')
       for (const target of targets) {
@@ -226,17 +275,25 @@ export async function openQwen36Stage(options: Qwen36Options) {
           context,
           sequence,
           position,
+          capacity ? banks : undefined,
+          ordinal,
         )
         const reply = body(
           h,
           await transport!.request(target.peer, packet(h, data), deadline),
-          8192,
+          expert ? 65536 : 8192,
         )
         deadline.throwIfAborted()
-        data.set(reply, 16)
         requests++
+        if (expert) {
+          ordinal++
+          routedRequests++
+          return reply
+        }
+        data.set(reply, 16)
       }
       position++
+      ordinal = 0
       return data.slice(16)
     },
   })
@@ -268,22 +325,50 @@ export async function openQwen36Stage(options: Qwen36Options) {
         abort.throwIfAborted()
         if (sender !== peer || busy || closed)
           throw Error('Unexpected Qwen3.6 peer or position')
-        const fresh = header(ids, start, end, context, sequence + 1, 0)
-        const reset = position > 0 && fresh.every((v, i) => frame[i] === v)
+        // A routed position has zero or more ordered expert requests and one layer request.
+        if (
+          !(frame instanceof Uint8Array) ||
+          frame.length !== baseHeaderBytes + (capacity ? 8 : 0) + 8208
+        )
+          throw Error('Invalid Qwen3.6 frame')
+        const count = capacity
+          ? new DataView(frame.buffer, frame.byteOffset).getUint32(
+              baseHeaderBytes,
+              true,
+            )
+          : 0
+        if (count > capacity || (ordinal && count !== banks))
+          throw Error('Exceeded or changed expert grant')
+        const make = (seq: number, pos: number) =>
+          header(
+            ids,
+            start,
+            end,
+            context,
+            seq,
+            pos,
+            capacity ? count : undefined,
+            ordinal,
+          )
+        const fresh = make(sequence + 1, 0)
+        const reset =
+          !ordinal && position > 0 && fresh.every((v, i) => frame[i] === v)
         const expected = reset ? 0 : position
         if (expected >= context) throw Error('Context exhausted')
-        const h = reset
-          ? fresh
-          : header(ids, start, end, context, sequence, position)
+        const h = reset ? fresh : make(sequence, position)
         const payload = body(h, frame, 8208)
+        const expert = ordinal < count
+        const n = expert ? 8 : 0
         if (
           new DataView(payload.buffer, payload.byteOffset).getUint32(
             0,
             true,
-          ) !== expected ||
-          payload.subarray(4, 16).some(Boolean)
+          ) !== (expert ? start - count + ordinal : expected) ||
+          payload[4] !== n ||
+          new Set(payload.subarray(5, 5 + n)).size !== n ||
+          payload.subarray(5 + n, 16).some(Boolean)
         )
-          throw Error('Wrong Qwen3.6 position')
+          throw Error('Wrong Qwen3.6 position or expert selection')
         busy = true
         const stop = () => close(abort.reason)
         abort.addEventListener('abort', stop, { once: true })
@@ -291,10 +376,19 @@ export async function openQwen36Stage(options: Qwen36Options) {
           const reply = await worker.call<Uint8Array>({
             op: 'serve',
             payload,
+            banks: count,
             reset,
           })
           if (reset) sequence++
-          position = expected + 1
+          banks = count
+          if (expert) {
+            ordinal++
+            routedRequests++
+            position = expected
+          } else {
+            position = expected + 1
+            ordinal = 0
+          }
           requests++
           return packet(h, reply)
         } catch (e) {
@@ -324,7 +418,7 @@ export async function openQwen36Stage(options: Qwen36Options) {
     },
     async stats(): Promise<Qwen36Stats> {
       const stats = await worker.call<Qwen36Stats>({ op: 'stats' })
-      return { ...stats, requests }
+      return { ...stats, requests, routedRequests }
     },
     async generate({
       prompt,

@@ -7,7 +7,8 @@ export function openQwenWorker(options: {
   end: number
   context: number
   onToken?: (id: number) => void
-  mode: 'layers'
+  mode: 'layers' | 'adaptive'
+  chooseBanks?: (pos: number, deadline: AbortSignal) => Promise<number>
   rank: number
   cache: number
   wasm: ArrayBuffer

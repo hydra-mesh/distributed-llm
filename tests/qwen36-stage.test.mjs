@@ -225,3 +225,60 @@ test('three owners require exact coverage and reject stale previous sequences', 
   await assert.rejects(stage.stats(), /left/)
   for (const f of followers) f.close()
 })
+
+test('adaptive routing bounds extra leases and authenticates order within a position', async (t) => {
+  const { helper, coordinator } = mockWorkers(t)
+  const o = { ...helper, maxExpertBanks: 2 }
+  const missing = new Map(o.parts)
+  missing.delete(37)
+  assert.throws(() => validateQwen36Stage({ ...o, parts: missing }), /missing/)
+  assert.throws(
+    () => validateQwen36Stage({ ...o, maxExpertBanks: 39 }),
+    /grant/,
+  )
+  assert.throws(
+    () => validateQwen36Stage({ ...coordinator, maxExpertBanks: 2 }),
+    /grant/,
+  )
+  assert.throws(
+    () => validateQwen36Stage({ ...o, chooseExpertBanks: () => 0 }),
+    /grant/,
+  )
+  const b = await openQwen36Stage(o)
+  function frame(count, ordinal, layer, seq = 0) {
+    const words = Uint32Array.of(
+      0x51333603,
+      ...o.session.split('-').map(Number),
+      38,
+      40,
+      512,
+      seq,
+      0,
+      count,
+      ordinal,
+    )
+    const data = new Uint8Array(48 + 8208)
+    data.set(new Uint8Array(words.buffer))
+    data[48] = layer
+    if (ordinal < count) data.set([8, 1, 2, 3, 4, 5, 6, 7, 8], 52)
+    return data
+  }
+  const send = (data) =>
+    coordinator.transport.request('B', data, new AbortController().signal)
+  await assert.rejects(send(frame(3, 0, 35)), /grant/)
+  await assert.rejects(send(frame(2, 1, 37)), /stale/)
+  await assert.rejects(send(frame(2, 0, 37)), /selection/)
+  const duplicate = frame(2, 0, 36)
+  duplicate[54] = 1
+  await assert.rejects(send(duplicate), /selection/)
+  await send(frame(2, 0, 36))
+  await assert.rejects(send(frame(2, 0, 36)), /stale/)
+  await assert.rejects(send(frame(1, 1, 0)), /grant/)
+  await send(frame(2, 1, 37))
+  await send(frame(2, 2, 0))
+  await send(frame(1, 0, 37, 1))
+  await send(frame(1, 1, 0, 1))
+  assert.equal((await b.stats()).routedRequests, 3)
+  assert.equal((await b.stats()).requests, 5)
+  b.close()
+})

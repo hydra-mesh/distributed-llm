@@ -4,7 +4,17 @@ import { tensors } from './tensors.mjs'
 import { decoder, experts } from './decoder.mjs'
 
 // Single outstanding operation per worker in a fresh, isolated test room.
-let local, context, reset, t, model, mode, rank, waiter, limit, remoteCount
+let boundary,
+  local,
+  context,
+  reset,
+  t,
+  model,
+  mode,
+  rank,
+  waiter,
+  limit,
+  remoteCount
 let banks = 0,
   position = 0,
   assign,
@@ -49,8 +59,8 @@ async function request(index, x, ids = []) {
 }
 
 async function route(layer, x, ids) {
-  if (mode === 'hybrid') {
-    if (layer < 20 - banks) return experts(t, layer, x, ids)
+  if (mode === 'hybrid' || mode === 'adaptive') {
+    if (layer < boundary - banks) return experts(t, layer, x, ids)
     const result = await request(layer, x, ids)
     remoteCount += ids.length
     return ids.map((_, j) => result.subarray(j * 2048, (j + 1) * 2048))
@@ -77,21 +87,22 @@ async function setup(o) {
   rank = o.rank
   const base = o.fileOffset ?? 0
   limit = base + o.file.size
-  const split = mode === 'layers' ? (o.split ?? 20) : 20
+  const split = mode === 'layers' || mode === 'adaptive' ? (o.split ?? 20) : 20
+  boundary = split
   if (
     !Number.isInteger(split) ||
     split < 1 ||
     split > 40 ||
     !Number.isSafeInteger(base) ||
     base < 0 ||
-    (base && (!rank || mode !== 'layers'))
+    (base && (!rank || (mode !== 'layers' && mode !== 'adaptive')))
   )
     throw Error('Invalid shard')
   remoteCount = 0
   const { instance } = await WebAssembly.instantiate(o.wasm)
   const reader = new FileReaderSync()
   // Restrict the read surface to this owner's layer or expert ranges.
-  const staged = mode === 'layers' || mode === 'hybrid'
+  const staged = mode === 'layers' || mode === 'hybrid' || mode === 'adaptive'
   local = o.end === 40 && !rank
   const first = o.start ?? (rank ? split : 0),
     last = o.end ?? (staged && !rank ? split : 40)
@@ -101,7 +112,9 @@ async function setup(o) {
     for (const [name, v] of Object.entries(o.layout)) {
       const layer = Number(name.split('.')[1])
       const start =
-        mode === 'hybrid' && name.endsWith('_exps') ? 20 - banks : split
+        (mode === 'hybrid' || mode === 'adaptive') && name.endsWith('_exps')
+          ? split - banks
+          : split
       if (mode === 'layers') {
         if (Number.isInteger(layer) ? layer < first || layer >= last : rank)
           continue
@@ -139,15 +152,16 @@ async function setup(o) {
   t = tensors(o.layout, read, instance.exports, o.cache)
   t.stats.allowedBytes = spans.reduce((sum, [a, b]) => sum + b - a, 0)
   if (o.split !== undefined) t.stats.shard = { base, bytes: o.file.size, split }
-  if (mode === 'hybrid') {
+  if (mode === 'hybrid' || mode === 'adaptive') {
     receive = hybridReceiver()
-    t.stats.changes = []
+    if (mode === 'hybrid') t.stats.changes = []
     assign = (pos, next) => {
+      if (next === banks) return
       banks = next
       restrict()
       t.evictOutside(allowed)
       t.stats.allowedBytes = spans.reduce((sum, [a, b]) => sum + b - a, 0)
-      t.stats.changes.push({ pos, banks, allowedBytes: t.stats.allowedBytes })
+      t.stats.changes?.push({ pos, banks, allowedBytes: t.stats.allowedBytes })
     }
   }
   reset = () => {
@@ -155,7 +169,10 @@ async function setup(o) {
       t,
       first,
       last,
-      mode === 'experts' || (mode === 'hybrid' && !rank) ? route : null,
+      mode === 'experts' ||
+        ((mode === 'hybrid' || mode === 'adaptive') && !rank)
+        ? route
+        : null,
       context,
     )
   }
@@ -189,9 +206,10 @@ async function generate({ input, count, offset = 0, stream }) {
   for (let pos = offset; tokens.length < count; pos++) {
     position = pos
     if (mode === 'hybrid') await reassign(pos)
+    if (mode === 'adaptive') assign(pos, await exchange({ planAt: pos }))
     const h = await model.apply(t.embedding(input[pos] ?? tokens.at(-1)), pos)
     const result =
-      (mode === 'layers' && !local) || mode === 'hybrid'
+      (mode === 'layers' && !local) || mode === 'hybrid' || mode === 'adaptive'
         ? await request(pos, h)
         : h
     if (result.length !== 2048) throw Error('Missing layer result')
@@ -226,6 +244,7 @@ self.onmessage = async ({ data }) => {
         self.postMessage({ result: await generate(data) })
         break
       case 'serve':
+        if (mode === 'adaptive') assign(null, data.banks)
         self.postMessage({ result: await serve(data.payload) })
         break
       case 'stats':

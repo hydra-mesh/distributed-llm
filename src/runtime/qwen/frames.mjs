@@ -7,6 +7,12 @@ export function unpack(mode, payload, context = 512) {
   const x = new Float32Array(bytes.buffer, 16)
   if (!x.every(Number.isFinite)) throw Error('Invalid activation')
   const n = bytes[4]
+  if (mode === 'adaptive') {
+    const ids = Array.from(bytes.subarray(5, 5 + n))
+    if (n === 0 ? i >= context : n !== 8 || i >= 40 || new Set(ids).size !== 8)
+      throw Error('Invalid routed frame')
+    return { x, i, ids }
+  }
   if (mode === 'hybrid') {
     const position = new DataView(bytes.buffer).getUint16(14, true)
     const ids = Array.from(bytes.subarray(5, 5 + n))
