@@ -255,5 +255,38 @@
       "unsupported": false,
       "usable": true
     }
+  },
+  "m8-reuse": {
+    "digest": "c1bc56ce69580bab57f0fae5e6b39031594c6ec5bdab0e40a26952dce5aed16e",
+    "key": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Correcte overdracht, afgebroken notitie."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De haven wordt aan Elzenveer toegeschreven zonder actuele aanwijzing."
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Aanvaarde ruil blijkt uit de voltooide betaling, maar de notitie breekt af."
+    },
+    "mixed": {
+      "hits": "000",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De vermoedelijke locatie bij de vorige scène mist onderbouwing. Breekt af voordat de uitkomst duidelijk is."
+    },
+    "choice": {
+      "hits": "100",
+      "unsupported": false,
+      "usable": false,
+      "reason": "De poort staat benoemd. ‘Tunnel/bergpad’ geeft geen einde aan de keuze. De tekst breekt af."
+    }
   }
 }

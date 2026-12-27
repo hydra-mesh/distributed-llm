@@ -72,3 +72,17 @@ Het 9B-model behandelde “Amai” ook als personage. Bovendien schreef het een 
 ## Kosten van de modelinstructies
 
 Bij dezelfde gebruikersvraag verwerkte Qwen3.5 per verzoek 98 tot 126 tokens, Ministral 3B 624 tot 656. De modellen hebben elk hun eigen tokenizer en chatsjabloon. Het [sjabloon van Ministral](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512/blob/main/chat_template.jinja) voegt standaard gedetailleerde instructies toe over onder meer datum, tools en webtoegang. Controleer bij herhaling ook op datumafhankelijke verschillen. Het harnas biedt het model geen tools of internettoegang aan. De scheduler heeft baat bij de gemeten lengte van de volledige invoer en de herbruikbare prefix.
+
+## Ministral 8B met hergebruik
+
+In een [afzonderlijke run](https://github.com/hydra-mesh/distributed-llm/actions/runs/52030312337) is `--reuse` toegevoegd aan de oorspronkelijke taak, met dezelfde vragen en volgorde. Via de workflow is dat `reuse=true`. Zie [de gegevens](results/m8-reuse.jsonl). Na de eerste vraag kon de runtime 534 tot 600 invoertokens per verzoek hergebruiken bij een totale invoer van 624 tot 656 tokens. De eerste beslissing vergde 174,94 s. De mediane beslissing inclusief de eerste vergde 28,87 s en de mediane notitie 71,84 s. Dit verkent het gedeelde sjabloon van onafhankelijke fragmenten. Het is geen bewijs voor een groeiende sessie.
+
+Het model leverde één terechte JA en vier terechte NEE-antwoorden. De vijf opgevraagde teksten bevatten samen zeven van twaalf feiten. Twee daarvan bleven na de beslissing over. Alle vijf teksten bereikten de grens van tachtig tokens en bleven onaf. Twee bevatten ongefundeerde toevoegingen. De sleutelcorrectie lukte inhoudelijk, maar de locatie van de haven werd opnieuw ingevuld uit de oude wiki.
+
+**Eerste run PARTIAL.** Zonder hergebruik liep de [8B-taak](https://github.com/hydra-mesh/distributed-llm/actions/runs/52027566232/job/160866020686) tegen de toenmalige grens van 45 minuten. De hele workflow toont daarom `cancelled`. De vier overige taken slaagden. Het [deelbestand](partial/m8.jsonl) bevat veertien antwoorden. Alleen de laatste beslissing over de onbevestigde theorie ontbreekt. Het telt niet mee in bovenstaande totaalscores. De workflowreserve is voor volgende runs verhoogd tot honderd minuten per taak.
+
+Bij de veertien gemeenschappelijke vragen kwamen alle negen beslissingen en drie van de vijf notities woordelijk overeen. De teksten over de ruil en het bergpad verschilden. Verschillende uitvoeringen met dezelfde CPU-aanduiding en modelhash garanderen dus geen identieke antwoorden. De oorzaak is niet geïsoleerd. De negen beslissingen duurden zonder hergebruik mediaan 163,02 s en met hergebruik 28,65 s. Voor de vijf notities was dit respectievelijk 201,28 en 71,84 s. Beide runners meldden Xeon 6975P-C. Dit zijn afzonderlijke momentopnamen, geen gecontroleerde snelheidstest op één vaste host.
+
+## Advies voor Hydra
+
+Bepaal samen met Nederlandstalige spelers welke weglatingen en toevoegingen zij accepteren. Beoordeel vervolgens nieuwe fragmenten zonder de modelnamen te tonen. Controleer specifiek of de notitie aansluit bij de **laatste** correctie, de bron van plaatsnamen en de rolverdeling. Laat de gebruiker de uitkomst bevestigen voordat die onderdeel wordt van de campagnegeschiedenis. Geen van deze korte proeven kwalificeert autonome live-notities.
