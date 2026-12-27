@@ -117,3 +117,29 @@ test('fixed note reviews match the current synthetic outputs', () => {
   assert.equal(direct.notes.delivered, 3)
   assert.equal(direct.gate.skipped, 5)
 })
+
+test('zero cache still executes all experts and Dutch correction is consistent', async () => {
+  const [uncached] = await rows('no-cache')
+  const [cached] = await rows('count')
+  assert.deepEqual(uncached.tokens, cached.tokens)
+  assert.equal(uncached.owners[0].hitBytes, 0)
+  assert.equal(
+    uncached.owners[0].expertBytes,
+    cached.owners[0].expertBytes + cached.owners[0].hitBytes,
+  )
+  const [, expected] = await rows('reference')
+  assert.equal(expected.synthetic, 'Daan')
+  const actual = await rows('correction')
+  assert.deepEqual(
+    actual.map((a) => a.mode),
+    ['local', 'layers', 'experts'],
+  )
+  for (const a of actual) {
+    assert.deepEqual(a.tokens, expected.output)
+    assert.equal(a.steps, expected.input.length + a.tokens.length - 1)
+    assert.equal(
+      a.owners.reduce((s, b) => s + b.expertCalls, 0),
+      320 * a.steps,
+    )
+  }
+})

@@ -91,3 +91,9 @@ node lab/moe/score.mjs lab/moe/results/dutch.jsonl lab/moe/results/direct.jsonl
 ## 131.072 posities reserveren
 
 Met dezelfde 35B-gewichten op schijf accepteerde de native llama.cpp-binding [131.072 posities](results/allocation.jsonl). De twee korte controles met 11 en 39 invoertokens gaven dezelfde uitvoer als bij 512 posities. De tweede gaf de gecorrigeerde naam Daan. De native piek-RSS in deze run was 16.624.052 KiB inclusief bestandspagina’s. De limiet van het hele systeem was 16 GiB. Geen OOM-kill. Dit bewijst een werkelijke allocatie en generatie met de instelling. De context werd niet tot 131.072 gevuld, er is geen gemeten recall op die afstand. Afzonderlijk is een kleine [browserconfiguratie](../switch/) met Qwen3.5 4B op die capaciteit geopend.
+
+## Extra controles in de browser
+
+De [Nederlandse correctie](results/correction.jsonl) vroeg wie de sleutel kreeg. Alle drie de browserconfiguraties leverden de beide verwachte ID’s voor Daan. De invoer had 39 tokens, plus één teruggevoerde voorspelling. De laagverdeling gebruikte 40 retouren en 656.000 bytes. De expertverdeling gebruikte 1594 retouren en 64.463.776 bytes. De helper berekende 6272 externe experts over de 40 posities. Tijdens een deel van de expertproef liep ook een pakketinstallatietest. Gebruik deze reeks voor correctheid.
+
+De [lokale telproef zonder expertcache](results/no-cache.jsonl) vroeg 9,78 GB aan expertmatrices op tegenover 5,12 GB met 1 GiB LRU. Dat is 47,6% minder aangevraagde bytes bij hetzelfde antwoord. De piek-PSS ging van 2560 naar 3881 MiB. Met de LRU duurde de berekening 31,99 s en zonder 42,27 s. Gewone matrices bleven in beide varianten beschikbaar. De OS-cache bleef aan. Houd bij het kiezen van een cache dus rekening met leesvolume én beschikbaar geheugen. De selectie van experts op een telvoorbeeld hoeft die van een vier uur durende campagne niet te voorspellen.

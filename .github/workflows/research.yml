@@ -22,6 +22,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - run: node --test lab/dutch/score.test.mjs
+      - if: runner.os == 'Linux'
+        run: python3 lab/catalog/test_catalog.py
       - run: node tests/scenarios.mjs
       - run: node examples/example.mjs
       - run: node examples/example.ts
