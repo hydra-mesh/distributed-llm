@@ -95,3 +95,69 @@ test('recorded concurrent Q4 sessions preserve output across expert ownership ch
     }
   }
 })
+
+test('all seven complete GGUFs match both native runs in two browser stages', async () => {
+  const manifests = JSON.parse(await read('serial36/parts.json'))
+  const results = (await read('serial36/results.jsonl'))
+    .trim()
+    .split('\n')
+    .map(JSON.parse)
+  const profiles = models.filter((m) => m.id.startsWith('Qwen3.6-35B-A3B-'))
+  assert.equal(profiles.length, 7)
+  const expected = profiles.map((m) => m.quant).sort()
+  assert.deepEqual(Object.keys(manifests).sort(), expected)
+  assert.deepEqual(results.map((r) => r.quant).sort(), expected)
+  assert.deepEqual(
+    manifests['UD-Q4_K_M'],
+    JSON.parse(await read('moe/parts-q4.json')),
+  )
+  for (const { quant, first, second, browser } of results) {
+    const model = profiles.find((m) => m.quant === quant)
+    const manifest = manifests[quant]
+    assert.equal(manifest.sha256, model.files[0].sha256)
+    assert.equal(manifest.parts.length, 41)
+    assert.equal(manifest.sha256ByPart.length, 41)
+    let offset = 0
+    for (const [part, length] of [
+      model.sharedBytes,
+      ...model.blockBytes,
+    ].entries()) {
+      assert.deepEqual(manifest.parts[part], { part, offset, length })
+      assert.match(manifest.sha256ByPart[part], /^[a-f0-9]{64}$/)
+      offset += length
+    }
+    assert.equal(offset, model.bytes)
+    assert.equal(browser.quant, quant)
+    assert.equal(browser.rows.length, 2)
+    assert.equal(browser.stats.length, 2)
+    for (const rows of [first, second]) {
+      assert.deepEqual(
+        rows.map((r) => r.id),
+        ['mini', 'correction'],
+      )
+      for (const [i, r] of rows.entries()) {
+        assert.equal(r.modelBytes, model.bytes)
+        assert.equal(r.sha256, manifest.sha256)
+        assert.equal(r.quant, quant)
+        assert.equal(r.mmap, true)
+        assert.deepEqual(r.input, first[i].input)
+        const b = browser.rows[i]
+        assert.equal(b.id, r.id)
+        assert.deepEqual(b.tokens, r.output)
+        assert.equal(b.synthetic, r.synthetic)
+        assert.equal(b.synthetic, i ? 'Daan' : ' 5, 6,')
+        assert.equal(b.matched, true)
+      }
+    }
+    assert.equal(
+      browser.stats.reduce((n, s) => n + s.shard.bytes, 0),
+      model.bytes,
+    )
+    for (const s of browser.stats) {
+      assert.equal(s.requests, 57)
+      assert.equal(s.layerCalls, 20 * s.requests)
+      assert.equal(s.expertCalls, 8 * s.layerCalls)
+      assert.ok(s.peakCacheBytes > 0 && s.peakCacheBytes <= 384 * 2 ** 20)
+    }
+  }
+})

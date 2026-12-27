@@ -65,6 +65,7 @@ All named function exports are also available at the package root.
 | [distributed](src/distributed/) | Plan, serve and execute pinned Qwen stages, connect a transport, verify replay |
 | [advisor](src/advisor/) | Assess measured offers, account for replay and context growth, simulate alternative layouts |
 | [runtime](src/runtime/) | Prepare local parts, expose assigned byte ranges and use existing local or distributed engines |
+| [parts.json](lab/serial36/parts.json) | [Seven complete Qwen3.6 variants](lab/serial36/), indexed by quantization with 41 part digests each |
 | [parts-q4.json](lab/moe/parts-q4.json) | Trusted file offsets and per-part SHA-256 for the pinned Qwen3.6 UD-Q4_K_M |
 | [models.json](lab/catalog/models.json) | Import pinned optional profiles separately. No automatic weight downloads |
 | [placement and profile](src/README.md) | Estimate state, evaluate ordered ranges and fence callbacks |

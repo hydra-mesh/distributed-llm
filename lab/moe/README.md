@@ -133,7 +133,7 @@ ROUTE=host MODES=hybrid CASE=correction node lab/moe/run.mjs
 
 ## Technische quantisatiebenchmark
 
-De native referentie accepteert de zeven gepinde quantisaties uit de [catalogus](../catalog/models.json). Gebruik een geïsoleerde CPU-omgeving met geheugenlimiet en de eerder beschreven native installatie. Geef het overeenkomstige lokale bestand mee. De volledige SHA-256 wordt gecontroleerd vóór het laden. Het browserlab blijft beperkt tot Q4.
+De native referentie accepteert de zeven gepinde quantisaties uit de [catalogus](../catalog/models.json). Gebruik een geïsoleerde CPU-omgeving met geheugenlimiet en de eerder beschreven native installatie. Geef het overeenkomstige lokale bestand mee. De volledige SHA-256 wordt gecontroleerd vóór het laden. Het browserlab in deze map gebruikt Q4. Het [seriële browserlab](../serial36/) test alle zeven varianten.
 
 ```sh
 QUANT=UD-Q4_K_M MODEL=../models/moe.gguf SUITE=technical node lab/moe/reference.mjs
