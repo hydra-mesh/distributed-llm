@@ -1,0 +1,189 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Qwen3.6 public API chain</title>
+<input type="file" />
+<script type="module">
+  import { joinRoom } from '@hydra-mesh/peer-network'
+  import { peerNetwork } from '@hydra-mesh/distributed-llm/distributed'
+  import {
+    prepareDevice,
+    openQwen36Stage,
+    qwen36Tokenizer,
+  } from '@hydra-mesh/distributed-llm/runtime'
+  import manifest from '@hydra-mesh/distributed-llm/parts-q4.json'
+  import { sha256 } from '@noble/hashes/sha2.js'
+
+  const input = document.querySelector('input')
+  const chunkBytes = 124 * 1024
+  let port, unsubscribe, stage, tokenizer
+
+  // This pinned Q4 has exactly one contiguous extent for each of its 41 parts.
+  function extent(part) {
+    const span = manifest.parts[part]
+    if (!span || span.part !== part) throw Error('Invalid Q4 part')
+    return span
+  }
+  function slice(part) {
+    const { offset, length } = extent(part)
+    const file = input.files[0].slice(offset, offset + length)
+    if (file.size !== length) throw Error('Incomplete source file')
+    return file
+  }
+  async function verified(file, part) {
+    if (file.size !== extent(part).length) return false
+    const hash = sha256.create()
+    for await (const chunk of file.stream()) hash.update(chunk)
+    return hash.digest().toHex() === manifest.sha256ByPart[part]
+  }
+  window.join = async (config) => {
+    window.room = await joinRoom(config)
+    port = peerNetwork(window.room)
+    return window.room.peerId
+  }
+
+  window.share = ({ peer, parts }) => {
+    if (unsubscribe || stage) throw Error('Service already open')
+    const ranges = new Map(parts.map((part) => [part, slice(part)]))
+    const sent = (window.sent = { requests: 0, bytes: 0 })
+    unsubscribe = port.listen(async (sender, payload) => {
+      if (sender !== peer || payload.length !== 12)
+        throw Error('Unauthorized request')
+      const view = new DataView(
+        payload.buffer,
+        payload.byteOffset,
+        payload.byteLength,
+      )
+      const part = ranges.get(view.getUint32(0, true))
+      const offset = view.getUint32(4, true)
+      const length = view.getUint32(8, true)
+      if (
+        !part ||
+        !length ||
+        length > chunkBytes ||
+        offset + length > part.size
+      )
+        throw Error('Request outside authorized parts')
+      const reply = new Uint8Array(
+        await part.slice(offset, offset + length).arrayBuffer(),
+      )
+      sent.requests++
+      sent.bytes += reply.length
+      return reply
+    })
+  }
+  window.unshare = () => {
+    unsubscribe()
+    unsubscribe = undefined
+    return window.sent
+  }
+
+  window.prepare = async ({ assignment, grant }) => {
+    if (input.files.length || assignment.id !== window.room.peerId)
+      throw Error('Expected fresh receiving peer')
+    const root = await navigator.storage.getDirectory()
+    for await (const name of root.keys())
+      throw Error('Unexpected OPFS entry: ' + name)
+    let bytes = 0,
+      requests = 0
+    const host = {
+      async read(transfer, offset, length, signal) {
+        if (!transfer.from || transfer.to !== window.room.peerId)
+          throw Error('Peer transfer required')
+        const req = new Uint8Array(12)
+        const view = new DataView(req.buffer)
+        view.setUint32(0, transfer.part, true)
+        view.setUint32(4, offset, true)
+        view.setUint32(8, length, true)
+        const data = await port.request(transfer.from, req, signal)
+        bytes += data.length
+        requests++
+        return data
+      },
+      async stage({ part }) {
+        const name = 'pending-' + crypto.randomUUID()
+        const file = await root.getFileHandle(name, { create: true })
+        let writer
+        return {
+          async write(offset, data) {
+            writer ??= await file.createWritable()
+            await writer.write({ type: 'write', position: offset, data })
+          },
+          async verify() {
+            await writer.close()
+            writer = null
+            return verified(await file.getFile(), part)
+          },
+          async commit() {
+            await file.move(manifest.sha256ByPart[part])
+          },
+          async abort() {
+            try {
+              await writer?.abort()
+            } finally {
+              await root.removeEntry(name)
+            }
+          },
+        }
+      },
+    }
+    const start = performance.now()
+    await prepareDevice(assignment, 'required', { ...grant, manifest }, host, {
+      chunkBytes,
+      signal: AbortSignal.timeout(900000),
+    })
+    return { bytes, requests, elapsedMs: performance.now() - start }
+  }
+
+  window.activate = async ({ assignment, peer, session }) => {
+    if (
+      stage ||
+      unsubscribe ||
+      assignment.id !== window.room.peerId ||
+      assignment.sha256 !== manifest.sha256
+    )
+      throw Error('Unexpected stage assignment or active listener')
+    const sender = assignment.owner.start === 0
+    if (sender !== Boolean(input.files.length))
+      throw Error('Wrong source for this owner')
+    const root = sender ? null : await navigator.storage.getDirectory()
+    const parts = new Map()
+    let bytes = 0
+    for (const part of assignment.owner.parts) {
+      // The launcher verifies the original GGUF before passing it to A.
+      // B reopens the committed files from OPFS, including on warm starts.
+      const file = sender
+        ? slice(part)
+        : await (
+            await root.getFileHandle(manifest.sha256ByPart[part])
+          ).getFile()
+      if (!sender && !(await verified(file, part)))
+        throw Error('Stored part failed readback')
+      bytes += file.size
+      parts.set(part, file)
+    }
+    if (sender) tokenizer ??= await qwen36Tokenizer(parts.get(0))
+    stage = await openQwen36Stage({
+      assignment,
+      peer,
+      session,
+      transport: port,
+      parts,
+      cacheBytes: 384 * 2 ** 20,
+    })
+    return { bytes, parts: [...parts.keys()] }
+  }
+  window.generate = async ({ prompt, maxTokens }) => {
+    const inputIds = Array.isArray(prompt) ? prompt : tokenizer.chat(prompt)
+    const result = await stage.generate({ prompt: inputIds, maxTokens })
+    return { ...result, input: inputIds, text: tokenizer.decode(result.tokens) }
+  }
+  window.finish = async () => {
+    const active = stage
+    stage = undefined
+    try {
+      return await active.stats()
+    } finally {
+      await active.close()
+    }
+  }
+</script>

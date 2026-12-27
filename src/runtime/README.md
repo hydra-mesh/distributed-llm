@@ -70,6 +70,53 @@ De host controleert de bevoegdheid van de afzender en de actualiteit van de rese
 | Eerste Q4-laag kopiëren | PASS via [WebRTC en OPFS](../../lab/sharing/) | Twee browsers op één machine, overige inventaris gesimuleerd |
 | Beschadigd fragment | PASS voor weigeren en opruimen | Eén expertprojectie |
 | 24 en 16 lagen | PASS in het [Q4-lab](../../lab/moe/README.md) | Twee workers kregen afzonderlijke slices uit één bestand |
+| [Qwen3.6-ketentest](../../lab/chain/) | PASS op één host | Twee browserprocessen, lege ontvanger, twee lagen via WebRTC, generatie en herstart met OPFS |
 | Directe uitvoering uit gedistribueerde OPFS-delen op fysieke laptops | UNTESTED | De overdracht en generatie zijn afzonderlijk getest |
 
-De runtime exporteert ook de bestaande `loadLocal`, `generateStages` en `serveStage`. De algemene stage-API gebruikt nog de eerder gekwalificeerde Qwen2.5-layout. De 35B-uitvoerder is experimenteel en heeft in deze proef maximaal 512 posities. Het maken van een sessieplan voor 131.072 posities is geen test met een gevuld contextvenster.
+De runtime exporteert ook de bestaande `loadLocal`, `generateStages` en `serveStage`. De functies `generateStages` en `serveStage` gebruiken de eerder gekwalificeerde Qwen2.5-layout. Gebruik voor de gepinde Qwen3.6-variant de afzonderlijke publieke API hieronder. De 35B-uitvoerder is experimenteel en heeft in deze proef maximaal 512 posities. Het maken van een sessieplan voor 131.072 posities is geen test met een gevuld contextvenster.
+
+## Qwen3.6 met twee deelnemers
+
+De [ketentest](../../lab/chain/) gebruikt het volledige Qwen3.6-35B-A3B UD-Q4_K_M-model. De API is experimenteel en werkt met vaste aaneengesloten lagen per opdracht. De host controleert bij het kiezen van een plan dat het **precies twee** uitvoerders heeft, met complementaire bereiken `[0, split)` en `[split, 40)`, hetzelfde model en hetzelfde venster. Een scenario uit de planner is geen automatische goedkeuring. Stel de schatting van volledig geladen gewichten apart van het werkelijke geheugenverbruik met schijf en FP32-toestand. Reserveer ruimte voor de browser, dense matrices, tijdelijke buffers, tokenizer en de afzonderlijke expertcache.
+
+1. De host genereert één vers kenmerk via `newSessionId()` uit de export `/distributed`. Verstuur het samen met de goedgekeurde opdracht en de identiteit van de andere deelnemer via een geauthenticeerd kanaal.
+2. Rond `prepareDevice` af en geef de bestandendienst vrij als die dezelfde berichtnaam gebruikt. Open uitsluitend geverifieerde Blobs per onderdeel. De runtime toetst de modelidentiteit, laagnummers, grootte en volgorde. De host controleert de inhoud tegen het vertrouwde manifest en houdt de bestanden vast tot na `close()`.
+3. Voer op **beide** toestellen onderstaande functie uit. De tweede deelnemer installeert zijn antwoordfunctie automatisch. Wacht tot beide aanroepen zijn voltooid. De host kan de opdracht afbreken via het lokale AbortSignal. Communiceer de annulering ook naar de andere deelnemer.
+
+```js
+import { openQwen36Stage, qwen36Tokenizer }
+  from '@hydra-mesh/distributed-llm/runtime'
+
+async function openParticipant(assignment, peer, session, transport, parts, signal) {
+  const tokenizer = assignment.owner.start === 0
+    ? await qwen36Tokenizer(parts.get(0))
+    : undefined
+  const stage = await openQwen36Stage({
+    assignment, peer, session, transport, parts, signal,
+    cacheBytes: 384 * 2 ** 20,
+  })
+  return { stage, tokenizer }
+}
+```
+
+Alleen de coördinator roept `generate` aan. De [tokenizer](tokenizer.ts) leest de gecontroleerde header van onderdeel 0. `chat` voegt het sjabloon voor één gebruikersbericht zonder denkfase toe. Tekst uit een transcript kan geen besturingstokens invoegen. `encode` is bedoeld voor kale tekstaanvulling. Gebruik alleen synthetische of voor dit doel toegestane gegevens.
+
+```js
+async function generateNote({ stage, tokenizer }, prompt) {
+  const result = await stage.generate({
+    prompt: tokenizer.chat(prompt),
+    maxTokens: 32,
+  })
+  return {
+    text: tokenizer.decode(result.tokens),
+    finishReason: result.finishReason,
+    elapsedMs: result.elapsedMs,
+  }
+}
+```
+
+`finishReason` is `stop` bij het afsluitende im_end-token en `length` als het antwoord de limiet bereikt. Lees desgewenst op beide toestellen `await stage.stats()` uit. Roep altijd in een `finally` op **elk** toestel `stage.close()` aan. Hiermee eindigt de worker en verwijdert de runtime zijn listeners. Houd de eigen kamer en de eventuele opslaglease apart bij. Een volgend verzoek gebruikt nieuwe workers met een nieuw gedeeld sessiekenmerk. De gecontroleerde bestanden en tokenizer kunnen beschikbaar blijven.
+
+De protocolcontrole bindt elk bericht aan de identiteit van de andere deelnemer, de protocolversie, het sessiekenmerk, de laaggrens, de contextlimiet en de positie. De host blijft verantwoordelijk voor toestemming, authenticatie en selectie van vertrouwde deelnemers. Bij een netwerkfout kan de toestand al zijn veranderd. Herhaal geen afzonderlijk bericht binnen dezelfde generatie.
+
+De implementatie ondersteunt één tekstsequentie, greedy selectie, CPU met WebAssembly SIMD en hoogstens 512 posities voor prompt plus uitvoer. De [verdeling van afzonderlijke experts](../../lab/moe/) blijft een aparte proef. Andere GGUF-versies, multimodale invoer, lange sessies, herstel van de toestand en WebGPU zijn voor deze route niet gekwalificeerd.

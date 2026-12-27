@@ -2,11 +2,17 @@
 
 Browser-first ESM and TypeScript for **local GGUF inference**, **independent model storage** and **experimental distributed inference**. No mandatory Hydra runtime packages. [Try the benchmark](https://hydra-mesh.github.io/distributed-llm/) · [Open a room](https://hydra-mesh.github.io/distributed-llm/stage/) · [Qualification](PHASE2.md)
 
-Start locally. Only the pinned Qwen2.5 0.5B Q4_K_M currently supports the public distributed API. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
+Start locally. The public distributed paths support pinned Qwen2.5 0.5B Q4_K_M via `generateStages` and experimental Qwen3.6-35B-A3B UD-Q4_K_M via `openQwen36Stage`. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
 
 ## Planning a session and preparing each laptop
 
 Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evaluates permitted Qwen3.6 quantizations against the initial RAM grants, free disk and verified parts on every laptop. It returns alternatives and transfer requests. Use `@hydra-mesh/distributed-llm/runtime` on each device to prepare its own assignment with host-supplied storage and transport. Internet downloads require an explicit allowance at planning and execution. [Dutch integration guide](src/runtime/) · [Three-laptop example](examples/session.mjs) · [Peer copy of one complete layer](lab/sharing/)
+
+## Public Qwen3.6 browser inference
+
+[Full test from planning to a Dutch note](lab/chain/) · [Runtime API](src/runtime/README.md#qwen36-met-twee-deelnemers)
+
+Use `planSession` and `deviceAssignment` in the scheduler. On each participant, prepare and verify local Blobs before calling `openQwen36Stage` from the runtime. Only the coordinator needs `qwen36Tokenizer`. The current path takes exactly two complementary contiguous layer assignments, the pinned Q4 digest, a fresh shared session ID, and a host-supplied transport. One greedy text generation per pair of CPU workers, up to 512 positions including output. Other quantizations and long-context operation remain unqualified.
 
 ## Adaptive model choice and Dutch notes
 
@@ -14,14 +20,14 @@ Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evalua
 
 The host supplies storage, authenticated request/reply transport and scheduling decisions. No Hydra service is a runtime dependency. Use [assessProfiles and hybridOptions](src/advisor/README.md#host-controlled-scheduling) to inspect offers without selecting a winner. [Hybrid research](lab/moe/README.md#hybride-uitvoering-met-wisselende-budgetten) lets the host change routed expert ownership at token boundaries while preserving attention state.
 
-The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. This is a fixed text fixture with a 512-position limit. Neither the lab nor the scheduler estimates qualify live 128K notes. The public stage adapter still supports only the pinned Qwen2.5 layout.
+The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. Expert and hybrid reallocation remain research modes. The public Qwen3.6 path uses a fixed layer boundary per generation. Neither route qualifies live 128K notes.
 
 ## Install from GitHub
 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#7a9ed4e12b0dbde1e6d3b67dbd40793f87c38c85
+npm install github:hydra-mesh/distributed-llm#eec0f98dc90a4d8f9aab73d008dbad0ee1437270
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)

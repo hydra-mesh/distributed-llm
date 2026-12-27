@@ -1,6 +1,6 @@
 # Qwen3.6 35B met schijf en twee browserprocessen
 
-Dit is een afzonderlijke onderzoeksproef voor één [gepinde UD-Q4_K_M](weights.json) met 40 lagen en tekstinvoer. Hij gebruikt dezelfde SIMD-projecties en peer-network-adapter als de bibliotheek. De normaal geïnstalleerde stage-API blijft beperkt tot Qwen2.5. Er is geen native proces nodig voor de browserberekening. Alleen het maken van de onafhankelijke referentie vereist llama.cpp.
+Dit is een afzonderlijke onderzoeksproef voor één [gepinde UD-Q4_K_M](weights.json) met 40 lagen en tekstinvoer. Hij gebruikt dezelfde SIMD-projecties en peer-network-adapter als de bibliotheek. De [publieke Qwen3.6-ketentest](../chain/) gebruikt nu dezelfde rekenkern via `openQwen36Stage`. De oudere `generateStages` blijft beperkt tot Qwen2.5. Er is geen native proces nodig voor de browserberekening. Alleen het maken van de onafhankelijke referentie vereist llama.cpp.
 
 ## Wat wordt verdeeld?
 
@@ -156,7 +156,7 @@ De technische Q4-proef op de CPU opende het model in 33,32 s. De eerste tokens n
 
 De [sessieplanner](../../src/runtime/README.md) berekende bij 14 en 10 GB synthetisch netto RAM, 512 posities en verschillende laagkosten een grens na laag 24. Voor de [uitvoeringsproef](results/shards.jsonl) kreeg elke worker alleen de eigen Blob uit het geverifieerde bestand. De eerste kreeg 13.603.952.608 bytes inclusief gedeelde gegevens, de tweede 8.530.576.384 bytes. De som is exact de bestandsgrootte. De tweede leest vanaf een aangepaste basisoffset. Samen leverden ze de zes verwachte token-ID's in 16 stappen met 262.400 berichtbytes.
 
-Beide testpagina's konden het lokale origineel openen voor het maken van de slices. Dit toont aan dat de rekenworkers zonder de overige gewichten functioneren. De [peer-overdracht](../sharing/) naar OPFS werd apart getest. Het daadwerkelijk genereren uit losse via peers aangeleverde bestanden moet nog op fysieke toestellen worden gevalideerd.
+Beide testpagina's konden het lokale origineel openen voor het maken van de slices. Dit toont aan dat de rekenworkers zonder de overige gewichten functioneren. De [peer-overdracht](../sharing/) naar OPFS werd apart getest. De [gecombineerde proef](../chain/) gebruikt via WebRTC ontvangen bestanden. Uitvoering op fysieke toestellen moet nog worden gevalideerd.
 
 ```sh
 python3 lab/moe/parts.py --hash ../models/moe.gguf > /tmp/parts-q4.json

@@ -4,6 +4,8 @@
 
 **Advies.** Integreer de opslaginterface en lokale CPU-sessies in een afgeschermde Hydra-proef. Houd het transcript in het werkgeheugen van de toepassing en laat een mens de notities nakijken. Gebruik de verdeelde Qwen-uitvoering om capaciteit te testen. Er is geen bewijs voor een snelheidswinst op laptops, betrouwbare autonome notities of vijf uur foutloze werking.
 
+**Latere uitbreiding.** De [Qwen3.6-ketentest](lab/chain/) gebruikt de nieuwe publieke functie `openQwen36Stage` voor de volledige UD-Q4_K_M met twee browsers. De beperkingen van de onderstaande oorspronkelijke Qwen2.5-adapter blijven gelden voor `generateStages`.
+
 ## Wat is aangetoond?
 
 PASS geldt alleen voor de genoemde proef. PARTIAL betekent dat slechts een deel is aangetoond. FAIL betekent dat het criterium is gemist. BLOCKED vereist een ontbrekende voorziening. UNTESTED betekent dat geen proef is uitgevoerd. UNSUPPORTED betekent dat de implementatie dit niet aanbiedt.
