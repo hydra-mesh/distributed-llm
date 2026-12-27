@@ -32,9 +32,10 @@ try {
  if(!adviseProfiles||!estimateProfile||!models.some(m=>m.id==='Qwen3.6-35B-A3B-UD-Q4_K_M'))throw Error('Missing profile exports')
  const q4=models.find(m=>m.id==='Qwen3.6-35B-A3B-UD-Q4_K_M')
  if(!assessProfiles||hybridOptions(q4,131072,20,[11e9,15e9])[0]?.banks!==4)throw Error('Missing host planning exports')
- import {planSession,deviceAssignment} from '@hydra-mesh/distributed-llm/advisor'
+ import {planQwen36Session,qwen36Memory,planSession,deviceAssignment} from '@hydra-mesh/distributed-llm/advisor'
  import {prepareDevice,deviceSource,openQwen36Stage,qwen36Tokenizer} from '@hydra-mesh/distributed-llm/runtime'
  import manifest from '@hydra-mesh/distributed-llm/parts-q4.json' with {type:'json'}
+ if(!planQwen36Session||qwen36Memory(131072,0,40,0).kvBytes!==5*2**30)throw Error('Missing disk planning exports')
  if(!openQwen36Stage||!qwen36Tokenizer||!planSession||!deviceAssignment||!prepareDevice||!deviceSource||manifest.sha256!==q4.files[0].sha256)throw Error('Missing session exports')
  import {estimateStage} from '@hydra-mesh/distributed-llm/distributed'
  import {plan} from '@hydra-mesh/distributed-llm/placement'

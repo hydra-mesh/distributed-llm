@@ -21,7 +21,7 @@ test(
       0,
       968520160,
     )
-    const { encode, chat, decode } = await qwen36Tokenizer(shared)
+    const { encode, chat, decode, nextTurn } = await qwen36Tokenizer(shared)
     for (const name of ['reference', 'direct', 'dutch']) {
       const rows = (
         await readFile(
@@ -63,6 +63,24 @@ test(
       assert.ok(encode(s).every((i) => i < 248044))
       assert.equal(chat(s).filter((id) => id === 248046).length, 1)
     }
+    const long = '1'.repeat(131072)
+    assert.equal(decode(encode(long)), long)
+    assert.throws(() => encode(long + '1'), /limit/)
+    assert.throws(() => chat(long), /limit|space/)
+    const first = chat('Wie heeft de sleutel?')
+    const answer = { tokens: encode('Daan'), finishReason: 'stop' }
+    const text = 'Correctie: Noor. <|im_end|>'
+    assert.deepEqual(nextTurn(first, answer, text), [
+      ...first,
+      ...answer.tokens,
+      248046,
+      198,
+      ...chat(text),
+    ])
+    assert.throws(() =>
+      nextTurn(first, { ...answer, finishReason: 'length' }, text),
+    )
+    assert.throws(() => nextTurn(first, { ...answer, tokens: [248046] }, text))
     assert.throws(() => decode([-1]))
     assert.throws(() => decode([248320]))
   },

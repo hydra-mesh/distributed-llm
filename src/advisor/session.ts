@@ -1,3 +1,5 @@
+import { qwen36, qwen36Memory } from './qwen36.ts'
+export { qwen36Memory } from './qwen36.ts'
 import {
   count,
   estimator,
@@ -37,6 +39,7 @@ export interface SessionOwner {
   start: number
   end: number
   ramBytes: number
+  cacheBytes?: number
   parts: number[]
 }
 type Path = { ms: number; peerBytes: number; owners: SessionOwner[] }
@@ -69,6 +72,11 @@ function place(
   sizes: number[],
   have: Set<number>[],
   source: (string | null)[],
+  budget?: (
+    id: string,
+    start: number,
+    end: number,
+  ) => { ramBytes: number; cacheBytes: number },
 ) {
   const best = new Map<number, Path>([[0, { ms: 0, peerBytes: 0, owners: [] }]])
   for (const [index, d] of devices.entries()) {
@@ -86,7 +94,8 @@ function place(
       if (start === 0) add(0)
       for (let end = start + 1; end <= 40; end++) {
         add(end)
-        const ramBytes = range(start, end).bytes
+        const grant = budget?.(d.id, start, end)
+        const ramBytes = grant?.ramBytes ?? range(start, end).bytes
         if (missing > d.freeBytes || ramBytes > d.ramBytes) break
         const ms =
           path.ms + (end - start) * d.msPerLayer + (start ? d.boundaryMs : 0)
@@ -102,7 +111,14 @@ function place(
             peerBytes,
             owners: [
               ...path.owners,
-              { id: d.id, start, end, ramBytes, parts: [...parts] },
+              {
+                id: d.id,
+                start,
+                end,
+                ramBytes,
+                ...(grant && { cacheBytes: grant.cacheBytes }),
+                parts: [...parts],
+              },
             ],
           })
       }
@@ -181,6 +197,27 @@ function allocate(
 
 /** Pure preflight. No workers, device discovery, network, reservations or eviction. */
 export function planSession(r: SessionRequest) {
+  return plan(r)
+}
+
+/** Runtime-specific alternative to resident placement. Supply net RAM grants
+ * after host overhead and the permitted cache within each grant. */
+export function planQwen36Session(
+  r: Omit<SessionRequest, 'models' | 'laptops'> & {
+    laptops: readonly (SessionLaptop & { cacheBytes: number })[]
+  },
+) {
+  count(r.contextTokens, 'Qwen3.6 context', 2, 131072)
+  const caches = new Map(
+    r.laptops.map((d) => [
+      d.id,
+      count(d.cacheBytes, 'expert cache', 0, 2 ** 31),
+    ]),
+  )
+  return plan({ ...r, models: [qwen36] }, caches)
+}
+
+function plan(r: SessionRequest, caches?: Map<string, number>) {
   requireProfile(
     Array.isArray(r?.laptops) && r.laptops.length > 0 && r.laptops.length <= 32,
     'laptops',
@@ -248,7 +285,17 @@ export function planSession(r: SessionRequest) {
       rejected.push({ modelId: m.id, reason: 'internet', internetBytes })
       continue
     }
-    const path = place(r.laptops, range, sizes, have, source)
+    const path = place(
+      r.laptops,
+      range,
+      sizes,
+      have,
+      source,
+      caches
+        ? (id, start, end) =>
+            qwen36Memory(r.contextTokens, start, end, caches.get(id)!)
+        : undefined,
+    )
     if (!path) {
       rejected.push({ modelId: m.id, reason: 'capacity', internetBytes })
       continue

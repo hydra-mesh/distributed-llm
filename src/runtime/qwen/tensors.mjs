@@ -11,13 +11,22 @@ export function dot(a, b) {
 }
 
 export function tensors(layout, read, kernel, limit) {
-  const cache = new Map(),
+  // Keep a small admission window for bursts. A scan larger than the RAM
+  // grant must not evict the entire preceding token's working set. Compare
+  // the outgoing candidate with the coldest of eight old resident matrices.
+  const recent = new Map(),
+    hot = new Map(),
+    frequency = new Map(),
     dense = new Map()
+  let recentBytes = 0,
+    accesses = 0
   const stats = {
     denseBytes: 0,
     expertBytes: 0,
     hitBytes: 0,
     cacheBytes: 0,
+    cacheLimitBytes: limit,
+    bypassBytes: 0,
     peakCacheBytes: 0,
     reads: 0,
     expertCalls: 0,
@@ -27,8 +36,79 @@ export function tensors(layout, read, kernel, limit) {
   kernel.memory.grow((w + tileBytes) / 65536)
   const mem = kernel.memory.buffer
   const scratch = new Uint8Array(mem, w)
+  function count(offset) {
+    // At most one key per routed matrix in the fixed layout (30,720).
+    // Decay to follow changing routing and eventually forget cold misses.
+    if (++accesses === 8192) {
+      accesses = 0
+      for (const [key, n] of frequency) {
+        if (n < 2) frequency.delete(key)
+        else frequency.set(key, n >>> 1)
+      }
+    }
+    frequency.set(offset, (frequency.get(offset) ?? 0) + 1)
+  }
+  function remove(store, key) {
+    const data = store.get(key)
+    store.delete(key)
+    stats.cacheBytes -= data.length
+    if (store === recent) recentBytes -= data.length
+    return data
+  }
+  function victim() {
+    let key,
+      minimum = Infinity,
+      sampled = 0
+    for (const k of hot.keys()) {
+      const n = frequency.get(k) ?? 0
+      if (n < minimum) {
+        key = k
+        minimum = n
+      }
+      if (++sampled === 8) break
+    }
+    return key
+  }
+  function admit(offset, data) {
+    if (data.length > limit) {
+      stats.bypassBytes += data.length
+      return
+    }
+    recent.set(offset, data)
+    recentBytes += data.length
+    stats.cacheBytes += data.length
+    // Keep at least the last matrix, even with a tiny grant.
+    while (recent.size > 1 && recentBytes > limit / 20) {
+      const key = recent.keys().next().value
+      const candidate = remove(recent, key)
+      while (hot.size && stats.cacheBytes + candidate.length > limit) {
+        const old = victim()
+        if ((frequency.get(key) ?? 0) <= (frequency.get(old) ?? 0)) break
+        remove(hot, old)
+      }
+      if (stats.cacheBytes + candidate.length <= limit) {
+        hot.set(key, candidate)
+        stats.cacheBytes += candidate.length
+      } else stats.bypassBytes += candidate.length
+    }
+    // A larger incoming matrix may need space even after rejecting a candidate.
+    while (stats.cacheBytes > limit) remove(hot, victim())
+    stats.peakCacheBytes = Math.max(stats.peakCacheBytes, stats.cacheBytes)
+  }
+  function resizeCache(bytes) {
+    if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 2 ** 31)
+      throw Error('Invalid expert cache budget')
+    limit = stats.cacheLimitBytes = bytes
+    while (recent.size && stats.cacheBytes > limit)
+      remove(recent, recent.keys().next().value)
+    while (stats.cacheBytes > limit) remove(hot, victim())
+    if (!limit) frequency.clear()
+    return stats.cacheBytes
+  }
+  resizeCache(limit)
   function get(offset, size, routed = false) {
-    const store = routed ? cache : dense
+    if (routed && limit) count(offset)
+    const store = routed ? (hot.has(offset) ? hot : recent) : dense
     const prev = store.get(offset)
     if (prev) {
       if (prev.length !== size) throw Error('Span collision')
@@ -47,16 +127,7 @@ export function tensors(layout, read, kernel, limit) {
       dense.set(offset, data)
     } else {
       stats.expertBytes += size
-      if (size <= limit) {
-        while (stats.cacheBytes + size > limit) {
-          const key = store.keys().next().value
-          stats.cacheBytes -= store.get(key).length
-          store.delete(key)
-        }
-        store.set(offset, data)
-        stats.cacheBytes += size
-        stats.peakCacheBytes = Math.max(stats.peakCacheBytes, stats.cacheBytes)
-      }
+      admit(offset, data)
     }
     return data
   }
@@ -120,12 +191,11 @@ export function tensors(layout, read, kernel, limit) {
     return x
   }
   function evictOutside(allowed) {
-    for (const [offset, data] of cache) {
-      if (!allowed(offset, data.length)) {
-        stats.cacheBytes -= data.length
-        cache.delete(offset)
-      }
+    for (const store of [recent, hot]) {
+      for (const [offset, data] of store)
+        if (!allowed(offset, data.length)) remove(store, offset)
     }
+    frequency.clear()
   }
-  return { embedding, mat, vector, stats, evictOutside }
+  return { embedding, mat, vector, stats, evictOutside, resizeCache }
 }

@@ -3,6 +3,10 @@ export function openQwenWorker(options: {
   openModel: () => Blob
   fileOffset: number
   split: number
+  start: number
+  end: number
+  context: number
+  onToken?: (id: number) => void
   mode: 'layers'
   rank: number
   cache: number

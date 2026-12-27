@@ -4,7 +4,7 @@ import { tensors } from './tensors.mjs'
 import { decoder, experts } from './decoder.mjs'
 
 // Single outstanding operation per worker in a fresh, isolated test room.
-let t, model, mode, rank, waiter, limit, remoteCount
+let local, context, reset, t, model, mode, rank, waiter, limit, remoteCount
 let banks = 0,
   position = 0,
   assign,
@@ -71,6 +71,7 @@ async function route(layer, x, ids) {
 }
 
 async function setup(o) {
+  context = o.context ?? 512
   mode = o.mode
   o.layout ??= pinned
   rank = o.rank
@@ -80,7 +81,7 @@ async function setup(o) {
   if (
     !Number.isInteger(split) ||
     split < 1 ||
-    split > 39 ||
+    split > 40 ||
     !Number.isSafeInteger(base) ||
     base < 0 ||
     (base && (!rank || mode !== 'layers'))
@@ -91,6 +92,9 @@ async function setup(o) {
   const reader = new FileReaderSync()
   // Restrict the read surface to this owner's layer or expert ranges.
   const staged = mode === 'layers' || mode === 'hybrid'
+  local = o.end === 40 && !rank
+  const first = o.start ?? (rank ? split : 0),
+    last = o.end ?? (staged && !rank ? split : 40)
   let spans
   function restrict() {
     spans = []
@@ -98,7 +102,10 @@ async function setup(o) {
       const layer = Number(name.split('.')[1])
       const start =
         mode === 'hybrid' && name.endsWith('_exps') ? 20 - banks : split
-      if (staged && layer >= start !== Boolean(rank)) continue
+      if (mode === 'layers') {
+        if (Number.isInteger(layer) ? layer < first || layer >= last : rank)
+          continue
+      } else if (staged && layer >= start !== Boolean(rank)) continue
       if (mode === 'experts' && name.endsWith('_exps')) {
         const stride = v.bytes / 256
         for (let i = rank; i < 256; i += 2)
@@ -143,17 +150,22 @@ async function setup(o) {
       t.stats.changes.push({ pos, banks, allowedBytes: t.stats.allowedBytes })
     }
   }
-  model = decoder(
-    t,
-    rank ? split : 0,
-    staged && !rank ? split : 40,
-    mode === 'experts' || (mode === 'hybrid' && !rank) ? route : null,
-  )
+  reset = () => {
+    model = decoder(
+      t,
+      first,
+      last,
+      mode === 'experts' || (mode === 'hybrid' && !rank) ? route : null,
+      context,
+    )
+  }
+  reset()
 }
 
 async function serve(payload) {
   if (!rank) throw Error('Unexpected request')
-  const frame = mode === 'hybrid' ? receive(payload) : unpack(mode, payload)
+  const frame =
+    mode === 'hybrid' ? receive(payload) : unpack(mode, payload, context)
   if ('banks' in frame) {
     if ((await exchange({ planAt: frame.position })) !== frame.banks)
       throw Error('Helper did not approve the plan')
@@ -168,24 +180,27 @@ async function serve(payload) {
   return new Uint8Array(out.buffer)
 }
 
-async function generate({ input, count }) {
-  if (rank || !input.length || count < 1 || input.length + count > 512)
+async function generate({ input, count, offset = 0, stream }) {
+  if (rank || !input.length || count < 1 || input.length + count > context)
     throw Error('Invalid input')
   const tokens = [],
     start = performance.now()
   let firstMs
-  for (let pos = 0; tokens.length < count; pos++) {
+  for (let pos = offset; tokens.length < count; pos++) {
     position = pos
     if (mode === 'hybrid') await reassign(pos)
     const h = await model.apply(t.embedding(input[pos] ?? tokens.at(-1)), pos)
     const result =
-      mode === 'layers' || mode === 'hybrid' ? await request(pos, h) : h
+      (mode === 'layers' && !local) || mode === 'hybrid'
+        ? await request(pos, h)
+        : h
     if (result.length !== 2048) throw Error('Missing layer result')
     if (pos >= input.length - 1) {
       const id = model.finish(result)
       firstMs ??= performance.now() - start
       tokens.push(id)
       if (id === 248046) break
+      if (stream) self.postMessage({ token: id })
     }
   }
   return { tokens, firstMs, elapsedMs: performance.now() - start, remoteCount }
@@ -198,7 +213,11 @@ self.onmessage = async ({ data }) => {
       waiter = undefined
       return f(data.reply)
     }
+    if (data.reset) reset()
     switch (data.op) {
+      case 'resize':
+        self.postMessage({ result: t.resizeCache(data.bytes) })
+        break
       case 'init':
         await setup(data)
         self.postMessage({ result: true })

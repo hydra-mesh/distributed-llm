@@ -52,7 +52,7 @@ test('incomplete, stale and incorrect Qwen assignments fail before fetching WASM
   assert.throws(() => validateQwen36Stage(options), /missing/)
   for (const changes of [
     { sha256: 'f'.repeat(64) },
-    { contextTokens: 513 },
+    { contextTokens: 131073 },
     { owner: { ...assignment.owner, start: 12, end: 14 } },
     { owner: { ...assignment.owner, parts: [39] } },
   ]) {
@@ -61,7 +61,7 @@ test('incomplete, stale and incorrect Qwen assignments fail before fetching WASM
         ...options,
         assignment: { ...assignment, ...changes },
       }),
-      /assignment|complementary|Incomplete/,
+      /assignment|missing|Incomplete/,
     )
   }
   assert.throws(() => validateQwen36Stage({ ...options, session: 'old' }))
@@ -87,7 +87,8 @@ function mockWorkers(t) {
   )
   globalThis.Worker = class {
     postMessage(command) {
-      const respond = (result) => this.onmessage({ data: { result } })
+      const respond = (result) =>
+        queueMicrotask(() => this.onmessage({ data: { result } }))
       if (command.op === 'generate')
         this.onmessage({ data: { payload: new Uint8Array(8208) } })
       else if (command.op === 'serve') respond(new Uint8Array(8192))
@@ -117,7 +118,7 @@ function mockWorkers(t) {
     },
   }
 }
-test('session frames support a single sequence, strip end marker and release listeners', async (t) => {
+test('session frames support successive sequences, strip end marker and release listeners', async (t) => {
   const { helper, coordinator } = mockWorkers(t)
   const b = await openQwen36Stage(helper)
   const a = await openQwen36Stage(coordinator)
@@ -129,7 +130,8 @@ test('session frames support a single sequence, strip end marker and release lis
   assert.equal(result.finishReason, 'stop')
   assert.deepEqual(result.tokens, [42])
   assert.equal((await b.stats()).requests, 1)
-  await assert.rejects(a.generate(ask))
+  assert.deepEqual((await a.generate(ask)).tokens, [42])
+  assert.equal((await b.stats()).requests, 2)
   a.close()
   b.close()
   const fresh = await openQwen36Stage(helper)
@@ -167,4 +169,59 @@ test('AbortSignal fences a stage and prevents late network replies', async (t) =
   await assert.rejects(answer, { name: 'AbortError' })
   waiting.resolve(new Uint8Array(8224))
   await assert.rejects(a.stats())
+})
+
+test('three owners require exact coverage and reject stale previous sequences', async (t) => {
+  const { coordinator, helper } = mockWorkers(t)
+  const network = memoryNetwork()
+  const a = network('A'),
+    b = network('B'),
+    c = network('C')
+  const targets = [
+    { peer: 'B', start: 38, end: 39 },
+    { peer: 'C', start: 39, end: 40 },
+  ]
+  const root = { ...coordinator, transport: a, peer: undefined, targets }
+  for (const changed of [
+    targets.slice(1),
+    [targets[0]],
+    [targets[0], { ...targets[1], peer: 'B' }],
+    [targets[0], { ...targets[1], start: 38 }],
+  ]) {
+    assert.throws(() => validateQwen36Stage({ ...root, targets: changed }))
+  }
+  const followers = await Promise.all(
+    targets.map(({ peer: id, start, end }, i) =>
+      openQwen36Stage({
+        ...helper,
+        transport: [b, c][i],
+        assignment: {
+          ...helper.assignment,
+          id,
+          owner: { ...assignment.owner, id, start, end, parts: [end] },
+        },
+      }),
+    ),
+  )
+  const original = a.request,
+    hops = []
+  let old
+  a.request = (id, frame, signal) => {
+    old ??= frame.slice()
+    hops.push(id)
+    return original(id, frame, signal)
+  }
+  const stage = await openQwen36Stage(root)
+  const query = { prompt: [1], maxTokens: 2 }
+  await Promise.all([stage.stats(), stage.generate(query)])
+  await stage.generate(query)
+  assert.deepEqual(hops, ['B', 'C', 'B', 'C'])
+  await assert.rejects(
+    original('B', old, new AbortController().signal),
+    /stale/,
+  )
+  assert.equal((await stage.stats()).requests, 4)
+  c.close()
+  await assert.rejects(stage.stats(), /left/)
+  for (const f of followers) f.close()
 })

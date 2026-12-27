@@ -90,25 +90,69 @@ function rotary(x, pos) {
   }
   return x
 }
-function attention(t, p, x, state, pos) {
+// Two KV groups. Each position stores two 256-wide keys and two values.
+// Allocate at most 32 positions at a time, trimming the last page to budget.
+// All heads and layers in one decoder reuse the same FP64 score workspace.
+export function kvHistory(scores) {
+  const pages = []
+  let length = 0
+  function append(keys, value) {
+    if (length >= scores.length) throw Error('KV capacity exceeded')
+    if (length % 32 === 0)
+      pages.push(new F(Math.min(32, scores.length - length) * 1024))
+    const page = pages.at(-1)
+    const offset = (length % 32) * 1024
+    page.set(keys[0], offset)
+    page.set(keys[1], offset + 256)
+    page.set(value, offset + 512)
+    length++
+  }
+
+  // Preserve the original order of operations without allocating views per
+  // token or spreading the entire context onto the JavaScript call stack.
+  function attend(q, group, head) {
+    let top = -Infinity
+    for (let i = 0; i < length; i++) {
+      const page = pages[i >> 5]
+      const offset = (i % 32) * 1024 + group * 256
+      let score = 0
+      for (let j = 0; j < 256; j++) score += q[j] * page[offset + j]
+      scores[i] = score / 16
+      top = Math.max(top, scores[i])
+    }
+    let sum = 0
+    for (let i = 0; i < length; i++) {
+      scores[i] = Math.exp(scores[i] - top)
+      sum += scores[i]
+    }
+    head.fill(0)
+    for (let i = 0; i < length; i++) {
+      const page = pages[i >> 5]
+      const offset = (i % 32) * 1024 + group * 256 + 512
+      const weight = scores[i] / sum
+      for (let j = 0; j < 256; j++) head[j] += weight * page[offset + j]
+    }
+  }
+  return { append, attend }
+}
+
+function attention(t, p, x, state, pos, scores) {
   const qg = t.mat(p + 'attn_q', x)
   const key = t.mat(p + 'attn_k', x),
     value = t.mat(p + 'attn_v', x)
-  const history = (state.kv ??= [])
+  const history = (state.kv ??= kvHistory(scores))
   const kn = t.vector(p + 'attn_k_norm'),
     qn = t.vector(p + 'attn_q_norm')
   const keys = [0, 256].map((i) =>
     rotary(norm(key.subarray(i, i + 256), kn), pos),
   )
-  history.push({ keys, value })
+  history.append(keys, value)
   const out = new F(4096)
   for (let h = 0; h < 16; h++) {
     const g = h >> 3
     const q = rotary(norm(qg.subarray(h * 512, h * 512 + 256), qn), pos)
-    const probs = softmax(history.map((row) => dot(q, row.keys[g]) / 16))
     const head = out.subarray(h * 256, (h + 1) * 256)
-    for (let i = 0; i < history.length; i++)
-      add(head, history[i].value.subarray(g * 256, g * 256 + 256), probs[i])
+    history.attend(q, g, head)
     for (let i = 0; i < 256; i++) head[i] *= sigmoid(qg[h * 512 + 256 + i])
   }
   return t.mat(p + 'attn_output', out)
@@ -132,18 +176,22 @@ export function route(logits) {
   return { ids, weights: softmax(ids.map((id) => logits[id])) }
 }
 
-export function decoder(t, start, end, dispatch) {
+export function decoder(t, start, end, dispatch, context = 512) {
+  if (!Number.isInteger(context) || context < 1 || context > 131072)
+    throw Error('Invalid decoder context')
+  const scores = new Float64Array(context)
   const states = Array.from({ length: 40 }, () => ({}))
   let next = 0
   async function apply(x, pos) {
-    if (pos !== next++ || pos >= 512) throw Error('Invalid position')
+    if (pos !== next || pos >= context) throw Error('Invalid position')
+    next++
     for (let i = start; i < end; i++) {
       const p = 'blk.' + i + '.'
       const a = norm(x, t.vector(p + 'attn_norm'))
       add(
         x,
         i % 4 === 3
-          ? attention(t, p, a, states[i], pos)
+          ? attention(t, p, a, states[i], pos, scores)
           : recurrent(t, p, a, states[i]),
       )
       const y = norm(x, t.vector(p + 'post_attention_norm'))

@@ -1,5 +1,5 @@
 // Fixed-width, little-endian test frames on one outstanding request per peer.
-export function unpack(mode, payload) {
+export function unpack(mode, payload, context = 512) {
   if (!(payload instanceof Uint8Array) || payload.length !== 8208)
     throw Error('Invalid request')
   const bytes = new Uint8Array(payload)
@@ -14,7 +14,7 @@ export function unpack(mode, payload) {
       throw Error('Invalid hybrid frame')
     return { x, i, ids, position }
   }
-  if (mode === 'layers' && n === 0 && i < 512) return { x, i, ids: [] }
+  if (mode === 'layers' && n === 0 && i < context) return { x, i, ids: [] }
   const ids = Array.from(bytes.subarray(5, 5 + n))
   if (
     mode !== 'experts' ||

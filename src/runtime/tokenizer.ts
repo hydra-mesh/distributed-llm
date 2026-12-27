@@ -48,8 +48,8 @@ export async function qwen36Tokenizer(shared: Blob) {
   const ranks = new Map(strings(5848804, 247587).map((s, i) => [s, i]))
 
   function encode(text: string) {
-    if (typeof text !== 'string' || text.length > 32768)
-      throw RangeError('Expected at most 32768 UTF-16 code units')
+    if (typeof text !== 'string' || text.length > 1048576)
+      throw RangeError('Expected at most 1048576 UTF-16 code units')
     const result: number[] = []
     for (const [part] of text.matchAll(piece)) {
       const parts = Array.from(encoder.encode(part), (b) => symbols[b])
@@ -81,6 +81,8 @@ export async function qwen36Tokenizer(shared: Blob) {
       for (const s of parts) {
         const id = ids.get(s)
         if (id === undefined) throw Error('Missing Qwen3.6 token')
+        if (result.length >= 131072)
+          throw RangeError('Qwen3.6 token limit exceeded')
         result.push(id)
       }
     }
@@ -90,7 +92,7 @@ export async function qwen36Tokenizer(shared: Blob) {
   // The host alone inserts control IDs. User text always uses ordinary BPE.
   function chat(text: string) {
     if (typeof text !== 'string') throw TypeError('Expected user text')
-    return [
+    const prompt = [
       248045,
       ...encode('user\n' + text),
       248046,
@@ -103,6 +105,34 @@ export async function qwen36Tokenizer(shared: Blob) {
       248069,
       271,
     ]
+    if (prompt.length >= 131072) throw RangeError('No Qwen3.6 output space')
+    return prompt
+  }
+
+  /** Append only to trusted token history returned by this tokenizer and
+   * a completed assistant turn. Untrusted transcript text always goes through BPE. */
+  function nextTurn(
+    previous: readonly number[],
+    answer: { tokens: readonly number[]; finishReason: string },
+    text: string,
+  ) {
+    if (
+      !Array.isArray(previous) ||
+      !previous.length ||
+      !Array.isArray(answer?.tokens) ||
+      answer.finishReason !== 'stop' ||
+      previous.length + answer.tokens.length >= 131072 ||
+      Array.from(previous).some(
+        (i) => !Number.isInteger(i) || i < 0 || i >= 248320,
+      ) ||
+      Array.from(answer.tokens).some(
+        (i) => !Number.isInteger(i) || i < 0 || i >= normalTokens,
+      )
+    )
+      throw RangeError('Invalid or unfinished Qwen3.6 history')
+    const prompt = previous.concat(answer.tokens, 248046, 198, chat(text))
+    if (prompt.length >= 131072) throw RangeError('No Qwen3.6 output space')
+    return prompt
   }
 
   // Decode the entire output at once so UTF-8 bytes split across tokens join.
@@ -116,5 +146,5 @@ export async function qwen36Tokenizer(shared: Blob) {
     }
     return decoder.decode(Uint8Array.from(out))
   }
-  return { encode, chat, decode }
+  return { encode, chat, decode, nextTurn }
 }
