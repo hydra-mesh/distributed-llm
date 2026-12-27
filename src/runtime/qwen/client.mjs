@@ -2,6 +2,7 @@
 export async function openQwenWorker({
   signal,
   openModel,
+  quant,
   fileOffset,
   split,
   start,
@@ -100,6 +101,7 @@ export async function openQwenWorker({
     cache,
     file,
     wasm,
+    quant,
     fileOffset,
     split,
     start,

@@ -1,7 +1,9 @@
-// Qwen3.6-35B-A3B UD-Q4_K_M only. GGUF offsets are pinned by the header digest.
+// Token and merge arrays are byte-identical across the verified variants.
+import { qwen36Profile, qwen36Quants } from '../advisor/qwen36.ts'
 const headerBytes = 10990048
-const headerDigest =
-  '7101126166e637eb9f353bb36ac2c08ffd2647515a1aef93ca84165a119b9383'
+const headerDigests = new Set(
+  qwen36Quants.map((q) => qwen36Profile(q).model.headerSHA256),
+)
 const normalTokens = 248044
 const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8', { ignoreBOM: true })
@@ -27,8 +29,9 @@ export async function qwen36Tokenizer(shared: Blob) {
   const header = await shared.slice(0, headerBytes).arrayBuffer()
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', header))
   if (
-    Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('') !==
-    headerDigest
+    !headerDigests.has(
+      Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join(''),
+    )
   )
     throw Error('Unexpected Qwen3.6 header')
   const view = new DataView(header)

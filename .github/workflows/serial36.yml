@@ -1,31 +1,47 @@
 name: Qwen3.6 serial GGUF qualification
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: Pinned quantization or all seven in sequence
+        type: choice
+        options: [all, UD-IQ2_M, UD-Q2_K_XL, UD-Q3_K_M, UD-Q4_K_M, UD-Q5_K_M, UD-Q6_K, Q8_0]
+        default: all
+      browser:
+        description: Compare two Chromium workers with native generation
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
-  native:
+  qualify:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       max-parallel: 1
       fail-fast: false
       matrix:
-        quant: [UD-IQ2_M, UD-Q2_K_XL, UD-Q3_K_M, UD-Q4_K_M, UD-Q5_K_M, UD-Q6_K, Q8_0]
+        quant: ${{ fromJSON(inputs.variant == 'all' && '["UD-IQ2_M","UD-Q2_K_XL","UD-Q3_K_M","UD-Q4_K_M","UD-Q5_K_M","UD-Q6_K","Q8_0"]' || format('[{0}]', toJSON(inputs.variant))) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm install --prefix "$RUNNER_TEMP/native" --no-audit --no-fund --ignore-scripts node-llama-cpp@3.22.5
+      - if: inputs.browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Download, verify, generate, release
         env:
+          BROWSER_TEST: ${{ inputs.browser && '1' || '0' }}
           QUANT: ${{ matrix.quant }}
         run: |
           df -h "$RUNNER_TEMP"
           NATIVE="$RUNNER_TEMP/native" TMPDIR="$RUNNER_TEMP" python3 lab/serial36/run.py "$QUANT" > "$QUANT.jsonl"
           df -h "$RUNNER_TEMP"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: qwen36-${{ matrix.quant }}
           path: ${{ matrix.quant }}.jsonl

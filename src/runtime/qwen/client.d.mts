@@ -1,6 +1,7 @@
 export function openQwenWorker(options: {
   signal?: AbortSignal
   openModel: () => Blob
+  quant: string
   fileOffset: number
   split: number
   start: number

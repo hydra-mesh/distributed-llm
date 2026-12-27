@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8" /><title>Qwen3.6 serial model tests</title>
+<input type="file" />
+<script type="module">
+  import {
+    openQwen36Stage,
+    qwen36Tokenizer,
+  } from '@hydra-mesh/distributed-llm/runtime'
+  import {
+    deviceAssignment,
+    planQwen36Session,
+    qwen36Memory,
+  } from '@hydra-mesh/distributed-llm/advisor'
+  import {
+    memoryNetwork,
+    newSessionId,
+  } from '@hydra-mesh/distributed-llm/distributed'
+  window.testVariant = async ({ quant, manifest, refs }) => {
+    const model = document.querySelector('input').files[0]
+    const network = memoryNetwork(),
+      session = newSessionId(),
+      cacheBytes = 384 * 2 ** 20
+    const laptops = ['A', 'B'].map((id, i) => ({
+      id,
+      cacheBytes,
+      freeBytes: 0,
+      msPerLayer: 1,
+      boundaryMs: 1,
+      inventory: [
+        {
+          sha256: manifest.sha256,
+          parts: manifest.parts
+            .slice(i ? 21 : 0, i ? 41 : 21)
+            .map((p) => p.part),
+        },
+      ],
+      ramBytes: qwen36Memory(512, i * 20, (i + 1) * 20, cacheBytes, quant)
+        .ramBytes,
+    }))
+    const {
+      options: [plan],
+    } = planQwen36Session({
+      laptops,
+      contextTokens: 512,
+      quantizations: [quant],
+    })
+    if (!plan || plan.owners.length !== 2 || plan.required.length)
+      throw Error('Incorrect placement')
+    let tokenizer
+    const stages = []
+    try {
+      for (const { id } of laptops) {
+        const assignment = deviceAssignment(plan, id)
+        const parts = new Map(
+          assignment.owner.parts.map((n) => {
+            const { offset, length, part } = manifest.parts[n]
+            if (part !== n) throw Error('Fragmented shard')
+            return [n, model.slice(offset, offset + length)]
+          }),
+        )
+        if (id === 'A') tokenizer = await qwen36Tokenizer(parts.get(0))
+        stages.push(
+          await openQwen36Stage({
+            assignment,
+            session,
+            parts,
+            peer: id === 'A' ? 'B' : 'A',
+            transport: network(id),
+            cacheBytes,
+          }),
+        )
+      }
+      const rows = []
+      for (const ref of refs) {
+        const prompt =
+          ref.id === 'mini'
+            ? tokenizer.encode('1, 2, 3, 4,')
+            : tokenizer.chat(
+                'Noor krijgt de sleutel. Correctie: Daan krijgt hem. Wie krijgt de sleutel? Antwoord met één naam.',
+              )
+        if (prompt.join() !== ref.input.join())
+          throw Error('Input token mismatch')
+        const result = await stages[0].generate({
+          prompt,
+          maxTokens: ref.id === 'mini' ? 6 : 12,
+        })
+        rows.push({
+          id: ref.id,
+          ...result,
+          synthetic: tokenizer.decode(result.tokens),
+          matched: result.tokens.join() === ref.output.join(),
+        })
+      }
+      return { rows, stats: await Promise.all(stages.map((s) => s.stats())) }
+    } finally {
+      for (const s of stages) s.close()
+    }
+  }
+</script>

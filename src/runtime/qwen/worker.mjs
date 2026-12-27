@@ -1,4 +1,5 @@
 import pinned from './layout.mjs'
+import { variantLayout } from './variants.mjs'
 import { unpack, response, change, hybridReceiver } from './frames.mjs'
 import { tensors } from './tensors.mjs'
 import { decoder, experts } from './decoder.mjs'
@@ -83,7 +84,7 @@ async function route(layer, x, ids) {
 async function setup(o) {
   context = o.context ?? 512
   mode = o.mode
-  o.layout ??= pinned
+  o.layout ??= o.quant ? variantLayout(o.quant) : pinned
   rank = o.rank
   const base = o.fileOffset ?? 0
   limit = base + o.file.size

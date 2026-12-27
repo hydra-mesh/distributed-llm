@@ -10,7 +10,7 @@
     "build:lib": "tsc -p tsconfig.lib.json && node scripts/assets.mjs",
     "build:site": "vite build",
     "prepare": "npm run build:lib",
-    "kernel": "asc scripts/kernel.ts --enable simd -O3 --runtime stub --noAssert -o src/distributed/kernel.wasm",
+    "kernel": "asc scripts/kernel.ts --enable simd -O3 --runtime stub --noAssert -o src/distributed/kernel.wasm && asc scripts/qwen36-kernel.ts --enable simd -O3 --runtime stub --noAssert -o src/runtime/qwen36.wasm",
     "consumer": "node tests/consumer.mjs"
   },
   "dependencies": {
@@ -37,6 +37,7 @@
     "src/*/README.md",
     "src/README.md",
     "public/NOTICES.txt",
+    "public/IQ-NOTICE.txt",
     "lab/catalog/models.json",
     "lab/moe/parts-q4.json",
     "src/advisor/TRANSFER.md"

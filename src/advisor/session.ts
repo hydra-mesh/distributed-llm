@@ -1,5 +1,10 @@
-import { qwen36, qwen36Memory } from './qwen36.ts'
-export { qwen36Memory } from './qwen36.ts'
+import {
+  qwen36Quants,
+  qwen36Profile,
+  qwen36Memory,
+  type Qwen36Quant,
+} from './qwen36.ts'
+export { qwen36Memory, qwen36Quants, type Qwen36Quant } from './qwen36.ts'
 import {
   count,
   estimator,
@@ -204,6 +209,7 @@ export function planSession(r: SessionRequest) {
  * after host overhead and the permitted cache within each grant. */
 export function planQwen36Session(
   r: Omit<SessionRequest, 'models' | 'laptops'> & {
+    quantizations?: readonly Qwen36Quant[]
     laptops: readonly (SessionLaptop & { cacheBytes: number })[]
   },
 ) {
@@ -214,7 +220,17 @@ export function planQwen36Session(
       count(d.cacheBytes, 'expert cache', 0, 2 ** 31),
     ]),
   )
-  return plan({ ...r, models: [qwen36] }, caches)
+  const choices = r.quantizations ?? [qwen36Quants[0]]
+  requireProfile(
+    Array.isArray(choices) &&
+      choices.length > 0 &&
+      choices.length <= qwen36Quants.length,
+    'quantizations',
+  )
+  return plan(
+    { ...r, models: choices.map((q) => qwen36Profile(q).model) },
+    caches,
+  )
 }
 
 function plan(r: SessionRequest, caches?: Map<string, number>) {
@@ -293,7 +309,13 @@ function plan(r: SessionRequest, caches?: Map<string, number>) {
       source,
       caches
         ? (id, start, end) =>
-            qwen36Memory(r.contextTokens, start, end, caches.get(id)!)
+            qwen36Memory(
+              r.contextTokens,
+              start,
+              end,
+              caches.get(id)!,
+              m.id.slice('Qwen3.6-35B-A3B-'.length),
+            )
         : undefined,
     )
     if (!path) {

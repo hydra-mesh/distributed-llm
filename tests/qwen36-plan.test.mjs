@@ -70,3 +70,49 @@ test('laptop-specific cache grants change placement without changing inventory',
   assert.ok(plan.peerBytes > 0)
   assert.equal(plan.internetBytes, 0)
 })
+
+test('disk planner preserves explicitly allowed quantizations and enforces each pinned model', async () => {
+  const { qwen36Quants } = await import('../src/advisor/index.ts')
+  const { default: models } = await import('../lab/catalog/models.json', {
+    with: { type: 'json' },
+  })
+  const options = {
+    laptops: [{ ...local, ramBytes: 10e9, freeBytes: 40e9, inventory: [] }],
+    internetBytes: 40e9,
+    contextTokens: 512,
+    quantizations: qwen36Quants,
+  }
+  assert.throws(() =>
+    planQwen36Session({ ...options, quantizations: ['unsupported'] }),
+  )
+  assert.throws(() =>
+    planQwen36Session({ ...options, quantizations: ['Q8_0', 'Q8_0'] }),
+  )
+  const plans = planQwen36Session(options).options
+  assert.equal(plans.length, 7)
+  for (const [i, p] of plans.entries()) {
+    const q = qwen36Quants[i]
+    const m = models.find((m) => m.id === 'Qwen3.6-35B-A3B-' + q)
+    assert.equal(p.modelId, m.id)
+    assert.equal(p.internetBytes, m.bytes)
+    assert.equal(
+      p.owners[0].ramBytes,
+      qwen36Memory(512, 0, 40, cacheBytes, q).ramBytes,
+    )
+    const parts = new Map(
+      [m.sharedBytes, ...m.blockBytes].map((size, j) => [
+        j,
+        Object.defineProperty(new Blob(), 'size', { value: size }),
+      ]),
+    )
+    const assignment = deviceAssignment(p, 'A')
+    const stage = { assignment, session: '1-2-3-4', parts, cacheBytes }
+    assert.equal(validateQwen36Stage(stage).quant, q)
+    assert.throws(() =>
+      validateQwen36Stage({
+        ...stage,
+        assignment: { ...assignment, sha256: plans[(i + 1) % 7].sha256 },
+      }),
+    )
+  }
+})

@@ -282,3 +282,27 @@ test('adaptive routing bounds extra leases and authenticates order within a posi
   assert.equal((await b.stats()).requests, 5)
   b.close()
 })
+
+test('different pinned quantizations cannot share a session or advance a helper', async (t) => {
+  const { helper, coordinator } = mockWorkers(t)
+  const m = models.find((m) => m.id === 'Qwen3.6-35B-A3B-UD-Q5_K_M')
+  const changed = {
+    ...helper,
+    assignment: {
+      ...helper.assignment,
+      modelId: m.id,
+      sha256: m.files[0].sha256,
+    },
+    parts: new Map(
+      [m.sharedBytes, ...m.blockBytes].map((size, i) => [
+        i,
+        Object.defineProperty(new Blob(), 'size', { value: size }),
+      ]),
+    ),
+  }
+  const b = await openQwen36Stage(changed)
+  const a = await openQwen36Stage(coordinator)
+  await assert.rejects(a.generate({ prompt: [1], maxTokens: 2 }), /stale/)
+  assert.equal((await b.stats()).requests, 0)
+  b.close()
+})

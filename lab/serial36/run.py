@@ -14,7 +14,7 @@ PROFILES = {m['quant']: m['files'][0] for m in
             if m['id'].startswith('Qwen3.6-35B-A3B-') and len(m['files']) == 1}
 
 
-def run(quant):
+def run(quant, browser=False):
     spec = PROFILES[quant]
     with tempfile.TemporaryDirectory(prefix='hydra-quant-') as temp:
         free = shutil.disk_usage(temp).free
@@ -36,6 +36,13 @@ def run(quant):
                     or not row['output']):
                 raise ValueError('Invalid model or output')
             print(json.dumps(row, ensure_ascii=False), flush=True)
+        if browser:
+            subprocess.run([sys.executable, LAB / 'serial36/layouts.py', '--file', file],
+                           check=True, stdout=sys.stderr, cwd=ROOT)
+            ref = Path(temp) / 'reference.jsonl'
+            ref.write_text(result.stdout)
+            subprocess.run(['node', LAB / 'serial36/browser.mjs'], check=True, cwd=ROOT,
+                           env=dict(env, REFERENCE=str(ref)))
     print(quant, 'temporary model removed', file=sys.stderr)
 
 
@@ -44,4 +51,4 @@ if __name__ == '__main__':
     if len(set(selected)) != len(selected) or not set(selected) <= PROFILES.keys():
         raise ValueError('Expected distinct names from the Qwen3.6 catalogue')
     for name in selected:
-        run(name)
+        run(name, browser=os.environ.get("BROWSER_TEST") == "1")

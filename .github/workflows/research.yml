@@ -41,7 +41,7 @@ jobs:
           npm run consumer
           node tests/storage-browser.mjs
           npm run kernel
-          git diff --exit-code src/distributed/kernel.wasm
+          git diff --exit-code src/distributed/kernel.wasm src/runtime/qwen36.wasm
       - if: runner.os == 'Linux'
         run: node tests/cache.mjs
       - run: node tests/rooms.mjs

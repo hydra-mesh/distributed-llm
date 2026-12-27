@@ -3,7 +3,7 @@ import type { DeviceAssignment } from '../advisor/session.ts'
 import type { InferenceTransport } from '../distributed/transport.ts'
 import { checkTransport, identity } from '../distributed/endpoint.ts'
 import { openQwenWorker } from './qwen/client.mjs'
-import manifest from '../../lab/moe/parts-q4.json' with { type: 'json' }
+import { qwen36Profile } from '../advisor/qwen36.ts'
 
 export interface Qwen36Options {
   assignment: DeviceAssignment
@@ -54,12 +54,16 @@ export function validateQwen36Stage(o: Qwen36Options) {
   const owner = a?.owner
 
   identity(o.session)
+  const { model, code } = qwen36Profile(
+    a?.modelId?.slice('Qwen3.6-35B-A3B-'.length) ?? '',
+  )
+  const sizes = [model.sharedBytes, ...model.blockBytes]
   if (
     !owner ||
     !a.id ||
     owner.id !== a.id ||
-    a.sha256 !== manifest.sha256 ||
-    a.modelId !== 'Qwen3.6-35B-A3B-UD-Q4_K_M' ||
+    a.sha256 !== model.files[0].sha256 ||
+    a.modelId !== model.id ||
     !Number.isInteger(a.contextTokens) ||
     a.contextTokens < 2 ||
     a.contextTokens > 131072 ||
@@ -79,7 +83,13 @@ export function validateQwen36Stage(o: Qwen36Options) {
     start >= end
   )
     throw Error('Invalid Qwen3.6 assignment')
-  const fixed = qwen36Memory(a.contextTokens, start, end, cacheBytes).fixedBytes
+  const fixed = qwen36Memory(
+    a.contextTokens,
+    start,
+    end,
+    cacheBytes,
+    model.quant,
+  ).fixedBytes
   const maxCache = Math.min(
     2 ** 31,
     owner.ramBytes - fixed,
@@ -134,13 +144,11 @@ export function validateQwen36Stage(o: Qwen36Options) {
     throw Error('Incomplete stage')
   const blobs: Blob[] = []
   for (let id = first; id <= end; id++) {
-    const span = manifest.parts[id],
-      file = parts.get(id)
+    const file = parts.get(id)
     if (
       (id >= ownedFirst && owner.parts[id - ownedFirst] !== id) ||
-      span.part !== id ||
       !(file instanceof Blob) ||
-      file.size !== span.length
+      file.size !== sizes[id]
     )
       throw Error('Invalid or missing Qwen3.6 part ' + id)
     blobs.push(file)
@@ -153,14 +161,17 @@ export function validateQwen36Stage(o: Qwen36Options) {
     end,
     rank: start === 0 ? 0 : 1,
     split: start || end,
-    fileOffset: manifest.parts[first].offset,
+    fileOffset: sizes.slice(0, first).reduce((a, b) => a + b, 0),
+    quant: model.quant,
+    code,
     file: new Blob(blobs),
     context: a.contextTokens,
   }
 }
 
-// Fixed Q4 protocol. Echo the session, boundary, context and position on every reply.
+// Bind the pinned quantization in the low byte. Echo the session, boundary, context and position on every reply.
 function header(
+  code: number,
   ids: number[],
   start: number,
   end: number,
@@ -172,7 +183,7 @@ function header(
 ) {
   return new Uint8Array(
     Uint32Array.of(
-      banks === undefined ? 0x51333602 : 0x51333603,
+      (banks === undefined ? 0x51333602 : 0x51333603) + 2 * code,
       ...ids,
       start,
       end,
@@ -204,6 +215,8 @@ export async function openQwen36Stage(options: Qwen36Options) {
   const { signal, transport, peer, session, cacheBytes } = options
   signal?.throwIfAborted()
   const {
+    quant,
+    code,
     capacity,
     maxCache,
     targets,
@@ -217,11 +230,19 @@ export async function openQwen36Stage(options: Qwen36Options) {
   } = validateQwen36Stage(options)
   const ids = identity(session)
   const response = await fetch(
-    new URL('../distributed/kernel.wasm', import.meta.url),
+    new URL('./qwen36.wasm', import.meta.url),
     { signal },
   )
   if (!response.ok) throw Error('Cannot load Qwen3.6 WASM')
-  const baseHeaderBytes = header(ids, start, end, context, 0, 0).byteLength
+  const baseHeaderBytes = header(
+    code,
+    ids,
+    start,
+    end,
+    context,
+    0,
+    0,
+  ).byteLength
   let banks = 0,
     ordinal = 0,
     routedRequests = 0
@@ -235,6 +256,7 @@ export async function openQwen36Stage(options: Qwen36Options) {
   let prefix: number[] = []
 
   const worker = await openQwenWorker({
+    quant,
     openModel: () => file,
     fileOffset,
     rank,
@@ -269,6 +291,7 @@ export async function openQwen36Stage(options: Qwen36Options) {
       for (const target of targets) {
         deadline.throwIfAborted()
         const h = header(
+          code,
           ids,
           target.start,
           target.end,
@@ -341,6 +364,7 @@ export async function openQwen36Stage(options: Qwen36Options) {
           throw Error('Exceeded or changed expert grant')
         const make = (seq: number, pos: number) =>
           header(
+            code,
             ids,
             start,
             end,
