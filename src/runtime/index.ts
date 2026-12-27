@@ -142,3 +142,5 @@ export function deviceSource(
     },
   }
 }
+export * from './qwen36.ts'
+export {qwen36Tokenizer} from './tokenizer.ts'

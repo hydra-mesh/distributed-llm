@@ -1,7 +1,11 @@
+import { mkdir } from 'node:fs/promises'
 import { copyFile } from 'node:fs/promises'
 await copyFile('src/distributed/kernel.wasm', 'lib/distributed/kernel.wasm')
 // TypeScript rewrites emitted JS imports, but retains source extensions in .d.ts.
 import { glob, readFile, writeFile } from 'node:fs/promises'
+await mkdir('lib/runtime/qwen', { recursive: true })
+for await (const file of glob('src/runtime/qwen/*.mjs'))
+  await copyFile(file, file.replace(/^src/, 'lib'))
 for await (const file of glob('lib/**/*.d.ts')) {
   const text = await readFile(file, 'utf8')
   await writeFile(file, text.replace(/\.ts(['"])/g, '.js$1'))

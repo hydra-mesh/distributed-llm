@@ -1,0 +1,170 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { newSessionId, memoryNetwork } from '../src/distributed/index.ts'
+import { validateQwen36Stage, openQwen36Stage } from '../src/runtime/index.ts'
+import { planSession, deviceAssignment } from '../src/advisor/index.ts'
+import manifest from '../lab/moe/parts-q4.json' with { type: 'json' }
+import models from '../lab/catalog/models.json' with { type: 'json' }
+import layout from '../src/runtime/qwen/layout.mjs'
+
+const q4 = models.find((m) => m.id === 'Qwen3.6-35B-A3B-UD-Q4_K_M')
+const laptops = ['A', 'B'].map((id, i) => ({
+  id,
+  ramBytes: i ? 2e9 : 21.2e9,
+  freeBytes: i ? 2e9 : 0,
+  inventory: i ? [] : [{ sha256: manifest.sha256, parts: 'all' }],
+  msPerLayer: 1,
+  boundaryMs: 3,
+}))
+const {
+  options: [plan],
+} = planSession({ laptops, models: [q4], contextTokens: 512 })
+const assignment = deviceAssignment(plan, 'B')
+const options = {
+  assignment,
+  session: newSessionId(),
+  peer: 'A',
+  parts: new Map(),
+  cacheBytes: 1,
+  transport: memoryNetwork()('B'),
+}
+
+test('Qwen3.6 packaged tensor spans completely cover all pinned parts after header', () => {
+  const entries = Object.entries(layout).sort(
+    (a, b) => a[1].offset - b[1].offset,
+  )
+  assert.equal(entries.length, 733)
+  let offset = q4.headerBytes
+  for (const [name, v] of entries) {
+    assert.equal(v.offset, offset)
+    const part = name.startsWith('blk.') ? Number(name.split('.')[1]) + 1 : 0
+    const span = manifest.parts[part]
+    assert.ok(
+      offset >= span.offset && offset + v.bytes <= span.offset + span.length,
+    )
+    offset += v.bytes
+  }
+  assert.equal(offset, q4.bytes)
+})
+
+test('incomplete, stale and incorrect Qwen assignments fail before fetching WASM', async () => {
+  assert.deepEqual(assignment.owner.parts, [39, 40])
+  assert.throws(() => validateQwen36Stage(options), /missing/)
+  for (const changes of [
+    { sha256: 'f'.repeat(64) },
+    { contextTokens: 513 },
+    { owner: { ...assignment.owner, start: 12, end: 14 } },
+    { owner: { ...assignment.owner, parts: [39] } },
+  ]) {
+    await assert.rejects(
+      openQwen36Stage({
+        ...options,
+        assignment: { ...assignment, ...changes },
+      }),
+      /assignment|complementary|Incomplete/,
+    )
+  }
+  assert.throws(() => validateQwen36Stage({ ...options, session: 'old' }))
+  assert.throws(() => validateQwen36Stage({ ...options, peer: 'B' }))
+  assert.throws(() => validateQwen36Stage({ ...options, cacheBytes: 2 ** 32 }))
+  await assert.rejects(
+    openQwen36Stage({ ...options, signal: AbortSignal.abort() }),
+    { name: 'AbortError' },
+  )
+})
+
+// Protocol only. The worker and weight handles below do no model computation.
+function mockWorkers(t) {
+  const previous = globalThis.Worker
+  t.after(() => {
+    if (previous === undefined) delete globalThis.Worker
+    else globalThis.Worker = previous
+  })
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(new Uint8Array(8)),
+  )
+  globalThis.Worker = class {
+    postMessage(command) {
+      const respond = (result) => this.onmessage({ data: { result } })
+      if (command.op === 'generate')
+        this.onmessage({ data: { payload: new Uint8Array(8208) } })
+      else if (command.op === 'serve') respond(new Uint8Array(8192))
+      else if (command.reply) respond({ tokens: [42, 248046] })
+      else respond({})
+    }
+    terminate() {}
+  }
+  const parts = new Map(
+    manifest.parts.map(({ part, length }) => {
+      const f = new Blob()
+      Object.defineProperty(f, 'size', { value: length })
+      return [part, f]
+    }),
+  )
+  const connect = memoryNetwork(),
+    a = connect('A'),
+    b = connect('B')
+  return {
+    helper: { ...options, transport: b, parts },
+    coordinator: {
+      ...options,
+      transport: a,
+      parts,
+      peer: 'B',
+      assignment: deviceAssignment(plan, 'A'),
+    },
+  }
+}
+test('session frames support a single sequence, strip end marker and release listeners', async (t) => {
+  const { helper, coordinator } = mockWorkers(t)
+  const b = await openQwen36Stage(helper)
+  const a = await openQwen36Stage(coordinator)
+  const ask = { prompt: [1], maxTokens: 2 }
+  await assert.rejects(b.generate(ask))
+  await assert.rejects(a.generate({ ...ask, prompt: [248320] }))
+  await assert.rejects(a.generate({ ...ask, maxTokens: 512 }))
+  const result = await a.generate(ask)
+  assert.equal(result.finishReason, 'stop')
+  assert.deepEqual(result.tokens, [42])
+  assert.equal((await b.stats()).requests, 1)
+  await assert.rejects(a.generate(ask))
+  a.close()
+  b.close()
+  const fresh = await openQwen36Stage(helper)
+  coordinator.transport.close()
+  await assert.rejects(fresh.stats(), /left/)
+})
+
+test('old session and corrupted answer cannot advance coordinator', async (t) => {
+  const { helper, coordinator } = mockWorkers(t)
+  const b = await openQwen36Stage(helper)
+  const a = await openQwen36Stage({ ...coordinator, session: newSessionId() })
+  const ask = { prompt: [1], maxTokens: 2 }
+  await assert.rejects(a.generate(ask), /stale/)
+  assert.equal((await b.stats()).requests, 0)
+  const request = coordinator.transport.request
+  coordinator.transport.request = async (...args) => {
+    const data = await request(...args)
+    data[4] ^= 1
+    return data
+  }
+  const c = await openQwen36Stage(coordinator)
+  await assert.rejects(c.generate(ask), /stale/)
+  await assert.rejects(c.stats())
+  b.close()
+})
+
+test('AbortSignal fences a stage and prevents late network replies', async (t) => {
+  const { coordinator } = mockWorkers(t)
+  const control = new AbortController()
+  const waiting = Promise.withResolvers()
+  coordinator.transport.request = () => waiting.promise
+  const a = await openQwen36Stage({ ...coordinator, signal: control.signal })
+  const answer = a.generate({ prompt: [1], maxTokens: 2 })
+  control.abort()
+  await assert.rejects(answer, { name: 'AbortError' })
+  waiting.resolve(new Uint8Array(8224))
+  await assert.rejects(a.stats())
+})
