@@ -58,3 +58,26 @@ test('a malformed gate never silently counts as a correct negative', () => {
     misses: ['snack'],
   })
 })
+
+test('single-call abstention omits missed facts and never rewards a false positive', () => {
+  const [host, loaded, ...rows] = rowsForDirect()
+  const input = [host, loaded, ...rows]
+  const { digest, gate, key } = score(input)
+  assert.equal(key, 'q4-direct')
+  assert.equal(gate.noted, 0)
+  assert.equal(gate.skipped, 5)
+  assert.equal(score(input, { [key]: { digest } }).notes.delivered, 0)
+  rows.find((row) => row.id === 'snack').answer = 'JA'
+  assert.equal(score(input).gate.skipped, 4)
+})
+
+function rowsForDirect() {
+  const [host, loaded, ...all] = rows('q4')
+  return [
+    host,
+    loaded,
+    ...all
+      .filter((row) => row.task === 'gate')
+      .map((row) => ({ ...row, task: 'direct', answer: 'NEE.' })),
+  ]
+}

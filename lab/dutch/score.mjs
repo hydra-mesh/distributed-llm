@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { requests, scenes } from './cases.mjs'
+import { requests, scenes, direct } from './cases.mjs'
 import { models } from './models.mjs'
 
 const median = (values) => {
@@ -17,12 +17,15 @@ export function score(input, reviews = {}) {
   assert.deepEqual(host.model, models[host.key])
   assert.equal(loaded.type, 'loaded')
   assert.equal(loaded.config.modelBytes, host.model.bytes)
-  const expected = requests()
+  const combined = rows[0]?.task === 'direct'
+  const expected = combined ? direct() : requests()
+  const key =
+    host.key + (combined ? '-direct' : '') + (host.cache ? '-reuse' : '')
   assert.equal(rows.length, expected.length)
   const digest = createHash('sha256')
     .update(JSON.stringify(rows.map((r) => [r.id, r.task, r.answer])))
     .digest('hex')
-  const review = reviews[host.key]
+  const review = reviews[key]
   if (review)
     assert.equal(
       digest,
@@ -44,13 +47,28 @@ export function score(input, reviews = {}) {
     assert.equal(row.id, id)
     assert.equal(row.task, task)
     assert.equal(typeof row.answer, 'string')
-    assert.equal(row.metrics.cachedTokens, 0)
+    if (!host.cache || i === 0) assert.equal(row.metrics.cachedTokens, 0)
+    assert.ok(
+      Number.isInteger(row.metrics.cachedTokens) &&
+        row.metrics.cachedTokens >= 0 &&
+        row.metrics.cachedTokens <= row.metrics.promptTokens,
+    )
     assert.ok(
       row.metrics.generatedTokens > 0 &&
         row.metrics.generatedTokens <= maxTokens,
     )
     assert.ok(Number.isFinite(row.metrics.totalMs) && row.metrics.totalMs > 0)
     const { facts } = scenes.find((x) => x.id === id)
+    if (task === 'direct') {
+      const skip = /^nee[.!]?$/iu.test(row.answer.trim())
+      if (!row.answer.trim()) {
+        gate.invalid++
+        gate.misses.push(id)
+      } else if (skip === Boolean(facts.length)) gate.misses.push(id)
+      else gate[skip ? 'skipped' : 'noted']++
+      if (!facts.length || skip || !row.answer.trim()) continue
+      accepted.add(id)
+    }
     if (task === 'gate') {
       const answer = row.answer.trim().toUpperCase().replace(/[.!]$/, '')
       if (!['JA', 'NEE'].includes(answer)) gate.invalid++
@@ -81,12 +99,13 @@ export function score(input, reviews = {}) {
       rows.filter((row) => row.task === task).map((row) => row.metrics.totalMs),
     )
   return {
-    key: host.key,
+    key,
     digest,
     gate,
     notes: review ? notes : undefined,
-    gateMs: latency('gate'),
-    noteMs: latency('note'),
+    ...(combined
+      ? { directMs: latency('direct') }
+      : { gateMs: latency('gate'), noteMs: latency('note') }),
   }
 }
 

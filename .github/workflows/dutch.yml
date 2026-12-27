@@ -11,6 +11,10 @@ on:
         description: Run the post-hoc single-call variant
         type: boolean
         default: false
+      reuse:
+        description: Permit in-memory prefix reuse between requests
+        type: boolean
+        default: false
       workers:
         description: Local CPU RPC worker override
         type: choice
@@ -21,7 +25,7 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +40,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify weights and run the fixed synthetic suite
         env:
+          REUSE: ${{ inputs.reuse }}
           DIRECT: ${{ inputs.direct }}
           MODEL_KEY: ${{ matrix.model }}
           WORKERS: ${{ inputs.workers }}
@@ -43,6 +48,7 @@ jobs:
         run: |
           if [ "$WORKERS" = auto ]; then unset WORKERS; fi
           args=()
+          if [ "$REUSE" = true ]; then args+=(--reuse); fi
           if [ "$DIRECT" = true ]; then args+=(--direct); fi
           node lab/dutch/run.mjs "$MODEL_KEY" --download "${args[@]}" | tee synthetic.jsonl
           node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; assert.equal(fs.readFileSync('synthetic.jsonl','utf8').trim().split('\n').map(JSON.parse).filter(x=>x.type==='synthetic').length,process.env.DIRECT==='true'?10:15)"

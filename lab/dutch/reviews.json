@@ -63,5 +63,134 @@
       "usable": false,
       "reason": "Verzint dat de groep in de tunnel overnacht."
     }
+  },
+  "q4-direct": {
+    "digest": "39c38e92b75d090c0fcd86e1298e076a3f979c963d4f8eb2d6acc5b084babdad",
+    "key": {
+      "hits": "01",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Kopieert de originele tekst zonder de vergissing zelfstandig recht te zetten."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Twijfelachtige combinatie van een ontkenning en een correcte notitie."
+    },
+    "cost": {
+      "hits": "00",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Uitweiding zonder concrete spelinhoud."
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Kopieert Engelse en Nederlandse dialoog."
+    },
+    "choice": {
+      "hits": "110",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Onvolledige kopie zonder de overnachting."
+    }
+  },
+  "9b": {
+    "digest": "9ef99383f0d023228f6981c2f82b68971b127d1101da4e1a2e580f7cdc415566",
+    "key": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De haven wordt aan Slikbaai toegeschreven zonder bevestiging in het nieuwe fragment."
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    },
+    "choice": {
+      "hits": "111",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Tunnel afgezegd (Thyr) suggereert dat Thyr annuleerde. Thyr stelde de tunnel voor en Lio verwierp het voorstel."
+    }
+  },
+  "g8": {
+    "digest": "add6448e594a99ae51e78db5af9d0bb2a8f71852dfcceba5df9858970ddbe782",
+    "key": {
+      "hits": "01",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Kopieert de herroepen bewering en maakt de verbetering niet af. Alleen de ontvanger is duidelijk."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Oude feiten opnieuw uitgeschreven met historisch voorbehoud, afgebroken."
+    },
+    "cost": {
+      "hits": "01",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De aanvaarding staat in het citaat. De eigen tekst noemt Leen als persoon die ruilt."
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Alle feiten staan in het citaat. De eigen omschrijving ‘neergelopen’ is een ongefundeerde oorzaak."
+    },
+    "choice": {
+      "hits": "110",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Breekt af voordat de overnachting ter sprake komt."
+    }
+  },
+  "4b-direct": {
+    "digest": "ccd394f7cc363986ea005785c88fe7faf01a26b85e40baa83d99cee6280f7565",
+    "key": {
+      "hits": "01",
+      "unsupported": false,
+      "usable": false,
+      "reason": "De gever van de zilveren sleutel is niet expliciet. De koperen sleutel wordt terecht ontkend."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Vermengt de geschiedenis met nieuwe feiten en verzint een sessienummer."
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true,
+      "reason": "De aanvaarde ruil is voldoende duidelijk uit het voltooide inwisselen."
+    },
+    "mixed": {
+      "hits": "101",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De notitie maakt van neergegaan neergeschoten en laat het overleven weg."
+    },
+    "choice": {
+      "hits": "110",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De tunnel is geen bevestigde slaapplaats."
+    }
   }
 }

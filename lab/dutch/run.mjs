@@ -12,6 +12,7 @@ import { requests, direct } from './cases.mjs'
 import { models } from './models.mjs'
 
 const key = process.argv[2]
+const cache = process.argv.includes('--reuse')
 const suite = process.argv.includes('--direct') ? direct() : requests()
 assert.ok(Object.hasOwn(models, key), 'Expected a pinned model key')
 const model = models[key]
@@ -75,6 +76,7 @@ try {
   }
   print({
     type: 'host',
+    cache,
     key,
     model,
     cpu: cpus()[0].model,
@@ -100,7 +102,7 @@ try {
           for await (const text of session.generate(request)) answer += text
           return { answer, metrics: session.metrics }
         },
-        { prompt, maxTokens, temperature: 0, seed: 42, cache: false },
+        { prompt, maxTokens, temperature: 0, seed: 42, cache },
       )
       print({ type: 'synthetic', id, task, ...row })
       assert.ok(row.metrics.generatedTokens > 0)
