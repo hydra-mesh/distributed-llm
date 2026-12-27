@@ -16,6 +16,7 @@
     cache,
     model,
     budgets,
+    shard,
   }) => {
     const client = await openFixture({
       rank,
@@ -23,7 +24,16 @@
       layout,
       cache,
       wasm: await (await fetch(wasm)).arrayBuffer(),
-      openModel: () => document.querySelector('input').files[0],
+      fileOffset: shard?.offset,
+      split: shard?.split,
+      openModel() {
+        const input = document.querySelector('input')
+        const gguf = input.files[0]
+        if (!shard) return gguf
+        const part = gguf.slice(shard.offset, shard.end)
+        input.value = ''
+        return part
+      },
       chooseBanks(pos) {
         const current = budgets.findLast((b) => b.at <= pos)
         const [plan] = hybridOptions(model, 512, 20, current.net)

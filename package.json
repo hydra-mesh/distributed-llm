@@ -37,7 +37,9 @@
     "src/*/README.md",
     "src/README.md",
     "public/NOTICES.txt",
-    "lab/catalog/models.json"
+    "lab/catalog/models.json",
+    "lab/moe/parts-q4.json",
+    "src/advisor/TRANSFER.md"
   ],
   "exports": {
     ".": {
@@ -68,6 +70,11 @@
       "types": "./lib/advisor/index.d.ts",
       "import": "./lib/advisor/index.js"
     },
-    "./models.json": "./lab/catalog/models.json"
+    "./models.json": "./lab/catalog/models.json",
+    "./runtime": {
+      "types": "./lib/runtime/index.d.ts",
+      "import": "./lib/runtime/index.js"
+    },
+    "./parts-q4.json": "./lab/moe/parts-q4.json"
   }
 }

@@ -72,7 +72,18 @@ async function route(layer, x, ids) {
 async function setup(o) {
   mode = o.mode
   rank = o.rank
-  limit = o.file.size
+  const base = o.fileOffset ?? 0
+  limit = base + o.file.size
+  const split = mode === 'layers' ? (o.split ?? 20) : 20
+  if (
+    !Number.isInteger(split) ||
+    split < 1 ||
+    split > 39 ||
+    !Number.isSafeInteger(base) ||
+    base < 0 ||
+    (base && (!rank || mode !== 'layers'))
+  )
+    throw Error('Invalid shard')
   remoteCount = 0
   const { instance } = await WebAssembly.instantiate(o.wasm)
   const reader = new FileReaderSync()
@@ -84,7 +95,7 @@ async function setup(o) {
     for (const [name, v] of Object.entries(o.layout)) {
       const layer = Number(name.split('.')[1])
       const start =
-        mode === 'hybrid' && name.endsWith('_exps') ? 20 - banks : 20
+        mode === 'hybrid' && name.endsWith('_exps') ? 20 - banks : split
       if (staged && layer >= start !== Boolean(rank)) continue
       if (mode === 'experts' && name.endsWith('_exps')) {
         const stride = v.bytes / 256
@@ -103,16 +114,22 @@ async function setup(o) {
       if (spans[m][0] <= offset) lo = m + 1
       else hi = m
     }
-    return lo && offset + n <= spans[lo - 1][1] && offset + n <= limit
+    return (
+      lo &&
+      offset >= base &&
+      offset + n <= spans[lo - 1][1] &&
+      offset + n <= limit
+    )
   }
   function read(offset, n) {
     if (!allowed(offset, n)) throw Error('Read outside assignment')
     return new Uint8Array(
-      reader.readAsArrayBuffer(o.file.slice(offset, offset + n)),
+      reader.readAsArrayBuffer(o.file.slice(offset - base, offset + n - base)),
     )
   }
   t = tensors(o.layout, read, instance.exports, o.cache)
   t.stats.allowedBytes = spans.reduce((sum, [a, b]) => sum + b - a, 0)
+  if (o.split !== undefined) t.stats.shard = { base, bytes: o.file.size, split }
   if (mode === 'hybrid') {
     receive = hybridReceiver()
     t.stats.changes = []
@@ -126,8 +143,8 @@ async function setup(o) {
   }
   model = decoder(
     t,
-    rank ? 20 : 0,
-    staged && !rank ? 20 : 40,
+    rank ? split : 0,
+    staged && !rank ? split : 40,
     mode === 'experts' || (mode === 'hybrid' && !rank) ? route : null,
   )
 }

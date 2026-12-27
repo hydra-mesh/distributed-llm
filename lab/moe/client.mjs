@@ -1,6 +1,8 @@
 // One disposable worker per owner. The host retains its storage lease and room.
 export async function openFixture({
   openModel,
+  fileOffset,
+  split,
   request,
   chooseBanks,
   wasm,
@@ -64,6 +66,16 @@ export async function openFixture({
       close(e)
     }
   }
-  await call({ op: 'init', rank, mode, layout, cache, file, wasm })
+  await call({
+    op: 'init',
+    rank,
+    mode,
+    layout,
+    cache,
+    file,
+    wasm,
+    fileOffset,
+    split,
+  })
   return { call, close }
 }

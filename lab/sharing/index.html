@@ -1,0 +1,155 @@
+<!doctype html><meta charset="utf-8" /><title>Hydra peer transfer fixture</title
+><input type="file" />
+<script type="module">
+  import { joinRoom } from '@hydra-mesh/peer-network'
+  import { peerNetwork } from '../../src/distributed/transport.ts'
+  import { executeTransfers, prepareDevice } from '../../src/runtime/index.ts'
+  import { sha256 } from '@noble/hashes/sha2.js'
+  let port
+  async function digest(file) {
+    const hash = sha256.create()
+    for await (const chunk of file.stream()) hash.update(chunk)
+    return hash.digest().toHex()
+  }
+  window.join = async (config) => {
+    const room = await joinRoom(config)
+    window.room = room
+    port = peerNetwork(room)
+    return room.peerId
+  }
+  window.serve = ({ recipient, range }) => {
+    const model = document.querySelector('input').files[0]
+    const part = model.slice(range.offset, range.offset + range.bytes)
+    window.sent = { requests: 0, bytes: 0 }
+    port.listen(async (peer, payload) => {
+      if (peer !== recipient || payload.length !== 8)
+        throw Error('Unauthorized request')
+      const view = new DataView(
+        payload.buffer,
+        payload.byteOffset,
+        payload.byteLength,
+      )
+      const offset = view.getUint32(0, true)
+      const length = view.getUint32(4, true)
+      if (!length || length > range.chunk || offset + length > part.size)
+        throw Error('Out of bounds')
+      const reply = new Uint8Array(
+        await part.slice(offset, offset + length).arrayBuffer(),
+      )
+      sent.requests++
+      sent.bytes += reply.length
+      return reply
+    })
+  }
+  window.receive = async ({ from, to, range, setup }) => {
+    if (document.querySelector('input').files.length)
+      throw Error('Unexpected receiver model')
+    const chunkBytes = range.chunk
+    const root = await navigator.storage.getDirectory()
+    const plan = [
+      {
+        sha256: range.model ?? range.digest,
+        part: range.part,
+        from,
+        to,
+        bytes: range.bytes,
+      },
+    ]
+    let commits = 0,
+      aborts = 0
+    async function attempt(corrupt) {
+      const send = async (offset, length, signal) => {
+        const req = new Uint8Array(8)
+        const view = new DataView(req.buffer)
+        view.setUint32(0, offset, true)
+        view.setUint32(4, length, true)
+        const data = await port.request(from, req, signal)
+        if (corrupt && !offset) data[0] ^= 1
+        return data
+      }
+      const host = {
+        read(transfer, offset, length, signal) {
+          if (
+            transfer.from !== from ||
+            transfer.to !== to ||
+            transfer.sha256 !== (range.model ?? range.digest) ||
+            transfer.part !== range.part
+          )
+            throw Error('Wrong source')
+          return send(offset, length, signal)
+        },
+        async stage() {
+          const temp = 'pending-' + crypto.randomUUID()
+          const file = await root.getFileHandle(temp, { create: true })
+          let output
+          return {
+            async write(offset, data) {
+              output ??= await file.createWritable()
+              await output.write({ type: 'write', position: offset, data })
+            },
+            async verify() {
+              await output.close()
+              output = null
+              const staged = await file.getFile()
+              return (
+                staged.size === range.bytes &&
+                (await digest(staged)) === range.digest
+              )
+            },
+            async commit() {
+              await file.move(range.digest)
+              commits++
+            },
+            async abort() {
+              try {
+                await output?.abort()
+              } finally {
+                await root.removeEntry(temp)
+              }
+              aborts++
+            },
+          }
+        },
+      }
+      const options = { signal: AbortSignal.timeout(240000), chunkBytes }
+      if (range.model)
+        await prepareDevice(
+          setup.assignment,
+          'required',
+          setup.grant,
+          host,
+          options,
+        )
+      else await executeTransfers(plan, host, options)
+    }
+    let rejected = false
+    if (!range.model) {
+      try {
+        await attempt(true)
+      } catch (e) {
+        if (!/verif|integrity/i.test(e.message)) throw e
+        rejected = true
+      }
+      if (!rejected || commits !== 0 || aborts !== 1)
+        throw Error('Corrupt part accepted')
+      for await (const name of root.keys())
+        if (name === range.digest || name.startsWith('pending-'))
+          throw Error('Unexpected published or staged part')
+    }
+    const started = performance.now()
+    await attempt(false)
+    const transferMs = performance.now() - started
+    const part = await (await root.getFileHandle(range.digest)).getFile()
+    return {
+      commits,
+      aborts,
+      chunkBytes,
+      transferMs,
+      readback: await digest(part),
+      corruptRejected: range.model ? undefined : rejected,
+      encoded: range.model
+        ? undefined
+        : new Uint8Array(await part.arrayBuffer()).toBase64(),
+    }
+  }
+</script>

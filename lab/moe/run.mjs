@@ -10,6 +10,8 @@ import { verify } from './verify.mjs'
 import weights from './weights.json' with { type: 'json' }
 
 import models from '../catalog/models.json' with { type: 'json' }
+import { planSession, deviceAssignment } from '../../src/advisor/session.ts'
+import manifest from './parts-q4.json' with { type: 'json' }
 import { estimator } from '../../src/advisor/memory.ts'
 const model = models.find((m) => m.id === 'Qwen3.6-35B-A3B-UD-Q4_K_M')
 const range = estimator(model, 512)
@@ -25,6 +27,38 @@ const budgets = [
     .reduce((a, b) => a + b, 0)
   return { at, net: [range(0, 20).bytes - moved, range(20, 40).bytes + 2.5e9] }
 })
+function planShards() {
+  const laptops = [14e9, 10e9].map((ramBytes, i) => ({
+    id: String(i),
+    ramBytes,
+    freeBytes: model.bytes,
+    msPerLayer: 1 + i,
+    boundaryMs: 1,
+    inventory: [],
+  }))
+  const {
+    options: [plan],
+  } = planSession({
+    models: [model],
+    laptops,
+    contextTokens: 512,
+    internetBytes: model.bytes,
+  })
+  assert.equal(plan.sha256, manifest.sha256)
+  assert.equal(plan.owners.length, 2)
+  return laptops.map((d) => {
+    const { owner } = deviceAssignment(plan, d.id)
+    const spans = manifest.parts.filter((s) => owner.parts.includes(s.part))
+    const offset = spans[0].offset
+    const end = spans.at(-1).offset + spans.at(-1).length
+    assert.equal(
+      end - offset,
+      spans.reduce((sum, s) => sum + s.length, 0),
+    )
+    return { offset, end, split: plan.owners[0].end }
+  })
+}
+const shards = process.env.SHARDS === '1' ? planShards() : null
 const file = await verify()
 const layout = JSON.parse(execFileSync('python3', ['lab/moe/layout.py', file]))
 const fixtures = readFileSync(
@@ -49,6 +83,7 @@ const relay =
 const random = () => randomBytes(20).toString('hex')
 async function run(mode, fixture) {
   assert.ok(['local', 'layers', 'experts', 'hybrid'].includes(mode))
+  if (shards) assert.equal(mode, 'layers')
   assert.equal(fixture.sha256, weights.sha256)
   const browsers = [],
     pages = [],
@@ -111,6 +146,7 @@ async function run(mode, fixture) {
       pages.map((p, rank) =>
         p.evaluate((o) => start(o), {
           rank,
+          shard: shards?.[rank],
           mode,
           layout,
           model,
@@ -169,6 +205,11 @@ async function run(mode, fixture) {
       assert.equal(owners[1].expertCalls, steps * 160 + calls * 8)
     }
     if (mode === 'layers') assert.equal(result.requests, steps)
+    if (shards) {
+      assert.equal(owners[0].shard.bytes + owners[1].shard.bytes, model.bytes)
+      assert.equal(owners[0].shard.bytes, owners[1].shard.base)
+      assert.equal(owners[0].layerCalls, steps * shards[0].split)
+    }
     if (mode === 'experts')
       assert.equal(owners[1].expertCalls, result.remoteCount)
     if (mode !== 'local')
