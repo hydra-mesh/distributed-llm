@@ -143,3 +143,15 @@ test('zero cache still executes all experts and Dutch correction is consistent',
     )
   }
 })
+
+test('the two-browser Dutch note matches the independent full prompt reference', async () => {
+  const [run] = await rows('wiki')
+  const expected = (await rows('direct')).find((r) => r.id === 'wiki')
+  assert.equal(run.mode, 'layers')
+  assert.equal(run.sha256, expected.sha256)
+  assert.equal(run.steps, expected.input.length + expected.output.length - 1)
+  assert.equal(run.requests, run.steps)
+  assert.equal(run.owners.length, 2)
+  assert.ok(run.owners.every((o) => o.expertCalls === run.steps * 20 * 8))
+  assert.deepEqual(run.tokens, expected.output)
+})

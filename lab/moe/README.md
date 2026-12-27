@@ -97,3 +97,15 @@ Met dezelfde 35B-gewichten op schijf accepteerde de native llama.cpp-binding [13
 De [Nederlandse correctie](results/correction.jsonl) vroeg wie de sleutel kreeg. Alle drie de browserconfiguraties leverden de beide verwachte ID’s voor Daan. De invoer had 39 tokens, plus één teruggevoerde voorspelling. De laagverdeling gebruikte 40 retouren en 656.000 bytes. De expertverdeling gebruikte 1594 retouren en 64.463.776 bytes. De helper berekende 6272 externe experts over de 40 posities. Tijdens een deel van de expertproef liep ook een pakketinstallatietest. Gebruik deze reeks voor correctheid.
 
 De [lokale telproef zonder expertcache](results/no-cache.jsonl) vroeg 9,78 GB aan expertmatrices op tegenover 5,12 GB met 1 GiB LRU. Dat is 47,6% minder aangevraagde bytes bij hetzelfde antwoord. De piek-PSS ging van 2560 naar 3881 MiB. Met de LRU duurde de berekening 31,99 s en zonder 42,27 s. Gewone matrices bleven in beide varianten beschikbaar. De OS-cache bleef aan. Houd bij het kiezen van een cache dus rekening met leesvolume én beschikbaar geheugen. De selectie van experts op een telvoorbeeld hoeft die van een vier uur durende campagne niet te voorspellen.
+
+## Volledige Nederlandse opdracht via WebRTC
+
+[De scène met Ors](results/wiki.jsonl) is uit de directe proef opnieuw uitgevoerd in twee onafhankelijke Chromium-processen, elk met twintig volledige lagen. De gebruikersvraag bevat een oude kroonroof en vlucht naar de Slikbaai als wiki-informatie. De actuele scène noemt de overgave aan de stadswacht in een haven zonder plaatsnaam.
+
+> Ors geeft zich over aan de stadswacht in de haven.
+
+Alle 14 uitvoer-ID’s komen overeen met de onafhankelijke referentie. De tekst bevat beide nieuwe feiten en geen oude plaatsnaam. De vastgelegde tokenizer leverde 138 invoertokens. Beide processen berekenden elk 3020 lagen en 24.160 geselecteerde experts. De 151 retouren telden 2.476.400 applicatiebytes. Samen vroegen de browsers 43,62 GB aan expertmatrices op door herhaald laden, terwijl de twee LRU-caches samen 48,72 GB aan herlezingen voorkwamen. Het eerste token kwam pas na 204,49 s en de hele aanvraag duurde 231,05 s. Functioneel PASS, op deze configuratie niet geschikt voor live notities. Er is geen prefix van een eerdere vraag hergebruikt.
+
+```sh
+REFERENCE=lab/moe/results/direct.jsonl CASE=wiki MODES=layers node lab/moe/run.mjs
+```

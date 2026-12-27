@@ -4,12 +4,18 @@ Browser-first ESM and TypeScript for **local GGUF inference**, **independent mod
 
 Start locally. Only the pinned Qwen2.5 0.5B Q4_K_M currently supports the public distributed API. It reduces required weights per owner. The CPU stage path is slower than optimized local wllama. Use trusted peers, synthetic data and human review.
 
+## Adaptive model choice and Dutch notes
+
+[Read the Dutch handover](MOE.md) · [Advisor API](src/advisor/) · [GGUF catalogue](lab/catalog/) · [D&D quality](lab/dutch/) · [9B to 4B handover](lab/switch/)
+
+The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. This is a fixed text fixture with a 512-position limit. Neither the lab nor the scheduler estimates qualify live 128K notes. The public stage adapter still supports only the pinned Qwen2.5 layout.
+
 ## Install from GitHub
 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#917c2de47bfb8225d17c56d78118f112c9786df6
+npm install github:hydra-mesh/distributed-llm#983a143f227e1917128b930109810f0e4a54ed8d
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)
@@ -32,13 +38,15 @@ export async function summarize(file, output) {
 
 ## Public entry points
 
-All named exports are also available at the package root.
+All named function exports are also available at the package root.
 
 | Subpath | Use |
 |---|---|
 | [local](src/local/) | Load files or stored shards, stream text, inspect effective settings and cancel |
 | [storage](src/storage/) | Import, enumerate, lease, read and remove artifacts without loading inference |
 | [distributed](src/distributed/) | Plan, serve and execute pinned Qwen stages, connect a transport, verify replay |
+| [advisor](src/advisor/) | Assess measured offers, account for replay and context growth, simulate alternative layouts |
+| [models.json](lab/catalog/models.json) | Import pinned optional profiles separately. No automatic weight downloads |
 | [placement and profile](src/README.md) | Estimate state, evaluate ordered ranges and fence callbacks |
 
 ## Develop

@@ -1,6 +1,6 @@
 # Fase 2 · technisch overdrachtsrapport
 
-[Installatie](README.md) · [Benchmark](https://hydra-mesh.github.io/distributed-llm/) · [Ruimte](https://hydra-mesh.github.io/distributed-llm/stage/) · [Metingen uit fase 1](REPORT.md)
+[Vervolgonderzoek met 35B en modelwissels](MOE.md) · [Installatie](README.md) · [Benchmark](https://hydra-mesh.github.io/distributed-llm/) · [Ruimte](https://hydra-mesh.github.io/distributed-llm/stage/) · [Metingen uit fase 1](REPORT.md)
 
 **Advies.** Integreer de opslaginterface en lokale CPU-sessies in een afgeschermde Hydra-proef. Houd het transcript in het werkgeheugen van de toepassing en laat een mens de notities nakijken. Gebruik de verdeelde Qwen-uitvoering om capaciteit te testen. Er is geen bewijs voor een snelheidswinst op laptops, betrouwbare autonome notities of vijf uur foutloze werking.
 
