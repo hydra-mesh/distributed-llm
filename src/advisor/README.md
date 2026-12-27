@@ -81,3 +81,21 @@ At 131,072 tokens the UD-Q4_K_M variant requires an estimated 22,134,528,992 byt
 `planProfileRanges(model, contextTokens, devices, expertCacheBytes?)` uses the existing ordered [Device](../placement.ts) budgets. It charges shared tensors and the header to the first device. The optional cap applies **per owner** to its routed experts. Omission keeps all weights resident. Estimate actual IO penalties separately when supplying per-layer times. The result is a hypothetical layer split. It does not route individual experts across peers.
 
 **Comparison with the current scheduler.** Running `new Scheduler([1, 1, 1]).allocate(40)` from the revision above returns 14/13/13. Assigning that many contiguous UD-Q6_K blocks at 98,304 positions would charge 13.531/11.735/12.122 GB including reserves. The third owner has only 10 GB. The model-aware 17/13/10 split uses 15.837/11.735/9.816 GB. This counterexample uses synthetic equal scores. The batch API assumes independent, similar work units and has no per-layer memory contract.
+
+## Host-controlled scheduling
+
+Use `assessProfiles(request)` for the same eligibility checks as `adviseProfiles` in original offer order, without ranking or selecting anything. The host supplies any task scores, owns reservations, and can keep the optional recommendation separate from its scheduler.
+
+For Qwen3.6-35B-A3B, enumerate two-owner scenarios for a fixed layer boundary. Both budgets below are net decimal bytes after host reserves. Run the function again for each quantization, context capacity or split of interest.
+
+```js
+import models from '@hydra-mesh/distributed-llm/models.json' with { type: 'json' }
+import { hybridOptions } from '@hydra-mesh/distributed-llm/advisor'
+
+const q4 = models.find(m => m.id === 'Qwen3.6-35B-A3B-UD-Q4_K_M')
+const options = hybridOptions(q4, 131072, 20, [11e9, 15e9])
+```
+
+The first feasible plan assigns the routed experts of layers 16–19 (zero based) to the second device. Model state stays on the layer owners. Estimated persistent bytes are 10,926,999,264 and 13,957,747,968. Each position needs five round trips, including the stage handoff. A different layer split might cost fewer trips. Compare measured latency and available compute before choosing.
+
+Each entry has `kind: 'scenario'`. Zero entries means this split cannot fit with fully resident weights and FP16 KV under the supplied budgets. Entries are ordered by increasing number of moved banks (all 256 routed experts for one layer). Plan changes require separate coordination. The [research worker](../../lab/moe/) only runs the pinned Q4 at split 20 with FP32 state, disk reads and a bounded cache.

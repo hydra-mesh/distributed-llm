@@ -27,9 +27,11 @@ try {
   await writeFile(
     join(dir, 'check.mjs'),
     `
- import {adviseProfiles,estimateProfile} from '@hydra-mesh/distributed-llm/advisor'
+ import {assessProfiles,adviseProfiles,estimateProfile,hybridOptions} from '@hydra-mesh/distributed-llm/advisor'
  import models from '@hydra-mesh/distributed-llm/models.json' with {type:'json'}
  if(!adviseProfiles||!estimateProfile||!models.some(m=>m.id==='Qwen3.6-35B-A3B-UD-Q4_K_M'))throw Error('Missing profile exports')
+ const q4=models.find(m=>m.id==='Qwen3.6-35B-A3B-UD-Q4_K_M')
+ if(!assessProfiles||hybridOptions(q4,131072,20,[11e9,15e9])[0]?.banks!==4)throw Error('Missing host planning exports')
  import {estimateStage} from '@hydra-mesh/distributed-llm/distributed'
  import {plan} from '@hydra-mesh/distributed-llm/placement'
  import {createModelStorage} from '@hydra-mesh/distributed-llm/storage'

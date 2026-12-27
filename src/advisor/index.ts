@@ -293,8 +293,8 @@ function assess(
   }
 }
 
-/** Pure scheduling advice. All reconfigurations assume release, recheck, load and replay. */
-export function adviseProfiles(request: ProfileRequest) {
+/** All offers in caller order, without choosing a winner or reserving resources. */
+export function assessProfiles(request: ProfileRequest) {
   const r = request
   requireProfile(
     Array.isArray(r?.devices) && Array.isArray(r.offers),
@@ -304,8 +304,8 @@ export function adviseProfiles(request: ProfileRequest) {
   rate(r.minQuality, 'minimum quality', 0, 1)
   rate(r.maxNoteMs, 'deadline')
   rate(zero(r.switchMs), 'switch')
-  const gain = rate(zero(r.minQualityGain), 'quality hysteresis', 0, 1)
-  const saving = rate(zero(r.minSavingMs), 'time hysteresis')
+  rate(zero(r.minQualityGain), 'quality hysteresis', 0, 1)
+  rate(zero(r.minSavingMs), 'time hysteresis')
   if (r.active !== undefined) {
     name(r.active?.id)
     count(r.active.cachedTokens, 'cached tokens')
@@ -321,6 +321,14 @@ export function adviseProfiles(request: ProfileRequest) {
     new Set(options.map((o) => o.id)).size === options.length,
     'duplicate offer',
   )
+  return options
+}
+
+/** Optional pure recommendation. The host owns reservations and the final decision. */
+export function adviseProfiles(r: ProfileRequest) {
+  const options = assessProfiles(r)
+  const gain = zero(r.minQualityGain)
+  const saving = zero(r.minSavingMs)
   const valid = options.filter(
     (o): o is typeof o & { quality: number; noteMs: number } =>
       !o.blockers.length && o.quality !== undefined && o.noteMs !== undefined,
@@ -346,3 +354,4 @@ export function adviseProfiles(request: ProfileRequest) {
   const action = best.active ? 'keep' : r.active ? 'switch' : 'start'
   return { action, selected: best.id, options } as const
 }
+export { hybridOptions } from './hybrid.ts'
