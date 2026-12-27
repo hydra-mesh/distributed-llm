@@ -1,5 +1,7 @@
 # Qwen3.6 over drie browsers en herstel na vertrek
 
+**Reikwijdte van WebRTC-metingen.** De WebRTC-proeven hier horen bij [peer-network f882dd3](https://github.com/hydra-mesh/peer-network/tree/f882dd3231aa9a0e4a4f491e0120bf4062e5c30e). De bibliotheek verandert snel. Hercontroleer berichtlimieten, time-outs, vertrekdetectie en doorvoer bij iedere nieuwe versie. De metingen op één machine voorspellen geen prestaties op een fysiek netwerk.
+
 [Proef](run.mjs) · [Gedeelde testapplicatie](../chain/index.html) · [Native referentie](../moe/results/reference.jsonl)
 
 De [ketentest met twee browsers](../chain/README.md) controleert opslaghergebruik na een browserherstart. Deze proef houdt drie workers open en gebruikt meerdere opdrachten om ook het hergebruik van gewichten en sequentietoestand te controleren.

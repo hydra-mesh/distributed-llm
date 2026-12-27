@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "test": "synthetic-kv-last-position",
+  "positions": 131072,
+  "expectedBytes": 5368709120,
+  "arrayBufferDelta": 5368709084,
+  "scratchBytes": 1048576,
+  "before": {
+    "rss": 51322880,
+    "heapTotal": 11960320,
+    "heapUsed": 8975304,
+    "external": 9469603,
+    "arrayBuffers": 1450295
+  },
+  "full": {
+    "rss": 5439344640,
+    "heapTotal": 32559104,
+    "heapUsed": 12868472,
+    "external": 5378259341,
+    "arrayBuffers": 5370159379
+  },
+  "after": {
+    "rss": 5480108032,
+    "heapTotal": 49860608,
+    "heapUsed": 18356592,
+    "external": 5378272653,
+    "arrayBuffers": 5370166547
+  },
+  "fillMs": 3575.013281,
+  "tolerance": 0.000002,
+  "perLayer": [
+    {
+      "layer": 3,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 3144.499631
+    },
+    {
+      "layer": 7,
+      "heads": 16,
+      "maxError": 2.510282732461589e-7,
+      "checkMs": 1973.7688660000003
+    },
+    {
+      "layer": 11,
+      "heads": 16,
+      "maxError": 0.0000013149440657692291,
+      "checkMs": 2375.745773999999
+    },
+    {
+      "layer": 15,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 2373.4465770000006
+    },
+    {
+      "layer": 19,
+      "heads": 16,
+      "maxError": 1.9795646623861508e-7,
+      "checkMs": 3409.705819999999
+    },
+    {
+      "layer": 23,
+      "heads": 16,
+      "maxError": 1.740246240299854e-7,
+      "checkMs": 2304.9806879999996
+    },
+    {
+      "layer": 27,
+      "heads": 16,
+      "maxError": 0.0000018947834235583003,
+      "checkMs": 2441.7047429999984
+    },
+    {
+      "layer": 31,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 2219.214057000001
+    },
+    {
+      "layer": 35,
+      "heads": 16,
+      "maxError": 2.510282732461589e-7,
+      "checkMs": 3029.1621830000004
+    },
+    {
+      "layer": 39,
+      "heads": 16,
+      "maxError": 1.9795646623861508e-7,
+      "checkMs": 2727.6733249999997
+    }
+  ],
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64"
+}

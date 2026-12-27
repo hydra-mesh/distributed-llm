@@ -1,5 +1,7 @@
 # Nederlandse tekst via de publieke Qwen3.6-keten
 
+**Reikwijdte van WebRTC-metingen.** De WebRTC-proeven hier horen bij [peer-network f882dd3](https://github.com/hydra-mesh/peer-network/tree/f882dd3231aa9a0e4a4f491e0120bf4062e5c30e). De bibliotheek verandert snel. Hercontroleer berichtlimieten, time-outs, vertrekdetectie en doorvoer bij iedere nieuwe versie. De metingen op één machine voorspellen geen prestaties op een fysiek netwerk.
+
 [Node-planner en test](run.mjs) · [Browserapplicatie](index.html) · [Runtime](../../src/runtime/qwen36.ts) · [Tokenizer](../../src/runtime/tokenizer.ts)
 
 ## Opzet

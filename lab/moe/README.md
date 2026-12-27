@@ -1,5 +1,7 @@
 # Qwen3.6 35B met schijf en twee browserprocessen
 
+**Reikwijdte van WebRTC-metingen.** De WebRTC-proeven hier horen bij [peer-network f882dd3](https://github.com/hydra-mesh/peer-network/tree/f882dd3231aa9a0e4a4f491e0120bf4062e5c30e). De bibliotheek verandert snel. Hercontroleer berichtlimieten, time-outs, vertrekdetectie en doorvoer bij iedere nieuwe versie. De metingen op één machine voorspellen geen prestaties op een fysiek netwerk.
+
 Dit is een afzonderlijke onderzoeksproef voor één [gepinde UD-Q4_K_M](weights.json) met 40 lagen en tekstinvoer. Hij gebruikt dezelfde SIMD-projecties en peer-network-adapter als de bibliotheek. De [publieke Qwen3.6-ketentest](../chain/) gebruikt nu dezelfde rekenkern via `openQwen36Stage`. De oudere `generateStages` blijft beperkt tot Qwen2.5. Er is geen native proces nodig voor de browserberekening. Alleen het maken van de onafhankelijke referentie vereist llama.cpp.
 
 ## Wat wordt verdeeld?
@@ -150,7 +152,7 @@ Twee vaste getalreeksen meten de tijd om de mapping te openen, de eerste generat
 
 In beide proeven verschoof op positie 4 de verantwoordelijkheid voor 1.946.157.056 bytes aan expertgewichten naar B, op positie 9 bleef daarvan 486.539.264 bytes over en op positie 13 ging alles terug. B voerde daardoor 192 extra expertberekeningen uit. De 24 extra expertverzoeken en drie planwijzigingen verklaren het verschil met een vaste laagverdeling. De tests hadden verschillende invoer en dienen voor correctheid. De Nederlandse proef liep deels tegelijk met een installatietest.
 
-De technische Q4-proef op de CPU opende het model in 33,32 s. De eerste tokens na het opzetten van elke context verschenen na 6,11 s en 7,92 s. De twee reeksen leverden respectievelijk 0,23 en 0,30 tokens/s na het eerste token. Dit is één uitvoering per invoer, met geheugenmapping vanaf schijf. De zes andere quantisaties zijn uitsluitend doorgerekend.
+De technische Q4-proef op de CPU opende het model in 33,32 s. De eerste tokens na het opzetten van elke context verschenen na 6,11 s en 7,92 s. De twee reeksen leverden respectievelijk 0,23 en 0,30 tokens/s na het eerste token. Dit is één uitvoering per invoer, met geheugenmapping vanaf schijf. In die proef zijn de zes andere quantisaties uitsluitend doorgerekend. Later zijn [echte expertmatrices in vier quantisaties](../quant36/) afzonderlijk getest.
 
 ## Alleen de eigen gewichten per worker
 

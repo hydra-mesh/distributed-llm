@@ -14,7 +14,7 @@ Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evalua
 
 Use `planQwen36Session` for the pinned disk-backed Q4 runtime. It accounts for the FP32 context, recurrent state, dense weights and each owner's expert cache. The scheduler reserves overhead separately. Use `deviceAssignment` and verified part Blobs with `openQwen36Stage` on each participant. Only the coordinator needs `qwen36Tokenizer`. A single owner runs without transport. Multiple owners use contiguous ranges with host-supplied transport and a fresh shared session ID.
 
-Workers can handle sequential requests, stream generated IDs and reuse a matching processed prefix. The decoder accepts up to 131,072 positions including output. A full-length attention test covers one head. Full-model long-context speed, quality and stability remain unqualified.
+Workers can handle sequential requests, stream generated IDs and reuse a matching processed prefix. The decoder accepts up to 131,072 positions including output. The [synthetic 5 GiB KV test](lab/kv36/) covers all 160 heads at the last position in Node and Chromium. Full-model long-context speed, quality and stability remain unqualified.
 
 ## Adaptive model choice and Dutch notes
 
@@ -22,14 +22,18 @@ Workers can handle sequential requests, stream generated IDs and reuse a matchin
 
 The host supplies storage, authenticated request/reply transport and scheduling decisions. No Hydra service is a runtime dependency. Use [assessProfiles and hybridOptions](src/advisor/README.md#host-controlled-scheduling) to inspect offers without selecting a winner. [Hybrid research](lab/moe/README.md#hybride-uitvoering-met-wisselende-budgetten) lets the host change routed expert ownership at token boundaries while preserving attention state.
 
-The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. Expert and hybrid reallocation remain research modes. The public Qwen3.6 path uses a fixed layer boundary per generation. Neither route qualifies live 128K notes.
+The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk with bounded expert caches. Two browser processes on one host executed both layer and expert partitions over WebRTC. The [two-owner API](src/runtime/README.md#dynamische-verdeling-van-gerouteerde-experts) can move expert work at each token boundary while layer state stays in place. The helper needs preverified copies of the additional layers. [Concurrent transcription and routing](lab/routing36/) uses an in-memory transport. Live 128K notes remain unqualified.
+
+The [WebGPU shader](lab/gpu36/) runs selected expert projections on a software adapter. The [four-quantization probe](lab/quant36/) compares one routed bank against native GGML. Only the pinned Q4 model runs end to end through this 35B runtime.
+
+WebRTC measurements apply to the pinned development dependency [peer-network f882dd3](https://github.com/hydra-mesh/peer-network/tree/f882dd3231aa9a0e4a4f491e0120bf4062e5c30e). Recheck compatibility, latency and failure behavior before changing revisions. The runtime accepts an injected transport and opens no WebRTC connection itself.
 
 ## Install from GitHub
 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#6fe153a1ed6f124905e8a06e55e5183075e6e5a9
+npm install github:hydra-mesh/distributed-llm#c9e7e33fdc69fc7d6646162d70f1b186bca3fe09
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)

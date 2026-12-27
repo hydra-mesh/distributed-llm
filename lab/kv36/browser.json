@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "test": "synthetic-kv-last-position",
+  "positions": 131072,
+  "expectedBytes": 5368709120,
+  "arrayBufferDelta": null,
+  "scratchBytes": 1048576,
+  "before": null,
+  "full": null,
+  "after": null,
+  "fillMs": 4114.0999999996275,
+  "tolerance": 0.000002,
+  "perLayer": [
+    {
+      "layer": 3,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 3452
+    },
+    {
+      "layer": 7,
+      "heads": 16,
+      "maxError": 2.510282732461589e-7,
+      "checkMs": 3384.800000000745
+    },
+    {
+      "layer": 11,
+      "heads": 16,
+      "maxError": 0.0000013149440657692291,
+      "checkMs": 4692.299999998882
+    },
+    {
+      "layer": 15,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 4004.5
+    },
+    {
+      "layer": 19,
+      "heads": 16,
+      "maxError": 1.9795646623861508e-7,
+      "checkMs": 4825.800000000745
+    },
+    {
+      "layer": 23,
+      "heads": 16,
+      "maxError": 1.740246240299854e-7,
+      "checkMs": 4046.7999999988824
+    },
+    {
+      "layer": 27,
+      "heads": 16,
+      "maxError": 0.0000018947834235583003,
+      "checkMs": 5062.300000000745
+    },
+    {
+      "layer": 31,
+      "heads": 16,
+      "maxError": 2.2557765981135062e-7,
+      "checkMs": 4241.4000000003725
+    },
+    {
+      "layer": 35,
+      "heads": 16,
+      "maxError": 2.510282732461589e-7,
+      "checkMs": 4568.5999999996275
+    },
+    {
+      "layer": 39,
+      "heads": 16,
+      "maxError": 1.9795646623861508e-7,
+      "checkMs": 4371.700000001118
+    }
+  ],
+  "chromium": "161.0.8219.4",
+  "platform": "linux",
+  "arch": "x64"
+}

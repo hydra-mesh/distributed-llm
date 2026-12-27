@@ -2,6 +2,8 @@
 
 [Schijfproef met 35B](lab/moe/) · [Nederlandse scènes](lab/dutch/) · [Modelonderzoek en bronnen](lab/catalog/) · [Publieke interface](src/advisor/) · [Werkelijke modelwissel](lab/switch/)
 
+**Vervolg zonder WebRTC.** De [publieke runtime](src/runtime/README.md#dynamische-verdeling-van-gerouteerde-experts) kan nu ook met twee eigenaars expertwerk per positie laten verschuiven. De [gelijktijdige spraakproef](lab/routing36/) draait met lokaal geheugentransport. Afzonderlijke controles dekken [de volledige synthetische KV-cache](lab/kv36/), [acht experts in vier quantisaties](lab/quant36/) en [WebGPU via SwiftShader](lab/gpu36/). Oudere WebRTC-metingen zijn gebonden aan de toen gepinde ontwikkelversie van peer-network.
+
 **Drie deelnemers en herstel.** De [vervolgproef](lab/fleet/) verdeelt 40 lagen over drie Chromium-processen, hergebruikt de toestand van 41 posities en schakelt na uitval via een nieuw plan terug naar lokale uitvoering. De [publieke API](src/runtime/README.md) ondersteunt een contextlimiet van 131.072 posities. Het experiment verwerkt korte invoer. De grens van 512 posities in de oudere laboratoriumproeven geldt voor die specifieke runs.
 
 **Gecombineerde proef.** De [publieke keten](lab/chain/) doorliep planning, verzending van twee Q4-lagen naar een lege browser, verificatie, generatie, herstart en een tweede generatie zonder nieuwe modeloverdracht. Beide Nederlandse antwoorden kwamen exact overeen met llama.cpp. De tweede notitie vergde 477,72 s generatie. Beide Chromium-processen draaiden op dezelfde machine.

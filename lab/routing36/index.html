@@ -1,0 +1,143 @@
+<!doctype html><meta charset="utf-8" /><title>Qwen 35B expert routing</title>
+<input type="file" />
+<script type="module">
+  import { openQwen36Stage } from '@hydra-mesh/distributed-llm/runtime'
+  import {
+    memoryNetwork,
+    newSessionId,
+  } from '@hydra-mesh/distributed-llm/distributed'
+  import manifest from '@hydra-mesh/distributed-llm/parts-q4.json'
+  let a, b, pass, calls, routed, task, recognizer, started
+  let stop = false,
+    timer,
+    largestGapMs = 0,
+    ticks = 0
+  window.start = async (loop) => {
+    const file = document.querySelector('input').files[0]
+    const session = newSessionId(),
+      network = memoryNetwork()
+    async function stage(id, peer, start, end) {
+      const first = start ? start + 1 : 0
+      const parts = new Map(
+        manifest.parts
+          .slice(start ? first - 2 : 0, end + 1)
+          .map(({ part, offset, length }) => [
+            part,
+            file.slice(offset, offset + length),
+          ]),
+      )
+      const owner = {
+        id,
+        start,
+        end,
+        ramBytes: start ? 4e9 : 5e9,
+        parts: manifest.parts.slice(first, end + 1).map((p) => p.part),
+      }
+      const assignment = {
+        id,
+        owner,
+        required: [],
+        replicas: [],
+        contextTokens: 131072,
+        sha256: manifest.sha256,
+        modelId: 'Qwen3.6-35B-A3B-UD-Q4_K_M',
+      }
+      return openQwen36Stage({
+        assignment,
+        session,
+        parts,
+        peer,
+        transport: network(id),
+        cacheBytes: 384 * 2 ** 20,
+        maxExpertBanks: 2,
+        chooseExpertBanks: start
+          ? undefined
+          : (pos) => {
+              if (pos !== calls++) throw Error('wrong position')
+              const n =
+                pass % 2 ? 0 : pos < 4 ? 0 : pos < 16 ? 2 : pos < 28 ? 1 : 0
+              routed += n
+              return n
+            },
+      })
+    }
+    b = await stage('B', 'A', 20, 40)
+    a = await stage('A', 'B', 0, 20)
+    const script = '/cpp/index.js'
+    const { initWhisper } = await import(/* @vite-ignore */ script)
+    recognizer = await initWhisper({
+      filePath: location.origin + '/whisper.bin',
+      useGpu: false,
+      maxModelBytes: 600000000,
+    })
+    const pcm = new Float32Array(
+      await (await fetch('/speech.pcm')).arrayBuffer(),
+    )
+    started = performance.now()
+    let last = started
+    timer = setInterval(() => {
+      const now = performance.now()
+      largestGapMs = Math.max(largestGapMs, now - last)
+      ticks++
+      last = now
+    }, 20)
+    task = (async () => {
+      const clips = []
+      do {
+        const atMs = performance.now() - started
+        const { result } = await recognizer.transcribeData(pcm, {
+          language: 'en',
+          maxThreads: 2,
+          temperature: 0,
+          temperatureInc: 0,
+          bestOf: 1,
+          beamSize: 1,
+        }).promise
+        if (!result.trim()) throw Error('Empty transcript')
+        clips.push({
+          atMs,
+          characters: result.trim().length,
+          ms: performance.now() - started - atMs,
+          audioSec: pcm.length / 16000,
+        })
+      } while (loop && !stop)
+      return clips
+    })()
+  }
+  window.run = async (prompt, index) => {
+    pass = index
+    calls = 0
+    routed = 0
+    const before = await a.stats(),
+      other = await b.stats()
+    const atMs = performance.now() - started
+    const result = await a.generate({ prompt, maxTokens: 32 })
+    const left = await a.stats(),
+      right = await b.stats()
+    if (
+      left.requests - before.requests !== calls + routed ||
+      left.requests !== right.requests ||
+      left.routedRequests - before.routedRequests !== routed
+    )
+      throw Error('invalid counters')
+    return {
+      ...result,
+      atMs,
+      calls,
+      routed,
+      localExpertCalls: left.expertCalls - before.expertCalls,
+      remoteExpertCalls: right.expertCalls - other.expertCalls,
+      cache: [left.cacheBytes, right.cacheBytes],
+      hits: left.hitBytes + right.hitBytes - before.hitBytes - other.hitBytes,
+    }
+  }
+  window.done = async () => {
+    stop = true
+    clearInterval(timer)
+    a.close()
+    b.close()
+    const result = await task
+    await recognizer.release()
+    return { clips: result, ticks, largestGapMs }
+  }
+</script>

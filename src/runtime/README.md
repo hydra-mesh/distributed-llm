@@ -147,4 +147,31 @@ async function note({ stage, tokenizer }, text, previous, onToken) {
 - Vraag tussen generaties de cumulatieve tellers op met `await stage.stats()`. Pas per toestel de cachelimiet aan met `await stage.resizeCache(bytes)` binnen de oorspronkelijke toewijzing. De uitkomst is het aantal nog bewaarde bytes. De cache geeft vaak gebruikte matrices voorrang. Een kleiner budget kan meer schijflezingen veroorzaken.
 - Bij een fout, vertrek of annulering sluit de host op **alle** toestellen de worker met `stage.close()` en geeft daarna de leases vrij. Sluit ook normaal in een `finally`. Het lokale AbortSignal beëindigt de eigen worker. De host verspreidt de annulering naar de andere toestellen. Een onzekere uitwisseling kan al uitgevoerd zijn. Herplan met actuele inventarissen en budgetten, kies een nieuw sessiekenmerk en speel de laatst bevestigde invoer opnieuw af. Herhaal nooit een los activatiebericht.
 
-De runtime ondersteunt één actieve tekstgeneratie per groep met greedy selectie. [Verdeling van afzonderlijke experts](../../lab/moe/) blijft een aparte proef. Andere GGUF-versies, multimodale invoer, een volledig gevuld 128K-venster, live migratie van toestand en fysieke WebGPU zijn voor deze route niet gekwalificeerd.
+De runtime ondersteunt één actieve tekstgeneratie per groep met greedy selectie. De onderstaande verdeling per laag is experimenteel. De [even/oneven-verdeling van afzonderlijke experts](../../lab/moe/) blijft een aparte proef. Andere GGUF-versies, multimodale invoer, een volledig gevuld 128K-venster, live migratie van toestand en fysieke WebGPU zijn voor deze route niet gekwalificeerd.
+
+## Dynamische verdeling van gerouteerde experts
+
+Met twee laagbereiken kan de coördinator de berekening van de acht gekozen experts uit zijn laatste N lagen meegeven aan de helper. De router, de gedeelde expert, de attention- en de recurrente toestand blijven bij de eigenaar van de laag. De coördinator kiest N opnieuw vóór iedere verwerkte positie, ook tijdens de prompt. Er gaat geen KV-cache over de verbinding.
+
+Beide deelnemers activeren dit expliciet met `maxExpertBanks`. Een bank omvat de gerouteerde experts van één laag. Het getal begrenst de toegestane verschuiving in de richting van de tweede deelnemer. Een helper met `start: 20` en een grens van 2 heeft naast onderdelen 21 tot en met 40 ook de geverifieerde onderdelen 19 en 20 nodig. De host moet die extra kopieën en de bijbehorende opslag vooraf apart reserveren en beschikbaar stellen in `parts`. De lijst `owner.parts` blijft de eigen toewijzing. De worker krijgt alleen leesrechten voor de extra expertmatrices van de op dat moment toegestane lagen. De expertcache blijft begrensd en verwijdert matrices bij verlies van leesrechten.
+
+```js
+// Op de helper, met twee vooraf geverifieerde extra lagen in parts
+const helper = await openQwen36Stage({ ...helperOptions, maxExpertBanks: 2 })
+
+// Op de coördinator, met een lokale beslissing zonder netwerkverkeer
+let banks = 0
+const coordinator = await openQwen36Stage({
+  ...coordinatorOptions,
+  maxExpertBanks: 2,
+  chooseExpertBanks(position, signal) {
+    signal.throwIfAborted()
+    return banks
+  },
+})
+// De host kan banks tijdens de generatie op 0, 1 of 2 zetten.
+```
+
+De callback mag een Promise teruggeven. De runtime wacht maximaal 60 seconden per beslissing of uitwisseling. Het resultaat moet een geheel getal binnen de lokale grens zijn. De helper handhaaft onafhankelijk zijn eigen grens en valideert sessie, volgorde, positie, laag en acht unieke expert-ID's. Beide deelnemers moeten dit protocol gebruiken. Bij een fout moet de host beide workers sluiten.
+
+Elke verplaatste bank voegt één verzoek van 8.256 bytes en één antwoord van 65.584 bytes per positie toe, bovenop het gewone laagverzoek. `stats().routedRequests` telt die extra verzoeken binnen `stats().requests`. De [proef met twee workers](../../lab/routing36/) gebruikt uitsluitend lokaal geheugentransport. Het protocol kan meer geheugenruimte op de coördinator vrijmaken voor andere experts. Meet de extra wachttijd en schijfactiviteit voordat je de verdeling op fysieke apparaten toepast.
