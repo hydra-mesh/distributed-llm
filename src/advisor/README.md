@@ -103,3 +103,9 @@ const options = hybridOptions(q4, 131072, 20, [11e9, 15e9])
 The first feasible plan assigns the routed experts of layers 16–19 (zero based) to the second device. Model state stays on the layer owners. Estimated persistent bytes are 10,926,999,264 and 13,957,747,968. Each position needs five round trips, including the stage handoff. A different layer split might cost fewer trips. Compare measured latency and available compute before choosing.
 
 Each entry has `kind: 'scenario'`. Zero entries means this split cannot fit with fully resident weights and FP16 KV under the supplied budgets. Entries are ordered by increasing number of moved banks (all 256 routed experts for one layer). Plan changes require separate coordination. The [research worker](../../lab/moe/) only runs the pinned Q4 at split 20 with FP32 state, disk reads and a bounded cache.
+
+## Disk-backed Qwen3.6 session planning
+
+Use [planQwen36Session](session.ts) with the pinned UD-Q4_K_M decoder. The shared session planner handles verified inventories, optional copies and transfer budgets. The dedicated entry point supplies the pinned profile, charges FP32 KV on the actual attention owners, and reserves each device's chosen `cacheBytes` inside its net RAM grant. [qwen36Memory](qwen36.ts) estimates the persistent bytes for a specific range. Budget separately for WebAssembly, temporary allocations, browser overhead, tokenizer and concurrent tasks.
+
+The [reproducible simulation](../../lab/fleet/budgets.mjs) compares short and long reservations with the same inventory. Every result is still a scenario. Validate current grants and measured latency before activating the [runtime](../runtime/README.md). Sending parts to a device does not authorize inference there. The scheduler retains the final decision.

@@ -66,3 +66,83 @@ test('recorded Q4 chain matches independent Dutch references before and after re
     assert.equal(selected, 611516416 * r.steps)
   }
 })
+
+for (const [file, limit] of [
+  ['results', 512],
+  ['disk', 131072],
+]) {
+  test(
+    'recorded fleet Q4 transfer, continuation and replay at context limit ' +
+      limit,
+    async () => {
+      const [cold, warm, prefix, lost, local] = await results('fleet/' + file)
+      const ref = (await results('moe/results/reference')).find(
+        (r) => r.id === 'correction',
+      )
+      assert.deepEqual(
+        [cold, warm, prefix, lost, local].map((r) => r.phase),
+        ['cold', 'warm', 'prefix', 'lost', 'local-replay'],
+      )
+      assert.deepEqual(
+        cold.transfers.map(({ part, bytes, requests }) => [
+          part,
+          bytes,
+          requests,
+        ]),
+        manifest.parts
+          .slice(39)
+          .map(({ part, length }) => [
+            part,
+            length,
+            Math.ceil(length / (124 * 1024)),
+          ]),
+      )
+      const steps = ref.input.length + ref.output.length
+      for (const row of [cold, warm, local]) {
+        assert.equal(row.contextTokens, limit)
+        assert.equal(row.internetBytes, 0)
+        assert.equal(row.sha256, manifest.sha256)
+        assert.deepEqual(row.input, ref.input)
+        assert.deepEqual(row.tokens, ref.output)
+        assert.deepEqual(row.streamed, row.tokens)
+        assert.equal(row.text, ref.synthetic)
+        assert.equal(row.finishReason, 'stop')
+        assert.equal(row.reusedTokens, 0)
+        assert.equal(row.steps, steps)
+        const n = row === local ? 1 : 3
+        assert.equal(row.stats.length, n)
+        assert.equal(row.replies, steps * (n - 1) * row.pass)
+        if (row !== cold) assert.deepEqual(row.transfers, [])
+        assert.deepEqual(
+          row.opened.flatMap((o) => o.parts),
+          manifest.parts.map((p) => p.part),
+        )
+        const reads = row.stats.reduce(
+          (total, s) => total + s.expertBytes + s.hitBytes,
+          0,
+        )
+        assert.equal(reads, 611516416 * steps * row.pass)
+        for (const [i, s] of row.stats.entries()) {
+          assert.equal(s.requests, i ? steps * row.pass : row.replies)
+          assert.equal(
+            s.layerCalls,
+            (n === 1 ? 40 : i ? 1 : 38) * steps * row.pass,
+          )
+          assert.equal(s.expertCalls, 8 * s.layerCalls)
+          assert.ok(s.peakCacheBytes <= s.cacheLimitBytes)
+          assert.ok(s.hitBytes > 0)
+        }
+      }
+      assert.equal(prefix.reusedTokens, steps)
+      assert.equal(prefix.stats[0].cacheLimitBytes, 192 * 2 ** 20)
+      assert.equal(prefix.stats[0].requests - warm.stats[0].requests, 2)
+      assert.deepEqual(prefix.input, [...ref.input, ...ref.output, 248046])
+      assert.deepEqual(prefix.streamed, prefix.tokens)
+      assert.ok(
+        lost.error &&
+          lost.completedReplies >= 2 &&
+          lost.completedReplies < steps * 2,
+      )
+    },
+  )
+}

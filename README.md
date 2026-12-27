@@ -10,9 +10,11 @@ Use `@hydra-mesh/distributed-llm/advisor` in the scheduler. `planSession` evalua
 
 ## Public Qwen3.6 browser inference
 
-[Full test from planning to a Dutch note](lab/chain/) · [Runtime API](src/runtime/README.md#qwen36-met-twee-deelnemers)
+[Full test from planning to a Dutch note](lab/chain/) · [Three browsers and recovery](lab/fleet/) · [Runtime API](src/runtime/README.md#qwen36-met-een-of-meer-deelnemers)
 
-Use `planSession` and `deviceAssignment` in the scheduler. On each participant, prepare and verify local Blobs before calling `openQwen36Stage` from the runtime. Only the coordinator needs `qwen36Tokenizer`. The current path takes exactly two complementary contiguous layer assignments, the pinned Q4 digest, a fresh shared session ID, and a host-supplied transport. One greedy text generation per pair of CPU workers, up to 512 positions including output. Other quantizations and long-context operation remain unqualified.
+Use `planQwen36Session` for the pinned disk-backed Q4 runtime. It accounts for the FP32 context, recurrent state, dense weights and each owner's expert cache. The scheduler reserves overhead separately. Use `deviceAssignment` and verified part Blobs with `openQwen36Stage` on each participant. Only the coordinator needs `qwen36Tokenizer`. A single owner runs without transport. Multiple owners use contiguous ranges with host-supplied transport and a fresh shared session ID.
+
+Workers can handle sequential requests, stream generated IDs and reuse a matching processed prefix. The decoder accepts up to 131,072 positions including output. A full-length attention test covers one head. Full-model long-context speed, quality and stability remain unqualified.
 
 ## Adaptive model choice and Dutch notes
 
@@ -27,7 +29,7 @@ The separate [35B lab](lab/moe/) runs the full pinned Qwen3.6-35B-A3B from disk 
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#eec0f98dc90a4d8f9aab73d008dbad0ee1437270
+npm install github:hydra-mesh/distributed-llm#6fe153a1ed6f124905e8a06e55e5183075e6e5a9
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)

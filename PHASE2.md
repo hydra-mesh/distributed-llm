@@ -4,7 +4,7 @@
 
 **Advies.** Integreer de opslaginterface en lokale CPU-sessies in een afgeschermde Hydra-proef. Houd het transcript in het werkgeheugen van de toepassing en laat een mens de notities nakijken. Gebruik de verdeelde Qwen-uitvoering om capaciteit te testen. Er is geen bewijs voor een snelheidswinst op laptops, betrouwbare autonome notities of vijf uur foutloze werking.
 
-**Latere uitbreiding.** De [Qwen3.6-ketentest](lab/chain/) gebruikt de nieuwe publieke functie `openQwen36Stage` voor de volledige UD-Q4_K_M met twee browsers. De beperkingen van de onderstaande oorspronkelijke Qwen2.5-adapter blijven gelden voor `generateStages`.
+**Latere uitbreiding.** De [Qwen3.6-ketentest](lab/chain/) gebruikt de nieuwe publieke functie `openQwen36Stage` voor de volledige UD-Q4_K_M met twee browsers. Het [vervolg met drie browsers](lab/fleet/) voegt een geheugenplan voor FP32, cachebeheer, hergebruik en lokale herstart toe. De beperkingen van de onderstaande oorspronkelijke Qwen2.5-adapter blijven gelden voor `generateStages`.
 
 ## Wat is aangetoond?
 

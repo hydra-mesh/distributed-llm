@@ -134,7 +134,7 @@
     return { bytes, requests, elapsedMs: performance.now() - start }
   }
 
-  window.activate = async ({ assignment, peer, session }) => {
+  window.activate = async ({ assignment, peer, targets, session }) => {
     if (
       stage ||
       unsubscribe ||
@@ -150,7 +150,7 @@
     let bytes = 0
     for (const part of assignment.owner.parts) {
       // The launcher verifies the original GGUF before passing it to A.
-      // B reopens the committed files from OPFS, including on warm starts.
+      // Each helper reopens its committed files from OPFS.
       const file = sender
         ? slice(part)
         : await (
@@ -162,20 +162,50 @@
       parts.set(part, file)
     }
     if (sender) tokenizer ??= await qwen36Tokenizer(parts.get(0))
+    window.replies = 0
+    const transport =
+      peer || targets
+        ? {
+            ...port,
+            async request(...args) {
+              const response = await port.request(...args)
+              window.replies++
+              return response
+            },
+          }
+        : undefined
     stage = await openQwen36Stage({
       assignment,
       peer,
       session,
-      transport: port,
+      targets,
+      transport,
       parts,
-      cacheBytes: 384 * 2 ** 20,
+      cacheBytes: assignment.owner.cacheBytes ?? 384 * 2 ** 20,
     })
     return { bytes, parts: [...parts.keys()] }
   }
-  window.generate = async ({ prompt, maxTokens }) => {
+  window.generate = async ({ prompt, maxTokens, reusePrefix, stream }) => {
     const inputIds = Array.isArray(prompt) ? prompt : tokenizer.chat(prompt)
-    const result = await stage.generate({ prompt: inputIds, maxTokens })
-    return { ...result, input: inputIds, text: tokenizer.decode(result.tokens) }
+    const streamed = []
+    const result = await stage.generate({
+      prompt: inputIds,
+      maxTokens,
+      reusePrefix,
+      onToken: stream ? (token) => streamed.push(token) : undefined,
+    })
+    return {
+      ...result,
+      ...(stream ? { streamed } : {}),
+      input: inputIds,
+      text: tokenizer.decode(result.tokens),
+    }
+  }
+  window.resizeCache = (bytes) => stage.resizeCache(bytes)
+  window.stats = () => stage.stats()
+  window.closeStage = () => {
+    stage?.close()
+    stage = undefined
   }
   window.finish = async () => {
     const active = stage

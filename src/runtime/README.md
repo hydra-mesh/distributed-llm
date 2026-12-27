@@ -5,7 +5,7 @@ De scheduler gebruikt [de planner](../advisor/session.ts) zonder modelgewichten,
 ## Begin van een sessie
 
 1. De profiler meet de toestellen. De scheduler reserveert capaciteit voor onder meer audio en Whisper. Geef per laptop netto RAM, vrije opslag **na** bestaande bestanden en tijdelijke reserves, plus gemeten rekentijden. De opslagadapter vermeldt alleen geverifieerde onderdelen die deze groep mag delen. Een laptop kan alleen opslag aanbieden via `storageOnly: true`.
-2. Geef de toegelaten Qwen3.6-35B-A3B-quantisaties in voorkeursvolgorde mee. Geef als context het aantal gereserveerde posities inclusief uitvoerruimte. De planner gebruikt per model de FP16-KV-schatting en rekent met volledig residente gewichten. Gebruik realistische reserves voor kernels en kopieën. Het schijflab rekent met een andere cache en FP32-toestand.
+2. Geef de toegelaten Qwen3.6-35B-A3B-quantisaties in voorkeursvolgorde mee. Geef als context het aantal gereserveerde posities inclusief uitvoerruimte. `planSession` gebruikt per model de FP16-KV-schatting en rekent met volledig residente gewichten. Gebruik realistische reserves voor kernels en kopieën. Voor de publieke Q4-uitvoerder rekent `planQwen36Session` met gewichten op schijf en FP32-toestand.
 3. De scheduler beoordeelt de opties. De planner behandelt ze als scenario's. De selectie van een uitvoerbare backend, de gemeten snelheid, de toegestane wachttijd en het kwaliteitsbeleid blijven belangrijk. Voor een nieuw budget of een vertrekkende deelnemer maakt de scheduler een nieuwe momentopname.
 4. Houd per toestel de toegewezen onderdelen beschikbaar tot alle ontvangers hun eigen kopie hebben bevestigd. Wacht tot alle verplichte overdrachten voltooid zijn en controleer de inventaris opnieuw. Optionele kopieën kunnen daarna met een apart netwerkbudget volgen.
 
@@ -73,50 +73,78 @@ De host controleert de bevoegdheid van de afzender en de actualiteit van de rese
 | [Qwen3.6-ketentest](../../lab/chain/) | PASS op één host | Twee browserprocessen, lege ontvanger, twee lagen via WebRTC, generatie en herstart met OPFS |
 | Directe uitvoering uit gedistribueerde OPFS-delen op fysieke laptops | UNTESTED | De overdracht en generatie zijn afzonderlijk getest |
 
-De runtime exporteert ook de bestaande `loadLocal`, `generateStages` en `serveStage`. De functies `generateStages` en `serveStage` gebruiken de eerder gekwalificeerde Qwen2.5-layout. Gebruik voor de gepinde Qwen3.6-variant de afzonderlijke publieke API hieronder. De 35B-uitvoerder is experimenteel en heeft in deze proef maximaal 512 posities. Het maken van een sessieplan voor 131.072 posities is geen test met een gevuld contextvenster.
+De runtime exporteert ook de bestaande `loadLocal`, `generateStages` en `serveStage`. De functies `generateStages` en `serveStage` gebruiken de eerder gekwalificeerde Qwen2.5-layout. Gebruik voor de gepinde Qwen3.6-variant de afzonderlijke publieke API hieronder.
 
-## Qwen3.6 met twee deelnemers
+## Qwen3.6 met een of meer deelnemers
 
-De [ketentest](../../lab/chain/) gebruikt het volledige Qwen3.6-35B-A3B UD-Q4_K_M-model. De API is experimenteel en werkt met vaste aaneengesloten lagen per opdracht. De host controleert bij het kiezen van een plan dat het **precies twee** uitvoerders heeft, met complementaire bereiken `[0, split)` en `[split, 40)`, hetzelfde model en hetzelfde venster. Een scenario uit de planner is geen automatische goedkeuring. Stel de schatting van volledig geladen gewichten apart van het werkelijke geheugenverbruik met schijf en FP32-toestand. Reserveer ruimte voor de browser, dense matrices, tijdelijke buffers, tokenizer en de afzonderlijke expertcache.
+De [ketentest met twee browsers](../../lab/chain/) en de [proef met drie browsers](../../lab/fleet/) gebruiken Qwen3.6-35B-A3B UD-Q4_K_M. Alleen deze bestandsversie wordt ondersteund door de experimentele CPU-uitvoerder met WebAssembly SIMD. De API accepteert één tot 32 eigenaars van aaneengesloten lagen. De coördinator krijgt onderdeel 0 en de eerste lagen. De andere eigenaars krijgen alleen hun eigen lagen. Alleen de host kiest wie extra kopieën bewaart.
 
-1. De host genereert één vers kenmerk via `newSessionId()` uit de export `/distributed`. Verstuur het samen met de goedgekeurde opdracht en de identiteit van de andere deelnemer via een geauthenticeerd kanaal.
-2. Rond `prepareDevice` af en geef de bestandendienst vrij als die dezelfde berichtnaam gebruikt. Open uitsluitend geverifieerde Blobs per onderdeel. De runtime toetst de modelidentiteit, laagnummers, grootte en volgorde. De host controleert de inhoud tegen het vertrouwde manifest en houdt de bestanden vast tot na `close()`.
-3. Voer op **beide** toestellen onderstaande functie uit. De tweede deelnemer installeert zijn antwoordfunctie automatisch. Wacht tot beide aanroepen zijn voltooid. De host kan de opdracht afbreken via het lokale AbortSignal. Communiceer de annulering ook naar de andere deelnemer.
+### RAM en opslag
+
+Gebruik voor deze uitvoerder `planQwen36Session`. Het veld `cacheBytes` is de maximale expertcache binnen het netto RAM-budget van dat toestel, van nul tot 2 GiB. De planner reserveert alle vaste gewichten van het bereik, recurrente toestand, FP32-KV voor het gekozen venster en een gedeelde scorebuffer per worker. De expertgewichten blijven op schijf en worden op aanvraag gelezen. De gehele toegewezen laag moet wel op de schijf passen. Reserveer vooraf afzonderlijke ruimte voor onder meer de browser, tokenizer, tijdelijke buffers, cachemetadata en ruim 20 MiB WASM per worker. De berekening is een ondergrens voor de totale procesomvang.
+
+`qwen36Memory(contextTokens, start, end, cacheBytes)` geeft de raming voor een bereik met exclusieve eindgrens. Bij 131.072 posities bevatten de tien attention-lagen samen 5 GiB FP32-KV. De runtime maakt pagina's van maximaal 32 posities aan wanneer ze nodig zijn. De scheduler reserveert de volledige gekozen limiet bij aanvang. Bij groei buiten die limiet zijn een nieuw plan en een nieuwe sessie nodig. De [simulatie](../../lab/fleet/budgets.mjs) toont hoe een kleiner cachebudget op één deelnemer plaats kan maken voor KV.
+
+```js
+import { planQwen36Session, deviceAssignment }
+  from '@hydra-mesh/distributed-llm/advisor'
+import { newSessionId } from '@hydra-mesh/distributed-llm/distributed'
+
+function assignments(laptops, contextTokens) {
+  const { options, rejected } = planQwen36Session({ laptops, contextTokens })
+  const plan = options[0]
+  if (!plan) return { rejected }
+  const session = newSessionId()
+  const [first, ...others] = plan.owners
+  const targets = others.map(({ id: peer, start, end }) => ({ peer, start, end }))
+  return {
+    plan,
+    stages: plan.owners.map(({ id, cacheBytes }) => ({
+      assignment: deviceAssignment(plan, id),
+      session, cacheBytes,
+      ...(id === first.id ? { targets } : { peer: first.id }),
+    })),
+  }
+}
+```
+
+Stuur iedere deelnemer alleen de goedgekeurde eigen opdracht via een geauthenticeerd kanaal. Rond eerst alle verplichte overdrachten via `prepareDevice` af. Behandel opslagdeelnemers zonder lagen apart. De host controleert de inhoud tegen het vertrouwde manifest en houdt de bestanden vast tot na `close()`. De runtime controleert modelidentiteit, laagnummers, grootte en volgorde.
+
+### Uitvoering
 
 ```js
 import { openQwen36Stage, qwen36Tokenizer }
   from '@hydra-mesh/distributed-llm/runtime'
 
-async function openParticipant(assignment, peer, session, transport, parts, signal) {
-  const tokenizer = assignment.owner.start === 0
+async function openParticipant(command, parts, transport, signal) {
+  const tokenizer = command.assignment.owner.start === 0
     ? await qwen36Tokenizer(parts.get(0))
     : undefined
-  const stage = await openQwen36Stage({
-    assignment, peer, session, transport, parts, signal,
-    cacheBytes: 384 * 2 ** 20,
-  })
+  const stage = await openQwen36Stage({ ...command, parts, transport, signal })
   return { stage, tokenizer }
 }
 ```
 
-Alleen de coördinator roept `generate` aan. De [tokenizer](tokenizer.ts) leest de gecontroleerde header van onderdeel 0. `chat` voegt het sjabloon voor één gebruikersbericht zonder denkfase toe. Tekst uit een transcript kan geen besturingstokens invoegen. `encode` is bedoeld voor kale tekstaanvulling. Gebruik alleen synthetische of voor dit doel toegestane gegevens.
+De host opent de verbindingen. De optionele adapter `peerNetwork(room)` gebruikt een bestaande kamer. De bibliotheek importeert geen WebRTC-implementatie. Voor één eigenaar kan `transport` ontbreken. Bij twee eigenaars mag de coördinator ook `peer` gebruiken voor zijn enige helper. Alle eigenaars gebruiken dezelfde protocolversie en dezelfde contextlimiet. Per positie stuurt de coördinator de activatie naar elke helper op volgorde en geeft het antwoord door. De scheduler hoeft geen tensoren te versturen. De deadline van 60 seconden geldt voor de volledige uitwisseling per positie.
+
+Wacht tot iedere worker gereed is. Alleen de coördinator start de generatie. Gebruik synthetische of voor dit doel toegestane gegevens. De tokenizer verwerkt gebruikersinvoer als tekst. Bewaar eerdere tokenreeksen alleen in de vertrouwde host.
 
 ```js
-async function generateNote({ stage, tokenizer }, prompt) {
-  const result = await stage.generate({
-    prompt: tokenizer.chat(prompt),
-    maxTokens: 32,
+async function note({ stage, tokenizer }, text, previous, onToken) {
+  const prompt = previous
+    ? tokenizer.nextTurn(previous.prompt, previous.answer, text)
+    : tokenizer.chat(text)
+  const answer = await stage.generate({
+    prompt, maxTokens: 64, reusePrefix: true, onToken,
   })
-  return {
-    text: tokenizer.decode(result.tokens),
-    finishReason: result.finishReason,
-    elapsedMs: result.elapsedMs,
-  }
+  return { prompt, answer, text: tokenizer.decode(answer.tokens) }
 }
 ```
 
-`finishReason` is `stop` bij het afsluitende im_end-token en `length` als het antwoord de limiet bereikt. Lees desgewenst op beide toestellen `await stage.stats()` uit. Roep altijd in een `finally` op **elk** toestel `stage.close()` aan. Hiermee eindigt de worker en verwijdert de runtime zijn listeners. Houd de eigen kamer en de eventuele opslaglease apart bij. Een volgend verzoek gebruikt nieuwe workers met een nieuw gedeeld sessiekenmerk. De gecontroleerde bestanden en tokenizer kunnen beschikbaar blijven.
+- `onToken` ontvangt voorlopige token-ID's zonder afsluitend im_end. Decodeer de volledige reeks om gesplitste UTF-8-tekens samen te voegen. Publiceer een notitie pas na een geslaagde generatie en inhoudelijke controle door Hydra.
+- `finishReason` is `stop` bij im_end en `length` bij de uitvoergrens. `nextTurn` accepteert alleen een afgesloten antwoord met gewone teksttokens. Voor een nieuw gesprek gebruik je `chat`. Het totale venster inclusief uitvoer is maximaal 131.072 tokens. De tokenizer begrenst tekst op 1.048.576 UTF-16-eenheden en elk afzonderlijk tekstsegment op 4.096 UTF-8-bytes.
+- Standaard begint elk verzoek met lege sequentietoestand en behoud van de gewichtencache. Met `reusePrefix: true` hergebruiken alle workers alleen een exact overeenkomend, reeds verwerkt begin met minstens één nieuwe positie. Een afwijking leidt tot volledige herberekening. `reusedTokens` telt de overgeslagen posities.
+- Vraag tussen generaties de cumulatieve tellers op met `await stage.stats()`. Pas per toestel de cachelimiet aan met `await stage.resizeCache(bytes)` binnen de oorspronkelijke toewijzing. De uitkomst is het aantal nog bewaarde bytes. De cache geeft vaak gebruikte matrices voorrang. Een kleiner budget kan meer schijflezingen veroorzaken.
+- Bij een fout, vertrek of annulering sluit de host op **alle** toestellen de worker met `stage.close()` en geeft daarna de leases vrij. Sluit ook normaal in een `finally`. Het lokale AbortSignal beëindigt de eigen worker. De host verspreidt de annulering naar de andere toestellen. Een onzekere uitwisseling kan al uitgevoerd zijn. Herplan met actuele inventarissen en budgetten, kies een nieuw sessiekenmerk en speel de laatst bevestigde invoer opnieuw af. Herhaal nooit een los activatiebericht.
 
-De protocolcontrole bindt elk bericht aan de identiteit van de andere deelnemer, de protocolversie, het sessiekenmerk, de laaggrens, de contextlimiet en de positie. De host blijft verantwoordelijk voor toestemming, authenticatie en selectie van vertrouwde deelnemers. Bij een netwerkfout kan de toestand al zijn veranderd. Herhaal geen afzonderlijk bericht binnen dezelfde generatie.
-
-De implementatie ondersteunt één tekstsequentie, greedy selectie, CPU met WebAssembly SIMD en hoogstens 512 posities voor prompt plus uitvoer. De [verdeling van afzonderlijke experts](../../lab/moe/) blijft een aparte proef. Andere GGUF-versies, multimodale invoer, lange sessies, herstel van de toestand en WebGPU zijn voor deze route niet gekwalificeerd.
+De runtime ondersteunt één actieve tekstgeneratie per groep met greedy selectie. [Verdeling van afzonderlijke experts](../../lab/moe/) blijft een aparte proef. Andere GGUF-versies, multimodale invoer, een volledig gevuld 128K-venster, live migratie van toestand en fysieke WebGPU zijn voor deze route niet gekwalificeerd.
