@@ -1,0 +1,41 @@
+name: Qwen3.6 five-hour routing and Whisper
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/soak36.yml']
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare browser and synthetic speech
+        run: |
+          npm ci
+          npm run build:lib
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+          mkdir -p ../models
+          npm install --prefix ../models --no-audit --no-fund --ignore-scripts @fugood/node-whisper-wasm@1.2.0-rc.3
+          ffmpeg -loglevel error -f lavfi -i "flite=text='The silver key is hidden in the castle. My friend will guard the bridge until dawn.':voice=slt" -ar 16000 -f f32le ../models/speech.pcm
+          sha256sum ../models/speech.pcm
+      - name: Verify Whisper and Q4
+        run: |
+          python3 lab/fetch.py whisper
+          python3 lab/moe/download.py ../models/moe.gguf
+      - name: Run for five continuous hours
+        run: |
+          SOAK_SECONDS=18000 node lab/routing36/run.mjs | tee five-hours.jsonl | cut -c1-240
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routing36-five-hours
+          path: five-hours.jsonl
+          if-no-files-found: warn
