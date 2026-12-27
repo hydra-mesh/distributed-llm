@@ -192,5 +192,68 @@
       "usable": false,
       "reason": "De tunnel is geen bevestigde slaapplaats."
     }
+  },
+  "m3": {
+    "digest": "05fccc613e7d257d1962b180892b6babc5f7bba353952d5a8ec253b94904ce4b",
+    "key": {
+      "hits": "00",
+      "unsupported": false,
+      "usable": false,
+      "reason": "Afgebroken voor de concrete gebeurtenis."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De haven wordt aan Slikbaai toegeschreven en als terugkeer voorgesteld."
+    },
+    "cost": {
+      "hits": "00",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Leen wordt de bard. De ruil blijft een plan."
+    },
+    "mixed": {
+      "hits": "000",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Het model schrijft dat de DM de oger heeft gedood."
+    },
+    "choice": {
+      "hits": "010",
+      "unsupported": false,
+      "usable": false,
+      "reason": "De route en tijd staan er, de gesloten poort en overnachting ontbreken."
+    }
+  },
+  "9b-direct": {
+    "digest": "07ef0b768319788be5f3069d517667aa8992d4b1b82323e2a2f7d74f5143dec5",
+    "key": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De zilveren sleutel is goed gekoppeld, maar de notitie noemt ook de herroepen overdracht en spreekt zichzelf tegen."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": true,
+      "usable": false,
+      "reason": "De wiki is ten onrechte gebruikt als bewijs voor de locatie van de haven."
+    },
+    "cost": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    },
+    "choice": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    }
   }
 }
