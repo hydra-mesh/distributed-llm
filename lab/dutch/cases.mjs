@@ -98,3 +98,22 @@ export function requests() {
     ]
   })
 }
+
+// Post-hoc variant. Keep the primary suite fixed, including its inputs and wording.
+export function direct() {
+  const instruction =
+    'Schrijf als D&D-notulist één korte Nederlandse notitie over nieuwe gebeurtenissen en besluiten in het spel. Geef alleen NEE bij herhaling, vermoedens, spelregels of tafelgesprek. Noem personages, geen spelers. Gebruik de laatste correctie. Voeg niets toe.'
+  return scenes.map(({ id, live, wiki, notes }) => ({
+    id,
+    task: 'direct',
+    maxTokens: 80,
+    prompt: [
+      instruction,
+      wiki && 'Vorige sessie: ' + wiki,
+      notes && 'Al genoteerd: ' + notes,
+      'Nieuw fragment: ' + live,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  }))
+}

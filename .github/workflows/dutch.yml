@@ -7,6 +7,10 @@ on:
         type: string
         required: true
         default: '["4b","9b","m3","m8","g8"]'
+      direct:
+        description: Run the post-hoc single-call variant
+        type: boolean
+        default: false
       workers:
         description: Local CPU RPC worker override
         type: choice
@@ -32,13 +36,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify weights and run the fixed synthetic suite
         env:
+          DIRECT: ${{ inputs.direct }}
           MODEL_KEY: ${{ matrix.model }}
           WORKERS: ${{ inputs.workers }}
         shell: bash
         run: |
           if [ "$WORKERS" = auto ]; then unset WORKERS; fi
-          node lab/dutch/run.mjs "$MODEL_KEY" --download | tee synthetic.jsonl
-          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; assert.equal(fs.readFileSync('synthetic.jsonl','utf8').trim().split('\n').map(JSON.parse).filter(x=>x.type==='synthetic').length,15)"
+          args=()
+          if [ "$DIRECT" = true ]; then args+=(--direct); fi
+          node lab/dutch/run.mjs "$MODEL_KEY" --download "${args[@]}" | tee synthetic.jsonl
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; assert.equal(fs.readFileSync('synthetic.jsonl','utf8').trim().split('\n').map(JSON.parse).filter(x=>x.type==='synthetic').length,process.env.DIRECT==='true'?10:15)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

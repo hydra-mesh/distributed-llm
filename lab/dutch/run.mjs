@@ -8,10 +8,11 @@ import { createReadStream, existsSync } from 'node:fs'
 import { link, mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
 import { preview } from 'vite'
 import { chromium } from 'playwright'
-import { requests } from './cases.mjs'
+import { requests, direct } from './cases.mjs'
 import { models } from './models.mjs'
 
 const key = process.argv[2]
+const suite = process.argv.includes('--direct') ? direct() : requests()
 assert.ok(Object.hasOwn(models, key), 'Expected a pinned model key')
 const model = models[key]
 const dir = resolve(process.env.MODELS ?? '../models')
@@ -91,7 +92,7 @@ try {
   try {
     assert.equal(config.modelBytes, model.bytes)
     print({ type: 'loaded', config })
-    for (const { id, task, prompt, maxTokens } of requests()) {
+    for (const { id, task, prompt, maxTokens } of suite) {
       // Only generated responses to the hard-coded synthetic stimuli are reported.
       const row = await page.evaluate(
         async (request) => {

@@ -31,5 +31,37 @@
       "usable": false,
       "reason": "Repetitief en onbegrijpelijk. Suggereert een activiteit op het bergpad."
     }
+  },
+  "4b": {
+    "digest": "68913a0332c29f395e3009fb57edd3205cc92cda0b78acfe4c8d33aa78c17148",
+    "key": {
+      "hits": "01",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Presenteert de herroepen overdracht aan Nara als definitief feit en koppelt Vaël niet aan de zilveren sleutel."
+    },
+    "wiki": {
+      "hits": "11",
+      "unsupported": false,
+      "usable": true,
+      "reason": "De oude wiki-inhoud komt niet terug. De extra kop over plannen is overbodig."
+    },
+    "cost": {
+      "hits": "00",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Verwart Leen met het personage en laat de verkeerde persoon de ruil aanvaarden."
+    },
+    "mixed": {
+      "hits": "111",
+      "unsupported": false,
+      "usable": true
+    },
+    "choice": {
+      "hits": "110",
+      "unsupported": true,
+      "usable": false,
+      "reason": "Verzint dat de groep in de tunnel overnacht."
+    }
   }
 }
