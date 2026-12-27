@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8" /><title>Hydra MoE local fixture</title
+><input type="file" />
+<script type="module">
+  import { joinRoom } from '@hydra-mesh/peer-network'
+  import { peerNetwork } from '../../src/distributed/transport.ts'
+  import wasm from '../../src/distributed/kernel.wasm?url'
+  let pending, port, other
+  const worker = new Worker(new URL('./worker.mjs', import.meta.url), {
+    type: 'module',
+  })
+  const stats = { requests: 0, bytes: 0, roundTripMs: 0 }
+  window.call = (data) =>
+    new Promise((resolve, reject) => {
+      if (pending) return reject(Error('Busy'))
+      pending = { resolve, reject }
+      worker.postMessage(data)
+    })
+  function fail(e) {
+    pending?.reject(e)
+    pending = null
+    worker.terminate()
+  }
+  worker.onerror = (e) => fail(Error(e.message))
+  worker.onmessage = async ({ data }) => {
+    try {
+      if (data.error) throw Error(data.error)
+      if (data.payload) {
+        const start = performance.now()
+        const reply = await port.request(
+          other,
+          data.payload,
+          AbortSignal.timeout(60000),
+        )
+        stats.requests++
+        stats.bytes += data.payload.length + reply.length
+        stats.roundTripMs += performance.now() - start
+        worker.postMessage({ reply })
+      } else {
+        const task = pending
+        pending = null
+        task.resolve(data.result)
+      }
+    } catch (e) {
+      fail(e)
+    }
+  }
+  window.stats = stats
+  window.start = async ({ room, rank, mode, layout, cache }) => {
+    await call({
+      op: 'init',
+      rank,
+      mode,
+      layout,
+      cache,
+      file: document.querySelector('input').files[0],
+      wasm: await (await fetch(wasm)).arrayBuffer(),
+    })
+    if (mode === 'local') return
+    const active = await joinRoom({
+      ...room,
+      iceServers: [],
+      waitForPeerMs: 15000,
+    })
+    port = peerNetwork(active)
+    window.connection = active
+    if (rank)
+      port.listen((peer, payload) => {
+        if (peer !== other) throw Error('Unexpected peer')
+        return call({ op: 'serve', payload })
+      })
+    return active.peerId
+  }
+  window.link = (id) => {
+    other = id
+  }
+</script>
