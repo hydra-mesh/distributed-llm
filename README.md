@@ -33,7 +33,7 @@ WebRTC measurements apply to the pinned development dependency [peer-network f88
 Use Node 24, Git and npm with package preparation enabled. The Git build installs development tools temporarily. The runtime dependencies are wllama 4.1.0 and @noble/hashes 2.5.1.
 
 ```sh
-npm install github:hydra-mesh/distributed-llm#397b4898cfac139dfabc3b15c520fea86c92fec4
+npm install github:hydra-mesh/distributed-llm#d4c29275a7497439e828f33822e5225f76193bd5
 ```
 
 For Vite dev, add `optimizeDeps: { exclude: ['@hydra-mesh/distributed-llm'] }` to your config. Use HTTPS or localhost. See [the complete Vite app](examples/vite/). For **plain JavaScript**, serve the installed package's `lib/browser.html` and adjacent `lib/browser/` directory together. [Source](examples/browser.html)

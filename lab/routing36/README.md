@@ -58,3 +58,21 @@ Standaard zijn er drie modelopdrachten en één transcriptie. `REPEAT` verandert
 Whisper verwerkte de clip drie keer in 136,65 s, 131,37 s en 157,25 s. De laatste transcriptie eindigde na het sluiten van de Qwen-workers. In totaal vergde 13,35 s audio 425,27 s, ongeveer 31,9 maal de audiolengte. Er was steeds maar één transcriptie tegelijk. Dit is geen meting van een live wachtrij.
 
 De grootste gemeten tussenruimte op de 20 ms-timer was 244,54 ms over 15.640 tikken. De hoogste PSS-steekproef was 4.882.902 KiB (4,66 GiB) voor de gehele Chromium-procesgroep. Na het sluiten van de Qwen-workers daalde dat naar circa 1,69 GiB tijdens de laatste transcriptie. Een lekvrije sessie van meerdere uren, realtime Nederlands en fysieke laptops blijven onbewezen.
+
+## Vijf uur onafgebroken belasting
+
+[GitHub Actions](https://github.com/hydra-mesh/distributed-llm/actions/runs/52158916858) · [Volledig logboek](five-hours.jsonl) · [Handmatig herhalen](../../.github/workflows/soak36.yml)
+
+De Ubuntu-runner gebruikte Chromium 161.0.8219.4 en de productiebuild van commit `13677684c97d4b607c3b17860a399252442cd46e`. De timer begon na het openen van de modellen. De laatste generatie liep door tot 5 uur en 34 seconden na het begin van de eerste. De eerdere afgebroken lokale proef is buiten deze meting gehouden.
+
+- **Uitvoer en routering geslaagd.** Alle 156 generaties leverden de twee verwachte tokens voor Daan. 78 opdrachten met vaste plaatsing en 78 met dynamische plaatsing wisselden elkaar af op dezelfde twee workers. In totaal nam B 22.464 extra expertberekeningen over. Beide caches bleven bij de geregistreerde meetpunten binnen 384 MiB per worker.
+- **Gelijktijdige transcriptie geslaagd.** Whisper leverde 70 niet-lege transcripties van dezelfde synthetische Engelse clip van 4,45 s. De laatste eindigde na het sluiten van de Qwen-workers. De test beoordeelt de inhoud van de transcripties niet. Het langste interval tussen tikken op de 20 ms-timer was 45,18 ms.
+- **Geheugengroei waargenomen.** De launcher verzamelde 3.613 PSS-metingen van de volledige Chromium-procesgroep, ongeveer één per vijf seconden. De medianen per opeenvolgende groep van 720 metingen waren 4,85, 5,37, 5,89, 6,40 en 6,92 GiB. De piek was 7,29 GiB. Tijdens het einde van de laatste transcriptie bleef na het sluiten van Qwen circa 4,24 GiB over. Er is geen stabiel geheugenplafond aangetoond.
+
+Deze proef herhaalt dezelfde korte opdracht met 41 posities per generatie. De limiet van 131.072 posities is gereserveerd, de geschiedenis groeit niet. De mediane generatieduur was 115,21 s op deze gedeelde testmachine. Dit is geen snelheidsprognose voor laptops en geen proef met vijf uur unieke spraak of doorlopende Nederlandstalige sessienotities.
+
+### Afzonderlijke controle met Whisper
+
+De [controle zonder Qwen](whisper-only.mjs) draait op Linux met dezelfde Whisper-versie, Chromium-versie, modelhash en audioclip. De SHA-256 van de clip was in beide proeven `9d92961e928a5c489dc90ab40327acff59fd36dd6ed0fb41437250cfd4a0d3d4`. Start na de installatie hierboven met `node lab/routing36/whisper-only.mjs`.
+
+Bij [zes opeenvolgende transcripties](whisper-only.jsonl) in de ontwikkelcontainer lag de PSS na elke transcriptie tussen 1.704.648 en 1.706.638 KiB. Het verschil was minder dan 2 MiB. Dit is een kortere proef op een andere machine. De groei in de gecombineerde proef is hiermee niet aan één component toe te schrijven. Meet voor een langdurige inzet ook Qwen en Whisper afzonderlijk op dezelfde hardware, met dezelfde duur en met PSS per proces voor en na het vrijgeven van elke worker.

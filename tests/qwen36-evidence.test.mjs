@@ -59,7 +59,7 @@ test('recorded concurrent Q4 sessions preserve output across expert ownership ch
     .split('\n')
     .map(JSON.parse)
     .find((x) => x.id === 'correction')
-  for (const name of ['results', 'soak']) {
+  for (const name of ['results', 'soak', 'five-hours']) {
     const passes = (await read('routing36/' + name + '.jsonl'))
       .trim()
       .split('\n')
@@ -71,6 +71,17 @@ test('recorded concurrent Q4 sessions preserve output across expert ownership ch
       assert.ok(passes.at(-1).atMs + passes.at(-1).elapsedMs >= 300000)
       assert.ok(pssKiB.length > 0 && pssKiB.every((kib) => kib > 0))
       assert.ok(asr.ticks > 0 && asr.largestGapMs > 0)
+    }
+    if (name === 'five-hours') {
+      const first = passes[0],
+        last = passes.at(-1)
+      assert.ok(last.atMs + last.elapsedMs - first.atMs >= 18_000_000)
+      assert.equal(passes.length, 156)
+      assert.equal(last.remoteCount, 22464)
+      assert.equal(asr.clips.length, 70)
+      assert.ok(asr.clips[0].atMs <= first.atMs)
+      assert.ok(asr.clips.at(-1).atMs + asr.clips.at(-1).ms >= last.atMs)
+      assert.ok(pssKiB.length >= 3600)
     }
     const clips = asr.clips ?? [asr]
     assert.ok(clips.length > 0)
